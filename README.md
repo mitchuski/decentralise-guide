@@ -66,6 +66,18 @@ See [CONTRIBUTING.md](CONTRIBUTING.md). The quickest way in is the "Request for 
 which is kept open for guidance on legal-tech and epistemic governance: add an entry to `public/guidance.json` and
 open a pull request.
 
+## Licence
+
+- **The site** (the code: `src/`, `serve.mjs`, `pi/`, `e2e.mjs`, and the scripts and pages under `public/`) is under
+  the [Apache License 2.0](LICENSE).
+- **The writing and drawings** (the presentation's text and pictures, the reading, the preparation guide and the work
+  notes) are under [Creative Commons Attribution 4.0](LICENSE-CC-BY-4.0.txt). Credit "Decentralise, Mitchell Travers
+  and contributors" and link to this repository.
+- **Third-party files keep their own licences:** the fonts in `public/fonts` (SIL Open Font License) and the QR
+  library in `public/vendor` (MIT).
+
+Contributions are accepted under the same terms.
+
 ## Thanks
 
 To the Hitchhikers, whose guide and vocabulary this borrows, and to the h2g2 community behind them.

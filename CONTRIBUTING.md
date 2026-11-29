@@ -36,6 +36,11 @@ The first three accepted entries show on the scene.
 - Changes to how the chain, the Merkle root or the terms round work without a matching change to `e2e.mjs`.
 - Claims about what the system proves that go beyond what `public/notes.html` says it does.
 
+## Licence
+
+By contributing you agree that your code is offered under the Apache License 2.0 and your writing and drawings
+under Creative Commons Attribution 4.0, as set out in the README.
+
 ## Writing
 
 Plain words, short sentences, one idea per scene. Say what is running today and what is only a direction.
