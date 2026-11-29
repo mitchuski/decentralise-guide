@@ -1,0 +1,966 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="/star.svg" type="image/svg+xml">
+<title>Governance by decentralisation, AI and human · the presentation</title>
+<meta name="description" content="Final session, 9 December 2026, IViR, University of Amsterdam. Private AI, a shared node, verifiable trust, and the evidence behind agent-made research.">
+<link rel="stylesheet" href="../site.css">
+<style>
+/* One scene at a time on a 1600 x 900 stage, scaled to the window, moved across with the arrow keys: the same
+   arrangement as The Hitchhiker's Guide to Trust. On a phone held upright the scenes stack as a reader. */
+:root{--off:#F6F1E6}
+html,body{height:100%;overflow:hidden;background:#0f1011}
+.stage{position:absolute;width:1600px;height:900px;transform-origin:top left;overflow:hidden;background:var(--paper);color:var(--ink)}
+.bar{position:absolute;left:0;right:0;height:56px;top:0;z-index:6;display:flex;align-items:center;gap:6px;padding:0 26px;background:var(--night);color:var(--cream);font-family:var(--mono);font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:.05em}
+.bar .brand{margin-right:22px;white-space:nowrap}.bar .brand a{text-decoration:none}
+.tab{font:inherit;text-transform:uppercase;letter-spacing:.05em;background:none;border:0;color:var(--soft);padding:8px 12px;border-radius:3px;cursor:pointer}.tab.on{background:var(--blue);color:#fff}
+#prog{position:absolute;left:0;bottom:0;height:3px;background:var(--blue);transition:width .3s}
+.foot{position:absolute;left:0;right:0;bottom:0;height:44px;z-index:6;display:flex;align-items:center;gap:14px;padding:0 26px;background:var(--night);color:var(--soft);font-family:var(--mono);font-size:13px;text-transform:uppercase;letter-spacing:.04em}
+.foot .sp{flex:1}.foot button,.foot a{font:inherit;text-transform:uppercase;letter-spacing:.04em;background:none;border:1px solid rgba(246,241,230,.25);color:var(--cream);padding:4px 10px;border-radius:3px;cursor:pointer;text-decoration:none}
+.foot a.star{border-color:var(--blue);color:var(--pale)}.foot #timer{color:var(--cream);cursor:pointer;min-width:58px}
+.scene{position:absolute;top:56px;bottom:44px;left:0;right:0;display:none;overflow:hidden}
+.scene.on{display:block;animation:in .45s ease}@keyframes in{from{opacity:0;transform:translateX(26px)}to{opacity:1;transform:none}}
+.scene.back.on{animation-name:inb}@keyframes inb{from{opacity:0;transform:translateX(-26px)}to{opacity:1;transform:none}}
+.scene>.in{position:absolute;left:0;top:0;width:1600px;padding:38px 70px 30px;transform-origin:top left}
+.scene.paper::after{content:"";position:absolute;inset:8px 12px;border:1.5px solid rgba(13,13,15,.16);pointer-events:none}
+.scene.night::after{content:"";position:absolute;inset:8px 12px;border:1.5px solid rgba(246,241,230,.14);pointer-events:none}
+.num{font-family:var(--mono);font-weight:700;font-size:15px;letter-spacing:.08em;text-transform:uppercase;color:var(--blue);margin-bottom:14px;display:flex;gap:12px;align-items:center}
+.num::before{content:"";width:34px;height:2px;background:var(--blue)}.night .num{color:var(--pale)}
+.stage h1{font-size:128px}.stage h1.title{font-size:104px;line-height:1;white-space:nowrap}.sub2{font-family:var(--head);text-transform:uppercase;font-size:44px;line-height:1;margin-top:14px;color:var(--pale)}body.reader .sub2{font-size:24px}.card.go{cursor:pointer;transition:border-color .2s,background .2s}.card.go:hover{border-color:var(--blue);background:rgba(31,75,255,.14)}.card .tag{font-size:10.5px;margin-left:4px}
+body.reader .stage h1.title{font-size:40px}.stage h2{font-size:60px;margin-bottom:20px;max-width:1300px}.stage h3{font-size:27px}
+.stage .lede{font-size:24px;line-height:1.4;margin:0 0 22px;max-width:1100px}
+.stage .card p{font-size:19px;line-height:1.42}.night .card p{color:#D8D2C4}
+.stage .g2{grid-template-columns:repeat(2,1fr)}.stage .g3{grid-template-columns:repeat(3,1fr)}.stage .g4{grid-template-columns:repeat(4,1fr)}.stage .g5{grid-template-columns:repeat(5,1fr)}
+.split{display:grid;grid-template-columns:1.08fr .92fr;gap:44px;align-items:center}.split.wide{grid-template-columns:.9fr 1.1fr}
+.big{font-family:var(--head);text-transform:uppercase;font-size:82px;line-height:.96}.big em{font-style:normal;color:var(--blue)}
+.q{font-family:var(--head);text-transform:uppercase;font-size:40px;line-height:1.02;margin:0 0 10px}
+.steps{counter-reset:s;display:grid;gap:12px}.steps .card{display:grid;grid-template-columns:48px 1fr;gap:12px;align-items:start}
+.steps .card::before{counter-increment:s;content:counter(s);font-family:var(--head);font-size:38px;color:var(--blue);line-height:1}
+aside.notes{display:none;position:absolute;right:34px;bottom:22px;width:560px;z-index:5;background:var(--off);color:var(--ink);border:1.5px solid var(--ink);border-left:6px solid var(--blue);border-radius:4px;padding:16px 18px;font-size:18px;line-height:1.5;box-shadow:0 10px 34px rgba(0,0,0,.3)}
+aside.notes::before{content:"Read more";display:block;font-family:var(--mono);font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--blue);margin-bottom:8px}
+body.notes .scene.on aside.notes{display:block}
+#tu{position:absolute !important;top:68px !important;right:30px !important}
+#ov{display:none;position:absolute;inset:56px 0 44px;z-index:8;background:rgba(11,11,13,.97);padding:26px 40px;overflow:auto;grid-template-columns:repeat(6,1fr);gap:10px;align-content:start}
+body.ov #ov{display:grid}
+.ovc{border:1px solid var(--lineD);border-radius:4px;padding:10px 12px;color:var(--cream);cursor:pointer;font-size:16px;line-height:1.25}.ovc b{display:block;font-family:var(--mono);font-size:11px;text-transform:uppercase;color:var(--pale);margin-bottom:4px}.ovc:hover,.ovc.on{border-color:var(--blue);background:rgba(31,75,255,.15)}
+/* drawings: ink line, one blue, marker notes */
+.art{width:100%;height:auto;color:var(--ink);overflow:visible}.night .art{color:var(--cream)}
+.art .i{fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+.art .t{fill:none;stroke:currentColor;stroke-width:1.4;stroke-linecap:round;opacity:.55}
+.art .b{fill:none;stroke:var(--blue);stroke-width:3.4;stroke-linecap:round;stroke-linejoin:round}.night .art .b{stroke:#5B7BFF}
+.art .d{stroke-dasharray:7 7}.art .fb{fill:var(--blue);stroke:none}.night .art .fb{fill:#5B7BFF}.art .fi{fill:currentColor;stroke:none}.art .fo{fill:var(--off);stroke:currentColor;stroke-width:2.6}.night .art .fo{fill:#17181c}
+.art text{font-family:"Space Mono",Consolas,monospace;font-size:15px;font-weight:700;fill:currentColor;text-transform:uppercase;letter-spacing:.04em}
+.art .m{font-family:"Permanent Marker",cursive;font-size:25px;font-weight:400;fill:var(--blue);text-transform:none;letter-spacing:0}.night .art .m{fill:var(--pale)}
+.art .s{font-size:12.5px;font-weight:400;opacity:.75}.art .w{fill:#fff}.art .red{stroke:var(--no)}.art .fred{fill:var(--no)}
+.tl{display:grid;grid-template-columns:repeat(5,1fr);gap:0;margin:8px 0 26px;position:relative}
+.tl::before{content:"";position:absolute;left:3%;right:3%;top:47px;height:3px;background:var(--ink)}
+.tl-i{padding:0 14px;position:relative}.tl-i .when{display:block;font-family:var(--mono);font-size:14px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;height:26px}
+.tl-i i{display:block;width:26px;height:26px;border-radius:50%;background:var(--off);border:3px solid var(--ink);margin:8px 0 14px;position:relative;z-index:1}
+.tl-i i.gap{border-style:dashed;border-color:var(--no);background:var(--paper)}
+.tl-i h3{font-size:25px;margin-bottom:6px}.tl-i p{margin:0;font-size:18px;line-height:1.4}
+.tl-i.hot .when,.tl-i.hot h3{color:var(--blue)}.tl-i.hot i{background:var(--blue);border-color:var(--blue);width:34px;height:34px;margin:4px 0 10px}
+.pair{display:grid;grid-template-columns:1fr 34px 1fr;gap:8px;align-items:center;font-size:19px;line-height:1.25}.pair span{font-family:var(--head);font-size:30px;color:var(--blue);text-align:center}
+.carry .card p{font-family:var(--mono);font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin-top:10px}
+body.reader .tl{grid-template-columns:1fr;gap:16px}body.reader .tl::before{display:none}body.reader .pair{grid-template-columns:1fr}
+.gslot{border:1.5px dashed var(--lineD);border-radius:6px;padding:16px 18px;min-height:96px}.gslot.filled{border-style:solid;border-color:var(--blue);background:rgba(31,75,255,.08)}
+.gslot h3{font-size:24px;margin-bottom:6px}.gslot p{margin:0;font-size:18px;line-height:1.42;color:#D8D2C4}.gslot .micro{color:var(--pale);margin-bottom:6px}.gslot .by{font-family:var(--mono);font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--soft);margin-top:8px}
+.term{display:grid;grid-template-columns:230px 1fr 54px;gap:14px;align-items:center;font-family:var(--mono);font-size:15px;text-transform:uppercase;letter-spacing:.04em;margin:9px 0}
+.term input{width:100%;accent-color:var(--blue)}
+#vbar{height:38px;border:2px solid currentColor;border-radius:3px;position:relative;margin-top:16px}#vfill{position:absolute;left:0;top:0;bottom:0;background:var(--blue);transition:width .25s}
+#vout{font-family:var(--head);font-size:54px;line-height:1;margin-top:12px}
+.mk g{cursor:pointer}.hl{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.flow{display:grid;grid-template-columns:repeat(6,1fr);gap:14px}.flow .card{padding:14px;position:relative}.flow .card svg{height:74px;width:auto;display:block;margin-bottom:8px}.flow .card h3{font-size:23px}.flow .card p{font-size:16.5px}
+.flow .card:not(:last-child)::after{content:"→";position:absolute;right:-17px;top:42%;font-family:var(--head);color:var(--blue);font-size:26px;z-index:2}
+canvas[data-star]{display:block;width:100%;aspect-ratio:1;cursor:grab}
+.starlink{display:inline-flex;align-items:center;gap:10px;font-family:var(--mono);font-size:15px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--pale);text-decoration:none;border:1.5px solid var(--blue);border-radius:30px;padding:10px 18px}.paper .starlink{color:var(--blue)}
+/* phone, upright: a reader. Scenes stack; the stage is the page. */
+body.reader,html.reader{height:auto;overflow:auto;background:var(--night)}
+body.reader .stage{position:static;width:auto;height:auto;transform:none !important}
+body.reader .bar{position:sticky;height:auto;padding:8px 10px;overflow-x:auto}body.reader .bar .brand{display:none}body.reader .foot,body.reader #ov{display:none}
+body.reader .scene{position:static;display:block;animation:none}body.reader .scene>.in{position:static;width:auto;padding:34px 18px;zoom:1 !important}
+body.reader .stage h1{font-size:54px}body.reader .stage h2{font-size:34px}body.reader .big{font-size:40px}body.reader .q{font-size:26px}body.reader .stage .lede{font-size:19px}
+body.reader .stage .g2,body.reader .stage .g3,body.reader .stage .g4,body.reader .stage .g5,body.reader .split,body.reader .flow{grid-template-columns:1fr}
+body.reader .flow .card::after{display:none}body.reader aside.notes{display:block;position:static;width:auto;margin:0 18px 30px;box-shadow:none}body.reader .term{grid-template-columns:1fr 1fr 44px}
+body.reader #tu{position:fixed !important;top:auto !important;bottom:14px !important;right:14px !important}
+@media print{html,body{height:auto;overflow:visible}.stage{position:static;transform:none !important;height:auto}.bar,.foot,#tu{display:none}.scene{position:relative;display:block;height:800px;page-break-after:always}}
+</style>
+<script src="../mark.js"></script>
+<script src="../merkle.js"></script>
+<script src="../star-mini.js"></script>
+<script src="../prompt.js" defer></script>
+<script src="../thumb.js" defer></script>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <marker id="ah" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0 L9 4.5 L0 9Z" fill="#1F4BFF"/></marker>
+  <marker id="ai" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0 L9 4.5 L0 9Z" fill="context-stroke"/></marker>
+  <symbol id="lap" viewBox="0 0 100 72" overflow="visible"><rect x="12" y="4" width="76" height="50" rx="4" fill="none" stroke="currentColor" stroke-width="2.6"/><path d="M2 62 H98 L90 70 H10 Z" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round"/></symbol>
+  <symbol id="pg" viewBox="0 0 40 52" overflow="visible"><path d="M2 2 H28 L38 12 V50 H2 Z M28 2 V12 H38" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/><path d="M9 22 H31 M9 30 H31 M9 38 H24" stroke="currentColor" stroke-width="1.6" opacity=".6"/></symbol>
+  <symbol id="pi" viewBox="0 0 96 64" overflow="visible"><rect x="2" y="2" width="92" height="60" rx="6" fill="none" stroke="currentColor" stroke-width="2.6"/><rect x="14" y="14" width="28" height="22" fill="none" stroke="currentColor" stroke-width="2"/><rect x="54" y="12" width="28" height="14" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 52 H84" stroke="currentColor" stroke-width="5" stroke-dasharray="3 5"/></symbol>
+  <symbol id="per" viewBox="0 0 40 56" overflow="visible"><circle cx="20" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="2.6"/><path d="M3 54 Q20 20 37 54" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></symbol>
+  <symbol id="key" viewBox="0 0 80 34" overflow="visible"><circle cx="15" cy="17" r="12" fill="none" stroke="currentColor" stroke-width="3"/><path d="M27 17 H76 M62 17 V29 M72 17 V26" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></symbol>
+  <symbol id="st" viewBox="-52 -52 104 104" overflow="visible"><g fill="none" stroke-linejoin="round"><path d="M-4,-46 L42,16 L-34,24 Z M-4,-46 L12,4 L42,16 M12,4 L-34,24" stroke="#1F4BFF" stroke-width="2.4"/><path d="M-4,-46 L42,16 L12,4 Z" fill="#1F4BFF" fill-opacity=".22" stroke="none"/><path d="M10,46 L-46,-8 L30,-30 Z M10,46 L-10,2 L-46,-8 M-10,2 L30,-30" stroke="currentColor" stroke-width="1.8"/><path d="M10,46 L-46,-8 L-10,2 Z" fill="currentColor" fill-opacity=".12" stroke="none"/></g></symbol>
+</defs></svg>
+<div class="stage" id="stage">
+<div class="bar"><span class="brand"><a href="../">◂ Decentralise</a></span><span id="tabs"></span><div id="prog"></div></div>
+
+<!-- ============ START ============ -->
+
+<!-- ============ START ============ -->
+<section class="scene night" data-part="Start" data-sec="Cover">
+  <div class="in"><div class="split" style="min-height:700px">
+    <div>
+      <div class="num">Decentralise · a guide built from workshop contributions</div>
+      <h1 class="title">Governance<br>by<br><em>decentralisation</em></h1>
+      <div class="sub2">AI and human</div>
+      <p class="lede" style="margin-top:26px;max-width:640px">Private AI, a node the class shares, and how small groups come to trust each other and their machines.</p>
+      <p class="micro" style="color:var(--soft)">The first workshop · Wednesday 9 December 2026 · IViR, University of Amsterdam<br>Mitchell Travers and David Bovill</p>
+      <p style="margin-top:26px"><a class="starlink" href="../chain/" target="_blank" rel="noopener">✦ <span id="cv-n">the class star</span> · open it →</a></p>
+    </div>
+    <div><canvas data-star></canvas></div>
+  </div></div>
+  <aside class="notes">The star on the right is live. Every thumbs up, note, proverb and set of terms added to this guide lands on it as a hash, never as the content. The whole site also runs from a small computer on the table with the internet unplugged. Arrow keys move between scenes, O shows them all, F goes fullscreen.</aside>
+</section>
+<section class="scene paper" data-part="Start" data-sec="The question">
+  <div class="in">
+    <div class="num">The question for the day</div>
+    <div class="split">
+      <div class="big">What changes when you can ask an AI about <em>your own writing</em> without sending that writing anywhere?</div>
+      <svg class="art" viewBox="0 0 560 400">
+        <use href="#lap" x="60" y="150" width="250" height="180"/>
+        <use href="#pg" x="118" y="176" width="52" height="68"/><use href="#pg" x="150" y="186" width="52" height="68"/>
+        <circle class="fb" cx="246" cy="222" r="26"/><text class="w" x="246" y="228" text-anchor="middle">AI</text>
+        <path class="i d" d="M330 200 C400 180 430 150 470 110"/><path class="i red" d="M385 140 L425 185 M425 140 L385 185"/>
+        <path class="i" d="M430 100 q-26 -4 -22 -28 q4 -22 28 -18 q10 -24 36 -12 q26 -8 30 18 q22 6 14 28 q-6 16 -26 12 Z"/>
+        <text class="m" x="72" y="118">your pages stay here</text><text class="m" x="372" y="232">nothing leaves</text>
+        <path class="t" d="M30 360 H530"/>
+      </svg>
+    </div>
+  </div>
+  <aside class="notes">We start with the semester's pages from wiki.ivir.nl and a small model running on your own laptop. We turn the wifi off and see what still works. Then we build something the class shares, and work out who may change it, who keeps it running, and what happens when someone leaves.</aside>
+</section>
+<section class="scene night" data-part="Start" data-sec="The Hitchhikers">
+  <div class="in">
+    <div class="num">Where this comes from</div>
+    <h2>A community that built a guide, lost it, and <em>asked again</em></h2>
+    <div class="split">
+      <div>
+        <p class="lede">In 1999 a community began writing a guide to everything, online, together: h2g2. Then they watched it pass into other hands.</p>
+        <div class="grid" style="gap:12px">
+          <div class="card"><div class="micro">What they learned</div><h3>You can write the guide and still not own it</h3></div>
+          <div class="card"><div class="micro">What they are asking for now</div><h3>A guide kept by the people in it</h3><p>Their own machines, their own AI, their own terms.</p></div>
+          <div class="card"><div class="micro">Why they are in this room</div><h3>They are trying it, in public</h3><p>Today's class node is the same kit.</p></div>
+        </div>
+      </div>
+      <svg class="art" viewBox="0 0 600 480">
+        <rect class="fo" x="150" y="60" width="300" height="360" rx="14"/><path class="i" d="M190 60 V420"/>
+        <text x="320" y="210" text-anchor="middle" style="font-family:Anton,Impact,sans-serif;font-size:58px;letter-spacing:.02em">DON'T</text>
+        <text x="320" y="276" text-anchor="middle" style="font-family:Anton,Impact,sans-serif;font-size:58px;letter-spacing:.02em;fill:#5B7BFF">PANIC</text>
+        <text class="s" x="320" y="330" text-anchor="middle">the guide</text>
+        <g><circle class="fo" cx="80" cy="130" r="50"/><text x="80" y="140" text-anchor="middle" style="font-size:36px">👍</text><text class="s" x="80" y="204" text-anchor="middle">a thumb: a first</text><text class="s" x="80" y="222" text-anchor="middle">act of trust</text></g>
+        <g><circle class="fo" cx="528" cy="130" r="50"/><use href="#key" x="496" y="116" width="64" height="28"/><text class="s" x="528" y="204" text-anchor="middle">a towel: your</text><text class="s" x="528" y="222" text-anchor="middle">keys, your no</text></g>
+        <g><circle class="fo" cx="80" cy="370" r="50"/><use href="#pi" x="48" y="350" width="64" height="42"/><text class="s" x="80" y="444" text-anchor="middle">a ship: a node</text><text class="s" x="80" y="462" text-anchor="middle">you own</text></g>
+        <g><circle class="fo" cx="528" cy="370" r="50"/><use href="#per" x="494" y="346" width="30" height="42"/><use href="#per" x="532" y="346" width="30" height="42"/><text class="s" x="528" y="444" text-anchor="middle">fellow travellers:</text><text class="s" x="528" y="462" text-anchor="middle">who you can vouch for</text></g>
+        <g class="b d" style="stroke-width:2"><path d="M130 140 L150 150"/><path d="M478 140 L450 150"/><path d="M130 360 L150 350"/><path d="M478 360 L450 350"/></g>
+      </svg>
+    </div>
+  </div>
+  <aside class="notes">The words were theirs; the servers, the rules and the off switch were someone else's. What they ask for now is small enough to know who looks after it, and free enough to leave. They run a live federated wiki at hitchhikers.earth, and a guide to trust that ran at three gatherings in November 2026. The vocabulary of this guide is theirs: the Guide, the towel, don't panic. They disagree with the authors of this workshop about several things, which is a reason to read them first.</aside>
+</section>
+
+<section class="scene paper" data-part="Start" data-sec="What has been tried">
+  <div class="in">
+    <div class="num">Why this is different</div>
+    <h2>Three ways it has been tried, and where the decision <em>ended up</em></h2>
+    <div class="grid g3">
+      <div class="card"><svg class="art" viewBox="0 0 400 170"><g><circle class="i" cx="80" cy="60" r="34"/><circle class="i" cx="200" cy="60" r="34"/><circle class="i" cx="320" cy="60" r="34"/></g><g><use href="#per" x="66" y="38" width="28" height="40"/><use href="#per" x="186" y="38" width="28" height="40"/><use href="#per" x="306" y="38" width="28" height="40"/></g><g class="b" style="stroke-width:5"><path d="M80 30 V20"/><path d="M200 30 V20"/><path d="M320 30 V20"/></g><path class="t" d="M114 60 H166 M234 60 H286"/><g class="t"><path d="M60 120 H100 M180 120 H220 M300 120 H340"/><path d="M50 140 H110 M170 140 H230 M290 140 H350"/></g><text class="m" x="110" y="166">a lord on every server</text></svg>
+        <div class="micro">1 · Federation</div><h3>Many servers</h3><p>Each one has an administrator who can do anything. <i>Schneider</i></p></div>
+      <div class="card"><svg class="art" viewBox="0 0 400 170"><rect class="i" x="40" y="20" width="320" height="50" rx="5"/><path class="t" d="M100 20 V70 M160 20 V70 M220 20 V70 M280 20 V70"/><text x="200" y="50" text-anchor="middle" class="s" style="opacity:1">one shared ledger</text><g><rect class="fb" x="60" y="92" width="90" height="46"/><rect class="i" x="170" y="112" width="40" height="26"/><rect class="i" x="226" y="122" width="26" height="16"/><rect class="i" x="266" y="126" width="20" height="12"/><rect class="i" x="300" y="128" width="16" height="10"/></g><text class="m" x="60" y="166">votes weighed by holdings</text></svg>
+        <div class="micro">2 · Chains and DAOs</div><h3>One ledger for everyone</h3><p>Everything public, votes follow tokens, a small group writes the code. <i>Walch</i></p></div>
+      <div class="card"><svg class="art" viewBox="0 0 400 170"><use href="#pg" x="40" y="50" width="56" height="72"/><g class="b" style="stroke-width:2.6"><path d="M104 86 C160 86 170 40 230 40" marker-end="url(#ah)"/><path d="M104 86 H230" marker-end="url(#ah)"/><path d="M104 86 C160 86 170 132 230 132" marker-end="url(#ah)"/></g><g><use href="#pg" x="244" y="12" width="40" height="52"/><use href="#pg" x="244" y="62" width="40" height="52"/><use href="#pg" x="244" y="112" width="40" height="52"/></g><text class="m" x="296" y="92">exit as</text><text class="m" x="296" y="118">the only vote</text></svg>
+        <div class="micro">3 · Forking</div><h3>Leave and copy</h3><p>It keeps power honest, and leaves behind those who could not go. <i>Freeman</i></p></div>
+    </div>
+    <p class="big" style="font-size:44px;margin-top:22px">Each one decentralised the <em>machines</em>. None of them decentralised who <em>knows</em>, who <em>decides</em>, and who can <em>check</em>.</p>
+  </div>
+  <aside class="notes">Federation: email, the fediverse, wikis. No single owner, but an administrator on each server; Schneider calls the pattern implicit feudalism. Chains and DAOs: no administrator, but everything is public to all, and Walch argues the word "decentralised" is doing work it has not earned. Forking: Freeman's point applies, that a group with no stated structure still has one. This is unfair to all three on purpose. Each has real achievements; what matters here is the pattern the readings find in them.</aside>
+</section>
+
+<section class="scene night" data-part="Start" data-sec="The thesis">
+  <div class="in">
+    <div class="num">The thesis <span class="tag exp">a position, to be argued with</span></div>
+    <h2>Govern at the size where people can know each other. Give every person, and every <em>agent</em>, their own keys, their own terms, and a record of what they did.</h2>
+    <div class="grid" style="grid-template-columns:1fr 60px 1fr;gap:10px 18px;align-items:center;max-width:1400px">
+      <div class="card"><p><b>Knowledge</b> pooled on a platform</p></div><svg class="art" viewBox="0 0 60 30"><path class="b" d="M4 15 H46" marker-end="url(#ah)"/></svg><div class="card" style="border-color:var(--blue)"><p><b>kept on a node the group owns.</b> Proofs travel, not the knowledge.</p></div>
+      <div class="card"><p><b>Terms</b> written by the platform</p></div><svg class="art" viewBox="0 0 60 30"><path class="b" d="M4 15 H46" marker-end="url(#ah)"/></svg><div class="card" style="border-color:var(--blue)"><p><b>brought by the person,</b> kept by both sides.</p></div>
+      <div class="card"><p><b>Standing</b> from tokens or issued identity</p></div><svg class="art" viewBox="0 0 60 30"><path class="b" d="M4 15 H46" marker-end="url(#ah)"/></svg><div class="card" style="border-color:var(--blue)"><p><b>from what you did,</b> recorded as you did it.</p></div>
+      <div class="card"><p><b>Authority</b> hidden in an admin panel</p></div><svg class="art" viewBox="0 0 60 30"><path class="b" d="M4 15 H46" marker-end="url(#ah)"/></svg><div class="card" style="border-color:var(--blue)"><p><b>small, named and in the room.</b> You can argue, and you can leave.</p></div>
+      <div class="card"><p><b>Machine work</b> taken on trust</p></div><svg class="art" viewBox="0 0 60 30"><path class="b" d="M4 15 H46" marker-end="url(#ah)"/></svg><div class="card" style="border-color:var(--blue)"><p><b>sealed as it is made,</b> failures included. Agents under the same rules as people.</p></div>
+    </div>
+    <p class="hand" style="margin-top:18px;color:var(--pale);font-size:26px">it does not remove the centre. it makes it small enough to see, to check, and to leave.</p>
+  </div>
+  <aside class="notes">Why "AI and human" is in the title: earlier decentralisation was about who runs the servers. With agents doing research, drafting and deciding, the question becomes who can check the machine's work, and whether an agent holds keys and terms the way a person does. That is where Privacy is Value and Proof of Agentic Work come in: they are the fifth row, not a separate subject. What would count against the thesis: nobody keeps the nodes running; the small centres harden into lords; the record is kept and never read; or the group is too small to matter. Add to that list.</aside>
+</section>
+
+<section class="scene paper" data-part="Start" data-sec="Contribute">
+  <div class="in">
+    <div class="num">What this guide is <span class="tag live">open today</span></div>
+    <h2>A guide to decentralising, built from what each workshop <em>contributes</em></h2>
+    <svg class="art" viewBox="0 -44 1460 274" style="margin-bottom:10px">
+      <g><use href="#per" x="60" y="60" width="50" height="70"/><circle class="i" cx="150" cy="70" r="22"/><path class="i" d="M166 86 L186 106"/><text x="110" y="170" text-anchor="middle">1 · find</text><text class="s" x="110" y="192" text-anchor="middle">in a reading, your homework, the room</text></g>
+      <path class="b" d="M250 96 H400" marker-end="url(#ah)"/>
+      <g><use href="#pg" x="450" y="56" width="58" height="76"/><path class="b" d="M462 82 H496 M462 96 H496 M462 110 H484" style="stroke-width:2.4"/><text x="480" y="170" text-anchor="middle">2 · offer</text><text class="s" x="480" y="192" text-anchor="middle">a proverb, a rule, a centre you found, a story</text></g>
+      <path class="b" d="M560 96 H760" marker-end="url(#ah)"/>
+      <g><path class="i" d="M790 120 H970 M802 120 V150 M958 120 V150"/><use href="#per" x="820" y="50" width="48" height="66"/><use href="#per" x="892" y="50" width="48" height="66"/><text x="880" y="186" text-anchor="middle">3 · the gate desk reads it</text><text class="s" x="880" y="208" text-anchor="middle">two people, rules published first</text></g>
+      <path class="b" d="M990 96 H1150" marker-end="url(#ah)"/>
+      <g><use href="#pi" x="1190" y="56" width="110" height="74"/><text x="1245" y="170" text-anchor="middle" style="fill:#1F4BFF">4 · a page of the guide</text><text class="s" x="1245" y="192" text-anchor="middle">on a node the workshop runs</text></g>
+      <path class="b d" d="M480 50 C560 -6 1280 -6 1368 60" marker-end="url(#ah)" style="stroke-width:2.2"/><use href="#st" x="1360" y="50" width="70" height="70"/><text class="m" x="640" y="-18">offered is recorded, accepted or not: a star either way</text>
+    </svg>
+    <div class="grid g3" style="gap:14px">
+      <div class="card"><h3>Finding</h3><p>The session is the search: for where the decision really lives, and what would move it.</p></div>
+      <div class="card"><h3>Accepting</h3><p>Someone has to decide what goes in. Here they are named, in the room, and you can argue.</p></div>
+      <div class="card" style="border-color:var(--blue)"><h3>That is the subject</h3><p>How a group finds and accepts contributions is its governance. Today you do it, and watch it done to you.</p></div>
+    </div>
+  </div>
+  <aside class="notes">Nothing lands on the shared node because you uploaded it. Each contribution passes a desk two people run in person, under rules published a week ahead so they can be objected to first. The desk decides what the node shows, not what happened: a contribution it declines is still a leaf in the record. This guide is one person's hosted copy, kept at Mages City. The IViR class in Amsterdam is its first workshop, and later workshops add to the same guide. The acceptance step is a small trust registry: two named people deciding what is authorised under rules they published first. A contribution they decline still stands in the record.</aside>
+</section>
+
+<section class="scene night" data-part="Start" data-sec="Seven expressions">
+  <div class="in">
+    <div class="num">The shape of the session</div>
+    <h2>One thesis, told <em>seven ways</em></h2>
+    <div class="grid g4" style="gap:14px">
+      <div class="card go" data-go="Why these readings"><svg class="art" viewBox="0 0 300 80"><path class="i" d="M96 14 H132 V70 H96 Z M132 14 H160 V70 H132 Z M160 22 L190 14 L204 66 L174 74 Z"/><path class="b" d="M104 28 H124 M140 28 H152"/></svg><div class="micro">1 · The readings</div><h3>What others worked out</h3><p>Six texts, and where each one bites today.</p></div>
+      <div class="card go" data-go="What leaves"><svg class="art" viewBox="0 0 300 80"><path class="i" d="M90 8 H210 L170 38 L210 72 H90 L130 38 Z"/><path class="b" d="M130 38 H170" style="stroke-width:6"/></svg><div class="micro">2 · The standards</div><h3>Trust Over IP and MyTerms</h3><p>Private AI, verify first, terms that you bring.</p></div>
+      <div class="card go" data-go="Privacy is value"><svg class="art" viewBox="0 0 300 80"><circle class="fb" cx="150" cy="12" r="9"/><path class="i" d="M150 20 L110 44 M150 20 L190 44 M110 44 L92 72 M110 44 L128 72 M190 44 L172 72 M190 44 L208 72"/></svg><div class="micro">3 · The method</div><h3>Privacy is value, proof of agentic work</h3><p>Why it is worth something, and how to check it.</p></div>
+      <div class="card go" data-go="Heart of Gold" style="border-color:var(--blue)"><svg class="art" viewBox="0 0 300 80"><use href="#pi" x="102" y="10" width="96" height="64"/><path class="b" d="M70 42 H96 M204 42 H230"/></svg><div class="micro">4 · The Heart of Gold</div><h3>Build the local system</h3><p>A node, keys, a wiki, a model, terms, a gate, rules.</p></div>
+      <div class="card go" data-go="Cast forward"><svg class="art" viewBox="0 0 300 80"><path class="i" d="M60 56 H220"/><path class="b" d="M60 56 C120 0 190 0 236 44" marker-end="url(#ah)"/><text x="60" y="76" class="s">2026</text><text x="212" y="76" class="s">2042</text></svg><div class="micro">5 · Casting forward</div><h3>Science fiction as a method</h3><p>Live in the rule before you pass it.</p></div>
+      <div class="card go" data-go="A network forms"><svg class="art" viewBox="0 0 300 80"><circle class="i" cx="100" cy="40" r="26"/><circle class="i" cx="200" cy="40" r="26"/><path class="b d" d="M128 40 H172"/><circle class="fb" cx="92" cy="34" r="4"/><circle class="fb" cx="108" cy="48" r="4"/><circle class="fb" cx="196" cy="32" r="4"/><circle class="fb" cx="206" cy="50" r="4"/></svg><div class="micro">6 · Private knowledge networks</div><h3>How they form</h3><p>Knowledge stays home. Proofs travel.</p></div>
+      <div class="card go" data-go="Compression"><svg class="art" viewBox="0 0 300 80"><path class="i" d="M80 10 L150 40 L80 70"/><path class="b" d="M160 40 H230"/><use href="#pg" x="40" y="16" width="34" height="46"/></svg><div class="micro">7 · The thread through all of it</div><h3>Compression</h3><p>It is understanding. It is also privacy.</p></div>
+      <div class="card"><div class="micro">The week before, and the day</div><p style="font-size:17px"><b>Before:</b> point your AI at <a href="../prepare/" target="_blank" rel="noopener" style="color:var(--pale)">/prepare</a>.<br><b>Morning:</b> readings, standards, the method.<br><b>Afternoon:</b> build a Heart of Gold, cast forward, govern it.</p></div>
+    </div>
+  </div>
+  <aside class="notes">The workshop was first designed in September 2026. Since then a guide to trust ran at IIW 43, Newspeak House and the Internet Archive, and the kit for a community's own node was given a name: the Heart of Gold. Touch a card to jump to that part.</aside>
+</section>
+
+<!-- ============ THE READINGS ============ -->
+<section class="scene paper" data-part="The readings" data-sec="Why these readings">
+  <div class="in">
+    <div class="num">The readings</div>
+    <h2>Six texts, and where each one <em>bites</em> today</h2>
+    <div class="grid g3" style="gap:14px">
+      <div class="card"><div class="micro">Schneider · Governable Spaces</div><h3>Implicit feudalism</h3><p>Online spaces default to an admin who can do anything. <b>Bites at:</b> the wiki you have used all term, and the gate desk this afternoon.</p></div>
+      <div class="card"><div class="micro">Ostrom · Governing the Commons</div><h3>Rules that keep a commons alive</h3><p>Clear boundaries, those affected make the rules, cheap ways to settle disputes. <b>Bites at:</b> your seven rules.</p></div>
+      <div class="card"><div class="micro">Freeman · The Tyranny of Structurelessness</div><h3>No structure hides the structure</h3><p>A group with no stated leaders still has them. <b>Bites at:</b> every claim today that something has "no centre".</p></div>
+      <div class="card"><div class="micro">Walch · Deconstructing "Decentralization"</div><h3>Find the residual centre</h3><p>The word does legal and political work it has not earned. <b>Bites at:</b> your homework, the node, and us.</p></div>
+      <div class="card"><div class="micro">Chiang · A Blurry JPEG of the Web</div><h3>A model is a lossy copy</h3><p>It keeps the gist and loses the exact. <b>Bites at:</b> the five versions, and what your model says it dropped.</p></div>
+      <div class="card" style="border-color:var(--blue)"><div class="micro">Travers · Privacy is Value to Proof of Agentic Work</div><h3>The one you can fork</h3><p>Why privacy is worth something, and a way to check machine-made work. <b>Bites at:</b> the star, and your own proof. <a href="../reading/" target="_blank" rel="noopener" style="color:var(--blue);font-weight:700">Open it →</a></p></div>
+    </div>
+    <div class="grid g2" style="gap:14px;margin-top:14px">
+      <div class="card"><div class="micro">Behind the proverbs · Ong, Orality and Literacy</div><p>A proverb is the form knowledge takes when a body has to carry it. That is why the shortest version is the hardest to write.</p></div>
+      <div class="card"><div class="micro">Behind the discard pile · Trouillot, Silencing the Past</div><p>Silences enter a record at moments that do not look like censorship. Bring it when you note what you dropped.</p></div>
+    </div>
+  </div>
+  <aside class="notes">Fifty-seven further items are published as a context pack on the session's wiki page, sized as a corpus for a local model as much as for reading. Start with the six. Read Chiang against the claim that compression protects you, and decide whether the two are compatible.</aside>
+</section>
+<section class="scene night" data-part="The readings" data-sec="Implicit feudalism">
+  <div class="in">
+    <div class="num">Group reading exercise · the usual three modes</div>
+    <h2>Schneider, <em>Governable Spaces</em>: introduction and chapter 1, "Implicit Feudalism"</h2>
+    <div class="grid g3">
+      <div class="card" style="border-color:var(--blue)"><svg class="art" viewBox="0 0 300 90"><use href="#pg" x="40" y="14" width="46" height="60"/><path class="b" d="M96 44 H140" marker-end="url(#ah)"/><use href="#lap" x="150" y="8" width="104" height="76"/><text x="202" y="46" text-anchor="middle" class="s" style="opacity:1">local</text></svg><div class="micro">Mode 1 · the twist</div><h3>GenAI summary</h3><p>This week on the local model set up this morning. It cannot phone home. Did that matter?</p></div>
+      <div class="card"><svg class="art" viewBox="0 0 300 90"><use href="#per" x="30" y="14" width="44" height="62"/><path class="i" d="M84 44 H116" marker-end="url(#ai)"/><use href="#pg" x="124" y="14" width="46" height="60"/><path class="i" d="M180 44 H212" marker-end="url(#ai)"/><rect class="i" x="220" y="20" width="56" height="48" rx="5"/><text x="248" y="50" text-anchor="middle" class="s" style="opacity:1">ai</text></svg><div class="micro">Mode 2</div><h3>Notes into GenAI</h3><p>Your notes first, then the model.</p></div>
+      <div class="card"><svg class="art" viewBox="0 0 300 90"><use href="#per" x="70" y="14" width="44" height="62"/><use href="#per" x="186" y="14" width="44" height="62"/><use href="#pg" x="128" y="20" width="44" height="58"/></svg><div class="micro">Mode 3</div><h3>Close reading</h3><p>No model. The text and each other.</p></div>
+    </div>
+    <div class="steps" style="margin-top:20px">
+      <div class="card"><p>What does Schneider mean by "implicit feudalism", and why is it the <i>default</i> pattern of online spaces, decentralised or not?</p></div>
+      <div class="card"><p>Which of his design patterns could you set up on a wiki you host yourself? Which need someone other than you?</p></div>
+      <div class="card"><p>Does forking escape feudalism, or simply multiply the number of lords?</p></div>
+    </div>
+  </div>
+  <aside class="notes">The course reads each set text three ways and compares what each way kept of the argument and what it lost. Here the machine summary is made by a model that cannot send anything anywhere, which lets the room ask whether that changed the summary or only who else received it.</aside>
+</section>
+<section class="scene night" data-part="The readings" data-sec="Compression">
+  <div class="in">
+    <div class="num">One word we will keep using</div>
+    <h2>Compression is <em>understanding</em>. It is also <em>privacy</em>.</h2>
+    <div class="split">
+      <div>
+        <p class="lede">Compression: making a shorter account of something while deciding what to keep and what to drop. You have been doing it all term in the reading exercises.</p>
+        <div class="grid" style="gap:12px">
+          <div class="card"><h3>It is understanding</h3><p>You can only shorten what you have understood. Twelve words that still carry the argument are harder to write than twelve pages.</p></div>
+          <div class="card"><h3>It is privacy</h3><p>What you never send cannot be intercepted, kept or pieced back together. The short true thing is the safe thing to share.</p></div>
+          <div class="card"><h3>And someone decides</h3><p>A good summary reads as though nothing was lost. Keep the discard pile: that note is where the governance is.</p></div>
+        </div>
+      </div>
+      <svg class="art" viewBox="0 0 600 440"><g><use href="#pg" x="30" y="60" width="70" height="92"/><use href="#pg" x="56" y="84" width="70" height="92"/><use href="#pg" x="82" y="108" width="70" height="92"/><use href="#pg" x="108" y="132" width="70" height="92"/></g>
+        <text x="40" y="262">a semester of pages</text>
+        <path class="i" d="M210 80 L330 150 V250 L210 320"/><path class="b" d="M190 200 H318" marker-end="url(#ah)"/>
+        <rect class="fo" x="360" y="170" width="210" height="60" rx="4"/><path class="b" d="M378 200 H552"/><text x="372" y="262">the short account</text>
+        <path class="i d" d="M300 262 C300 330 330 360 380 372" marker-end="url(#ai)"/>
+        <g opacity=".7"><use href="#pg" x="398" y="330" width="48" height="62" transform="rotate(-14 420 360)"/><use href="#pg" x="446" y="336" width="48" height="62" transform="rotate(9 470 366)"/><use href="#pg" x="490" y="332" width="48" height="62" transform="rotate(-5 512 360)"/></g>
+        <text class="m" x="372" y="322">the discard pile</text><text class="m" x="216" y="56">who decides?</text>
+      </svg>
+    </div>
+  </div>
+  <aside class="notes">Four claims to test. Compression loses in a direction: what survives is what the compressor was built to keep. It is a defence: every word not sent cannot be intercepted. It is a ladder, from experience to a proverb, each rung holding less that can be recovered. And the last rung only opens for people who share the context. The objection to hold on to: an archive that only opens for insiders shuts people out. Whose knowledge does not survive, and would they know?</aside>
+</section>
+
+<!-- ============ THE STANDARDS ============ -->
+<section class="scene paper" data-part="The standards" data-sec="What leaves">
+  <div class="in">
+    <div class="num">Morning · argument 1 of 4</div>
+    <h2>What leaves your machine when you <em>ask</em></h2>
+    <div class="grid g2">
+      <div class="card"><div class="micro">A hosted model</div><h3>The question travels</h3>
+        <svg class="art" viewBox="0 0 640 250" style="margin:10px 0">
+          <use href="#lap" x="20" y="60" width="170" height="122"/><text x="62" y="212">your laptop</text>
+          <rect class="fi" x="440" y="30" width="180" height="150" rx="6"/><text class="w" x="530" y="78" text-anchor="middle" style="fill:#F6F1E6">their model</text>
+          <text x="530" y="108" text-anchor="middle" class="s" style="fill:#8EA4FF;opacity:1">logs</text><text x="530" y="130" text-anchor="middle" class="s" style="fill:#8EA4FF;opacity:1">their terms</text><text x="530" y="152" text-anchor="middle" class="s" style="fill:#8EA4FF;opacity:1">training?</text>
+          <path class="b" d="M200 100 H430" marker-end="url(#ah)"/><path class="i d" d="M430 148 H204" marker-end="url(#ai)"/>
+          <text x="316" y="88" text-anchor="middle" style="fill:#1F4BFF">question + your pages</text><text x="316" y="172" text-anchor="middle" class="s">an answer</text>
+          <text class="m" x="232" y="230">kept for as long as they like</text>
+        </svg>
+        <p>Your question, the pages you pasted, the time, your account, and what the conversation reveals about your work.</p></div>
+      <div class="card"><div class="micro">A model on hardware you own</div><h3>Nothing travels</h3>
+        <svg class="art" viewBox="0 0 640 250" style="margin:10px 0">
+          <use href="#lap" x="150" y="20" width="270" height="194"/>
+          <rect class="fb" x="206" y="64" width="72" height="56" rx="4"/><text class="w" x="242" y="98" text-anchor="middle">model</text>
+          <use href="#pg" x="300" y="56" width="46" height="60"/><use href="#pg" x="322" y="66" width="46" height="60"/>
+          <path class="i" d="M500 90 q26 -26 52 0 M512 104 q14 -14 28 0"/><circle class="fi" cx="526" cy="118" r="5"/><path class="i red" d="M492 66 L560 130"/>
+          <text x="484" y="160">wifi off</text><text class="m" x="440" y="210">still answers</text>
+        </svg>
+        <p>The model and your pages sit on the same machine. The answer is usually worse and slower, and the full cost is yours to count.</p></div>
+    </div>
+    <div class="card" style="margin-top:16px;border-color:var(--blue)"><p><b>This afternoon:</b> run your model over your own pages and turn the wifi off. Ask a hosted model the same question. Write down what each now knows about you, and what each cost.</p></div>
+  </div>
+  <aside class="notes">The comparison has three columns: the answers each gave, what each system now knows about you, and the cost (speed, quality, the install, the upkeep you owe it next month). An argument for running your own that leaves out the cost column is propaganda. The point is not that local always wins. It is that the trade becomes one you can see.</aside>
+</section>
+<section class="scene night" data-part="The standards" data-sec="Trust Over IP">
+  <div class="in">
+    <div class="num">Morning · argument 3 of 4</div>
+    <h2>Where authority <em>re-enters</em> a system built to have no centre</h2>
+    <div class="split">
+      <svg class="art" viewBox="0 0 640 430">
+        <text x="150" y="20" text-anchor="middle" style="fill:#8EA4FF">technology</text><text x="480" y="20" text-anchor="middle" style="fill:#8EA4FF">governance</text>
+        <path class="i" d="M10 36 H290 L244 118 H56 Z"/><path class="b" d="M56 128 H244 L222 182 H78 Z"/><path class="i" d="M78 192 H222 L244 246 H56 Z"/><path class="i" d="M56 256 H244 L290 338 H10 Z"/>
+        <rect class="i" x="350" y="36" width="260" height="82"/><rect class="b" x="350" y="128" width="260" height="54"/><rect class="i" x="350" y="192" width="260" height="54"/><rect class="i" x="350" y="256" width="260" height="82"/>
+        <text x="150" y="74" text-anchor="middle">4 · applications</text><text class="s" x="150" y="96" text-anchor="middle">what people use</text>
+        <text x="150" y="162" text-anchor="middle" style="fill:#8EA4FF">3 · trust tasks</text><text x="150" y="226" text-anchor="middle">2 · spanning</text>
+        <text x="150" y="296" text-anchor="middle">1 · support</text><text class="s" x="150" y="318" text-anchor="middle">keys, identifiers, networks</text>
+        <text x="480" y="74" text-anchor="middle">who is accountable</text><text class="s" x="480" y="96" text-anchor="middle">to the people using it</text>
+        <text x="480" y="162" text-anchor="middle" style="fill:#8EA4FF">the trust registry</text><text x="480" y="226" text-anchor="middle">one narrow protocol</text><text x="480" y="302" text-anchor="middle">who may run what</text>
+        <path class="b" d="M250 155 H344" marker-end="url(#ah)"/><text class="m" x="110" y="386">authority walks back in here</text><path class="b" d="M430 362 C460 330 470 220 476 190" marker-end="url(#ah)" style="stroke-width:2.4"/>
+      </svg>
+      <div class="grid" style="gap:14px">
+        <div class="card"><h3>Two columns, layer for layer</h3><p>The Trust Over IP stack pairs each technical layer with a governance one. The rules sit beside the protocol they govern.</p></div>
+        <div class="card"><h3>The registry answers one question</h3><p>Is this issuer allowed to issue this, under this framework? Whoever answers that governs the network.</p></div>
+        <div class="card"><h3>This afternoon it is a desk</h3><p>Two named people decide in the room what is written to the shared node, under rules published a week ahead. Argue with us. Watch for when we disagree.</p></div>
+      </div>
+    </div>
+  </div>
+  <aside class="notes">The hourglass: as IP is the spanning layer of the internet, the Trust Spanning Protocol is the single narrow waist of this stack. Layer 3 trust registries are the point at which authority walks back in. Is a registry a centre? Does it matter whether there are five of them or five hundred?</aside>
+</section>
+<section class="scene paper" data-part="The standards" data-sec="Verify first">
+  <div class="in">
+    <div class="num">Morning · argument 3, our own work <span class="tag live">running</span> <span class="tag dir">and still moving</span></div>
+    <h2>Verify first, <em>then</em> connect</h2>
+    <div class="split wide">
+      <svg class="art" viewBox="0 0 640 400">
+        <text x="20" y="34">the web today</text>
+        <use href="#per" x="30" y="60" width="50" height="70"/><path class="i" d="M96 96 H250" marker-end="url(#ai)"/><text class="s" x="172" y="84" text-anchor="middle">1 · connect</text>
+        <rect class="i" x="262" y="62" width="110" height="70" rx="5"/><text x="317" y="102" text-anchor="middle">service</text>
+        <path class="i d" d="M384 96 H520" marker-end="url(#ai)"/><text class="s" x="452" y="84" text-anchor="middle">2 · trust it?</text><text class="m" x="532" y="104">maybe</text>
+        <path class="t" d="M20 176 H620"/>
+        <text x="20" y="224" style="fill:#1F4BFF">a verifiable trust community</text>
+        <use href="#per" x="30" y="250" width="50" height="70"/><path class="b" d="M96 286 H232" marker-end="url(#ah)"/><text class="s" x="164" y="274" text-anchor="middle">1 · prove</text>
+        <path class="b" d="M250 236 V336 M250 236 H296 V336" style="stroke-width:4"/><circle class="fb" cx="284" cy="290" r="5"/><text class="s" x="273" y="360" text-anchor="middle">the gate</text>
+        <path class="b" d="M312 286 H440" marker-end="url(#ah)"/><text class="s" x="376" y="274" text-anchor="middle">2 · connect</text>
+        <rect class="b" x="452" y="252" width="110" height="70" rx="5"/><text x="507" y="292" text-anchor="middle">service</text>
+        <text class="m" x="356" y="372">people, apps and agents alike</text>
+      </svg>
+      <div class="grid" style="gap:14px">
+        <div class="card"><div class="micro">The agent</div><h3>Proves before it speaks</h3><p>It can show any counterpart what it is allowed to do and for whom, and refuses peers who cannot do the same.</p></div>
+        <div class="card"><div class="micro">The community</div><h3>Agrees what counts</h3><p>Which credentials it honours, what an agent may do unattended, how membership ends. Your seven rules today are this object, by hand.</p></div>
+        <div class="card"><div class="micro">The relationship</div><h3>Signed by both</h3><p>A record both sides sign, not an identity paper issued from above.</p></div>
+        <p class="note">Status, said aloud: OpenVTC is an open-source lab project at Linux Foundation Decentralized Trust implementing the Trust Over IP community specifications. Mages City and the Hitchhikers run communities on it. The protocol surface is still being decided.</p>
+      </div>
+    </div>
+  </div>
+  <aside class="notes">The architecture described here comes from Mitchell Travers's work, and much of the protocol write-up and the federation it lives on from David Bovill's. Two people who came to this together are one argument, so read the Hitchhikers and the sceptical readings beside it. OpenVTC is an open-source lab project at Linux Foundation Decentralized Trust implementing the Trust Over IP community specifications.</aside>
+</section>
+<section class="scene paper" data-part="The standards" data-sec="MyTerms">
+  <div class="in">
+    <div class="num">The standards <span class="tag live">IEEE 7012</span></div>
+    <h2>MyTerms: your terms come <em>first</em></h2>
+    <div class="split wide">
+      <svg class="art" viewBox="0 0 640 420">
+        <text x="20" y="30">the cookie banner</text>
+        <rect class="i" x="20" y="46" width="250" height="110" rx="6"/><path class="t" d="M40 76 H250 M40 92 H250 M40 108 H200" style="stroke-width:4"/><rect class="fi" x="150" y="122" width="100" height="24" rx="4"/><text class="w" x="200" y="139" text-anchor="middle" style="font-size:11px;fill:#F6F1E6">accept all</text>
+        <use href="#per" x="330" y="62" width="50" height="70"/><path class="i" d="M324 100 H280" marker-end="url(#ai)"/><text class="m" x="400" y="104">they offer. you click.</text>
+        <path class="t" d="M20 190 H620"/>
+        <text x="20" y="232" style="fill:#1F4BFF">MyTerms</text>
+        <use href="#per" x="30" y="262" width="56" height="80"/>
+        <use href="#pg" x="120" y="270" width="48" height="62"/><path class="b" d="M96 300 H116 M176 300 H300" marker-end="url(#ah)"/><text class="s" x="238" y="288" text-anchor="middle">1 · you offer</text>
+        <rect class="b" x="312" y="262" width="120" height="80" rx="6"/><text x="372" y="298" text-anchor="middle">a site, a</text><text x="372" y="318" text-anchor="middle">community</text>
+        <path class="b" d="M300 326 H176" marker-end="url(#ah)"/><text class="s" x="238" y="350" text-anchor="middle">2 · they agree</text>
+        <use href="#pg" x="470" y="256" width="40" height="52"/><use href="#pg" x="540" y="256" width="40" height="52"/><text class="s" x="525" y="332" text-anchor="middle">3 · both keep</text><text class="s" x="525" y="350" text-anchor="middle">the same record</text>
+        <text class="m" x="30" y="404">chosen from a short public list. no small print.</text>
+      </svg>
+      <div class="grid" style="gap:14px">
+        <div class="card"><h3>You go first</h3><p>The usual order is reversed. The person offers the terms; the site, service or community is the one that agrees.</p></div>
+        <div class="card"><h3>From a short public list</h3><p>Standard agreements kept by a neutral non-profit, Customer Commons, readable by people and by machines. In the way Creative Commons keeps its licences.</p></div>
+        <div class="card"><h3>Both keep the record</h3><p>Each side holds an identical copy, so either can show later what was agreed.</p></div>
+        <div class="card" style="border-color:var(--blue)"><h3>Today: nothing is recorded unless someone chose it</h3><p>Five switches, yours, all off until you turn one on. The node refuses a voice note from anyone who has not chosen. Our terms are signed beside yours. Then pair up and agree terms with one other person.</p><p style="margin-top:10px"><a class="btn small" href="../ceremony/#terms" target="_blank" rel="noopener">Set your terms</a></p></div>
+      </div>
+    </div>
+  </div>
+  <aside class="notes">MyTerms is the short name for IEEE 7012, a standard for machine-readable personal privacy terms. Honest status: Star Key carries MyTerms in the browser today, where a community offers it. An agreements family for Trust Tasks is in review and not yet in the specification. The class site's five switches are not the standard's agreements; they are the same move, made small enough to do in a room.</aside>
+</section>
+<section class="scene night" data-part="The standards" data-sec="Zero knowledge">
+  <div class="in">
+    <div class="num">Morning · argument 4 of 4</div>
+    <h2>Checking everything, all the time, is <em>surveillance</em> in a new costume</h2>
+    <p class="lede">If every agent proves its permission to every counterpart, the system writes a perfect record of who dealt with whom. Zero-knowledge proofs keep "verifiable" and "private" from pulling apart. They do three different jobs.</p>
+    <div class="grid g3">
+      <div class="card"><div class="micro">1</div><h3>Show one thing</h3>
+        <svg class="art" viewBox="0 0 400 150" style="margin:8px 0"><rect class="i" x="90" y="16" width="220" height="118" rx="8"/><path class="t" d="M112 46 H288 M112 104 H250" style="stroke-width:9;opacity:.25"/><path class="b" d="M112 75 H240" style="stroke-width:9"/><text class="m" x="250" y="82">✓</text></svg>
+        <p>Present one attribute without the whole credential. A member, without saying which member.</p></div>
+      <div class="card"><div class="micro">2</div><h3>Prove the fact</h3>
+        <svg class="art" viewBox="0 0 400 150" style="margin:8px 0"><path class="i" d="M50 120 H350"/><path class="b d" d="M50 70 H350"/><rect class="fb" x="180" y="36" width="40" height="84"/><rect class="t" x="100" y="90" width="40" height="30"/><rect class="t" x="260" y="80" width="40" height="40"/><text class="s" x="356" y="66" text-anchor="end">the threshold</text><text class="m" x="226" y="34">over it. no number.</text></svg>
+        <p>Over the threshold, inside the quorum, holder of a valid mandate. Not the birth date or the document.</p></div>
+      <div class="card" style="border-color:var(--blue)"><div class="micro">3 · cannot be added later</div><h3>Leave no thread</h3>
+        <svg class="art" viewBox="0 0 400 150" style="margin:8px 0"><use href="#per" x="176" y="20" width="48" height="66"/><rect class="i" x="30" y="92" width="100" height="44" rx="4"/><rect class="i" x="270" y="92" width="100" height="44" rx="4"/><text x="80" y="120" text-anchor="middle" class="s">verifier a</text><text x="320" y="120" text-anchor="middle" class="s">verifier b</text><path class="b" d="M176 70 L110 92 M224 70 L290 92"/><path class="i d" d="M134 114 H266"/><path class="i red" d="M186 100 L214 128 M214 100 L186 128"/></svg>
+        <p>Show the same credential twice so the two checks cannot be linked. Once signatures can be correlated, every credential already issued can be, for good.</p></div>
+    </div>
+    <p class="hand" style="margin-top:18px;color:var(--pale);font-size:26px">Europe is deciding this now, in the language of cryptography. that is how a political decision gets made without a political debate.</p>
+  </div>
+  <aside class="notes">The European Digital Identity Wallet: will unlinkability be required, or only allowed? Read against the value equation: strong verifiability with zero unlinkability does not score most of the value; the product collapses. And zero-knowledge in the protocol is not zero-knowledge in the room: timing, ordering and the fact a proof was asked for all tell the verifier something.</aside>
+</section>
+
+<!-- ============ THE METHOD ============ -->
+<section class="scene night" data-part="The method" data-sec="Privacy is value">
+  <div class="in">
+    <div class="num">Morning · argument 1, the framework <span class="tag exp">a model, held as a hypothesis</span></div>
+    <h2>Privacy is <em>value</em>: a product, so one zero ends it</h2>
+    <div class="grid g2" style="gap:44px">
+      <div>
+        <p class="lede">The agentprivacy model writes the value of your privacy as terms multiplied together. Adding would let a strong term cover for a missing one. Multiplying does not. Take any one to zero.</p>
+        <div id="terms"></div>
+        <div id="vbar"><div id="vfill"></div></div>
+        <div id="vout"></div>
+      </div>
+      <div class="grid" style="align-content:start;gap:14px">
+        <div class="card"><h3>So it cannot be added later</h3><p>If consent or the separation of roles is zero on day one, no amount of the other terms brings the value back.</p></div>
+        <div class="card"><h3>Two agents, kept apart</h3>
+          <svg class="art" viewBox="0 0 560 120" style="margin:6px 0"><use href="#per" x="250" y="26" width="56" height="78"/><circle class="i" cx="96" cy="62" r="40"/><text x="96" y="68" text-anchor="middle">guards</text><circle class="b" cx="462" cy="62" r="40"/><text x="462" y="68" text-anchor="middle">acts</text><path class="i" d="M140 62 H236"/><path class="b" d="M320 62 H418"/><path class="i red d" d="M96 16 C200 -18 360 -18 462 16"/><text class="s" x="279" y="14" text-anchor="middle">neither can rebuild the other's view</text></svg>
+          <p>One holds your boundary. One does the work you delegate.</p></div>
+        <div class="card"><h3>How far to trust this</h3><p>A way of asking questions. Parts have since been proved in narrower form; the rest are modelling choices. The reading says which.</p></div>
+      </div>
+    </div>
+  </div>
+  <aside class="notes">Five terms are shown for the room: privacy strength, verifiability, data quality, verified relationship history, network position. The full model has more (separation on three axes, time, reconstruction difficulty, market maturity, path). Its one structural claim is the multiplicative gate. In the papers it is held as a hypothesis-generating model, not a result.</aside>
+</section>
+<section class="scene paper" data-part="The method" data-sec="From value to evidence">
+  <div class="in">
+    <div class="num">The method</div>
+    <h2>From <em>privacy is value</em> to proof of agentic work</h2>
+    <p class="lede">A model of why privacy is worth something came first. Checking that model is what produced the method.</p>
+    <div class="tl">
+      <div class="tl-i"><span class="when">Early 2026</span><i></i><h3>Privacy is Value</h3><p>Value written as a product of terms. One zero ends it.</p></div>
+      <div class="tl-i"><span class="when">April to June</span><i></i><h3>Two agents, and time</h3><p>Roles kept apart. A guarantee has a shelf life.</p></div>
+      <div class="tl-i"><span class="when">June to October</span><i></i><h3>Agents write the papers</h3><p>Under three rules, with a human reading last.</p></div>
+      <div class="tl-i"><span class="when">The gap</span><i class="gap"></i><h3>Nothing could be checked</h3><p>The rules were a procedure. The ledger could be edited.</p></div>
+      <div class="tl-i hot"><span class="when">October</span><i></i><h3>Proof of Agentic Work</h3><p>The record is sealed as it is made, and checked from the bytes.</p></div>
+    </div>
+    <div class="carry">
+      <div class="micro" style="color:var(--blue)">Three ideas carried across</div>
+      <div class="grid g3" style="gap:14px">
+        <div class="card"><div class="pair"><b>One zero collapses the value</b><span>→</span><b>A failed check is worth nothing</b></div><p>The gate.</p></div>
+        <div class="card"><div class="pair"><b>Two agents kept apart</b><span>→</span><b>The author never holds the test</b></div><p>The separation.</p></div>
+        <div class="card"><div class="pair"><b>Prove it without handing it over</b><span>→</span><b>Publish one hash, keep the pages</b></div><p>The withheld.</p></div>
+      </div>
+    </div>
+  </div>
+  <aside class="notes">The papers were themselves drafted with a pipeline of AI agents, which turned the course's question on the work itself: when a machine hands you a result, what are you holding? Usually a number and a story. The number arrives without the attempts that failed; the story is a transcript that can be edited afterwards. And an agent that proposes a change and then tests it writes the test its change was built to pass. Version 5 (April) separated two agents and added a rule of forgetting at each boundary; version 6 (June) added time, so a guarantee has a shelf life that can be worked out. The three rules for the agent pipeline: every claim traces to a source, no agent approves its own proposal, and a human reads the whole text last. Proof of Agentic Work was written last and comes first: the earlier papers are now sealed under it. Honest line: the papers written between June and October predate PoAW and their dates stand. What is claimed is narrower: each paper, its literature review and its machine checks are sealed under one root. Turning the model into papers narrowed it: across the reviews no novelty claim survived intact, each was narrowed or found already covered, none was strengthened. "Claims only ever get narrower."</aside>
+</section>
+<section class="scene night" data-part="The method" data-sec="Four goals">
+  <div class="in">
+    <div class="num">The agentprivacy reading · 3 of 6</div>
+    <h2>Proof of agentic work: <em>four goals</em>, and what each does not give</h2>
+    <div class="grid g4">
+      <div class="card"><div class="micro">P1</div><svg class="art" viewBox="0 0 300 110"><use href="#pg" x="30" y="14" width="60" height="78"/><path class="b" d="M104 54 H190" marker-end="url(#ah)"/><circle class="i" cx="236" cy="54" r="34"/><path class="b" d="M218 54 L232 68 L256 40"/></svg><h3>Facts you can recompute</h3><p>Every fact the record claims is worked out again from the rows behind it, by a rule the checker holds.</p><p class="note" style="margin-top:8px">Not given: that the rows are true.</p></div>
+      <div class="card"><div class="micro">P2</div><svg class="art" viewBox="0 0 300 110"><use href="#per" x="26" y="20" width="50" height="70"/><path class="i red" d="M92 30 V84"/><rect class="b" x="120" y="30" width="70" height="50" rx="5"/><text x="155" y="62" text-anchor="middle">?</text><path class="b" d="M196 55 H250" marker-end="url(#ah)"/><use href="#pg" x="256" y="28" width="36" height="48"/></svg><h3>Tests nobody chose</h3><p>The tests come from the proposal's own committed bytes and a secret the proposer never holds.</p><p class="note" style="margin-top:8px">Not given: the honesty of whoever holds the secret.</p></div>
+      <div class="card"><div class="micro">P3</div><svg class="art" viewBox="0 0 300 110"><g><rect class="i" x="20" y="60" width="44" height="34"/><rect class="i red" x="76" y="60" width="44" height="34"/><rect class="i red" x="132" y="60" width="44" height="34"/><rect class="b" x="188" y="60" width="44" height="34"/><rect class="i" x="244" y="60" width="44" height="34"/></g><path class="t" d="M42 60 L154 18 L266 60 M98 60 L154 18 M154 60 V18 M210 60 L154 18"/><circle class="fb" cx="154" cy="16" r="9"/></svg><h3>A complete record</h3><p>A failed attempt is a leaf of the same standing as a success. Once sealed it cannot be dropped.</p><p class="note" style="margin-top:8px">Not given: an attempt never written down leaves no trace.</p></div>
+      <div class="card"><div class="micro">P4</div><svg class="art" viewBox="0 0 300 110"><circle class="fb" cx="60" cy="54" r="22"/><text class="w" x="60" y="59" text-anchor="middle" style="font-size:11px">root</text><path class="i d" d="M90 54 H150"/><rect class="i" x="160" y="18" width="120" height="74" rx="6"/><path class="i" d="M200 52 V42 a20 20 0 0 1 40 0 V52"/><rect class="fi" x="192" y="52" width="56" height="30" rx="4"/></svg><h3>Commit, then disclose</h3><p>The root can be published while every page is withheld. A page shown later is tied to it.</p><p class="note" style="margin-top:8px">Not given: secrecy for a page whose content can be guessed.</p></div>
+    </div>
+    <p class="lede" style="margin-top:20px;font-size:21px;max-width:1400px">The paper claims no new cryptography, no measured gain in agent reliability, and no adoption. Every part is old: a fixed way of writing bytes, a hash, a Merkle tree, a held-back secret. The contribution is the assembly, and saying what it leaves open.</p>
+  </div>
+  <aside class="notes">P3 is the discard pile, made impossible to throw away. P2 is the gate desk: tests set by someone other than the author. P4 is commitment before disclosure: Arrow's paradox says you cannot value information without having it, and once you have it you need not pay. A root lets you show that work exists at a date without giving it away. In the paper that value is a hypothesis with a test, not a measurement.</aside>
+</section>
+<section class="scene paper" data-part="The method" data-sec="The tree">
+  <div class="in">
+    <div class="num">The agentprivacy reading · 4 of 6 <span class="tag live">computed in your browser</span></div>
+    <h2>One hash for everything: touch a <em>leaf</em></h2>
+    <div class="grid" style="grid-template-columns:1.5fr 1fr;gap:40px">
+      <div><svg id="mk" class="mk" viewBox="0 0 640 330" style="width:100%"></svg></div>
+      <div>
+        <p style="margin-top:0;font-size:21px">Each box at the bottom is one thing that was done, named by the hash of its bytes. Pairs are hashed together, upward, to a single root.</p>
+        <div class="card" id="mkout"><p>Touch a leaf to see its proof: the few hashes that tie it to the root.</p></div>
+        <div class="hl"><button class="btn small" id="mkdrop">Drop a failure</button><button class="btn small alt" id="mkback">Put it back</button></div>
+        <p class="note" id="mkroot" style="margin-top:14px;font-size:15px"></p>
+      </div>
+    </div>
+  </div>
+  <aside class="notes">Two things to notice. A proof is short: to check one leaf among eight you need three hashes, not the other seven leaves; among a thousand, ten. So one page can be disclosed and checked while the rest stay withheld. And if a failed attempt is dropped, the root changes, so anyone holding the published root can see the record is no longer the one that was sealed.</aside>
+</section>
+<section class="scene night" data-part="The method" data-sec="Practised here">
+  <div class="in">
+    <div class="num">The agentprivacy reading · 5 of 6 <span class="tag live">this site, today</span></div>
+    <h2>The same construction, with <em>your</em> work as the leaves</h2>
+    <div class="flow">
+      <div class="card"><svg class="art" viewBox="0 0 120 80"><use href="#lap" x="10" y="6" width="96" height="70"/><path class="b" d="M36 28 H80 M36 40 H68"/></svg><h3>You write</h3><p>A note, a proverb, your terms, a voice note. On your device.</p></div>
+      <div class="card"><svg class="art" viewBox="0 0 120 80"><use href="#pg" x="8" y="12" width="40" height="52"/><path class="b" d="M54 40 H74" marker-end="url(#ah)"/><text x="100" y="46" text-anchor="middle" style="font-size:17px">#a3f</text></svg><h3>It is hashed</h3><p>The content is sealed with a key only your device has. Only its hash leaves.</p></div>
+      <div class="card"><svg class="art" viewBox="0 0 120 80"><circle class="i" cx="24" cy="40" r="8"/><circle class="i" cx="60" cy="40" r="8"/><circle class="fb" cx="96" cy="40" r="10"/><path class="i" d="M32 40 H52 M68 40 H86"/></svg><h3>A star</h3><p>The hash joins the class chain, each link naming the one before.</p></div>
+      <div class="card"><svg class="art" viewBox="0 0 120 80"><circle class="fb" cx="60" cy="12" r="9"/><path class="i" d="M60 20 L30 44 M60 20 L90 44 M30 44 L16 70 M30 44 L44 70 M90 44 L76 70 M90 44 L104 70"/></svg><h3>One root</h3><p>A Merkle tree over every star. Your proof is a few hashes long.</p></div>
+      <div class="card"><svg class="art" viewBox="0 0 120 80"><use href="#pi" x="14" y="12" width="90" height="60"/></svg><h3>The shared node</h3><p>What passes the gate desk becomes pages on the class wiki, on the Pi.</p></div>
+      <div class="card"><svg class="art" viewBox="0 0 120 80"><circle class="b" cx="60" cy="40" r="32"/><use href="#per" x="30" y="24" width="24" height="34"/><use href="#per" x="48" y="18" width="24" height="34"/><use href="#per" x="66" y="24" width="24" height="34"/></svg><h3>A community</h3><p>Ask to join a trust community later, and bring your evidence.</p></div>
+    </div>
+    <div class="grid" style="grid-template-columns:260px 1fr 1fr;gap:20px;margin-top:20px;align-items:center">
+      <a href="../chain/" target="_blank" rel="noopener" title="Open the class star"><canvas data-star></canvas></a>
+      <div class="card"><div class="micro">The class root, right now</div><div class="hash" id="liveroot" style="font-size:15px">Asking the node…</div><p style="margin-top:12px"><a class="btn small" href="../evidence/" target="_blank" rel="noopener">Check your own proof</a> <a class="btn small alt" href="../scroll/" target="_blank" rel="noopener">Read the scroll</a></p></div>
+      <div class="card"><div class="micro">What a star is, and is not</div><p>A record on this guide, witnessed by this node, that you can later show was yours. It is not a credential. A community that reads your evidence still decides for itself whether to admit you.</p></div>
+    </div>
+  </div>
+  <aside class="notes">Inputs are hashed where they are made; the chain and its root are the evidence of what went in; the approved pages are the knowledge base on a node the class runs; and the evidence is what a member brings when they ask a community to let them in. Mages City currently admits by invitation, by membership credential, or by review; evidence from this chain is read at review. It does not yet count automatically.</aside>
+</section>
+
+<!-- ============ HEART OF GOLD ============ -->
+<section class="scene night" data-part="Heart of Gold" data-sec="Heart of Gold">
+  <div class="in">
+    <div class="num">The Heart of Gold <span class="tag exp">a kit, named from the Guide</span></div>
+    <h2>The Heart of Gold: a community's own <em>ship</em></h2>
+    <div class="split wide">
+      <svg class="art" viewBox="0 0 660 460">
+        <ellipse class="i" cx="330" cy="236" rx="150" ry="96"/><use href="#pi" x="262" y="190" width="136" height="92"/><text x="330" y="312" text-anchor="middle" class="s">a small computer the community owns</text>
+        <g class="b" style="stroke-width:2.4"><path d="M222 170 L140 96"/><path d="M330 140 V74"/><path d="M438 170 L520 96"/><path d="M200 290 L120 362"/><path d="M330 332 V392"/><path d="M460 290 L540 362"/></g>
+        <g><circle class="fo" cx="110" cy="70" r="46"/><use href="#key" x="80" y="56" width="60" height="26"/><text x="110" y="134" text-anchor="middle">the towel</text></g>
+        <g><circle class="fo" cx="330" cy="40" r="34"/><text x="330" y="46" text-anchor="middle">eddie</text></g>
+        <g><circle class="fo" cx="550" cy="70" r="46"/><text x="550" y="76" text-anchor="middle">marvin</text></g>
+        <g><circle class="fo" cx="92" cy="390" r="46"/><text x="92" y="386" text-anchor="middle" style="font-size:12px">babble</text><text x="92" y="402" text-anchor="middle" style="font-size:12px">fish</text></g>
+        <g><circle class="fo" cx="330" cy="424" r="32"/><use href="#pg" x="316" y="404" width="28" height="38"/></g>
+        <g><circle class="fo" cx="568" cy="390" r="46"/><text x="568" y="386" text-anchor="middle" style="font-size:12px">my</text><text x="568" y="402" text-anchor="middle" style="font-size:12px">terms</text></g>
+        <text class="m" x="372" y="436">the guide</text>
+      </svg>
+      <div class="grid g2" style="gap:12px">
+        <div class="card"><div class="micro">The Towel</div><p><b>Your identity.</b> It holds your keys and says no on your behalf. <span class="tag live">today: your key</span></p></div>
+        <div class="card"><div class="micro">Eddie</div><p><b>The ship's computer.</b> Keeps the node running: the local model, health, backups. <span class="tag live">today: the Pi</span></p></div>
+        <div class="card"><div class="micro">Marvin</div><p><b>The community's agent.</b> Uses the keys the Towel holds, and works only within the rules. <span class="tag dir">today: your local model</span></p></div>
+        <div class="card"><div class="micro">Babblefish</div><p><b>Translation</b> between communities, and between ways of saying one thing. <span class="tag dir">today: by hand, five ways</span></p></div>
+        <div class="card"><div class="micro">The Guide</div><p><b>What the community knows</b> and how it does things, on a wiki it hosts. <span class="tag live">today: your wiki</span></p></div>
+        <div class="card"><div class="micro">MyTerms</div><p><b>Agreements from day one,</b> so what is made aboard is owned and respected. <span class="tag live">today: the terms round</span></p></div>
+        <div class="card" style="grid-column:1/-1;border-color:var(--blue)"><p><b>Who runs the ship?</b> Your laptop answers "can I reason privately?" The node on the table asks something no personal hardware answers: who funds it, hosts it, patches it, and decides what is written to it.</p></div>
+      </div>
+    </div>
+  </div>
+  <aside class="notes">The node is a small board that once cost £42 and now costs about $95, because memory prices rose as AI data centres compete for the same chips. It is cheap enough to own, physical enough to unplug, weak enough to force honest design, and nobody patches it for you. Who looks after it afterwards comes back in the seven rules. The Heart of Gold is the Hitchhikers' name for the kit that puts a community's knowledge, model, keys and agreements on a small computer it owns. A workshop builds one in miniature. Real today: keys, the node, the wiki, the terms. Marvin as a trust agent and Babblefish as software are directions; in the room they are your own local model and your own five versions.</aside>
+</section>
+<section class="scene paper" data-part="Heart of Gold" data-sec="Eight things">
+  <div class="in">
+    <div class="num">Afternoon workshop · bring a laptop; you will run a model on it</div>
+    <h2>Build one this afternoon: <em>eight things</em> you do</h2>
+    <div class="grid g4">
+      <div class="card"><svg class="art" viewBox="0 0 300 70"><use href="#key" x="80" y="12" width="140" height="56"/></svg><div class="micro">1</div><h3>Make keys</h3><p>On your own machine, and write one note signed by them.</p></div>
+      <div class="card"><svg class="art" viewBox="0 0 300 70"><use href="#pg" x="60" y="6" width="44" height="58"/><use href="#pg" x="128" y="6" width="44" height="58"/><use href="#pg" x="196" y="6" width="44" height="58"/></svg><div class="micro">2</div><h3>Host a wiki</h3><p>Fork the course concept map into it.</p></div>
+      <div class="card"><svg class="art" viewBox="0 0 300 70"><use href="#lap" x="70" y="2" width="92" height="66"/><path class="i" d="M190 30 q20 -20 40 0 M200 42 q10 -10 20 0"/><path class="i red" d="M184 12 L236 56"/></svg><div class="micro">3</div><h3>Run your model</h3><p>Over your own pages. Wifi off.</p></div>
+      <div class="card"><svg class="art" viewBox="0 0 300 70"><use href="#per" x="70" y="6" width="40" height="56"/><use href="#per" x="190" y="6" width="40" height="56"/><path class="b" d="M116 36 H184"/><use href="#pg" x="134" y="10" width="32" height="42"/></svg><div class="micro">4</div><h3>Agree terms</h3><p>Yours first. Then with one other person. Both sign.</p></div>
+      <div class="card"><svg class="art" viewBox="0 0 300 70"><circle class="fb" cx="60" cy="36" r="8"/><path class="i" d="M70 36 L230 6 M70 36 L236 20 M70 36 H240 M70 36 L236 52 M70 36 L230 66"/></svg><div class="micro">5</div><h3>Write it five ways</h3><p>One strand, five versions, and what each drops.</p></div>
+      <div class="card"><svg class="art" viewBox="0 0 300 70"><use href="#per" x="50" y="8" width="38" height="54"/><use href="#pg" x="132" y="12" width="36" height="48"/><path class="b" d="M96 36 H124 M176 36 H204" marker-end="url(#ah)"/><use href="#per" x="212" y="8" width="38" height="54"/></svg><div class="micro">6</div><h3>Hand one over</h3><p>See what another group rebuilds from it.</p></div>
+      <div class="card"><svg class="art" viewBox="0 0 300 70"><use href="#lap" x="104" y="2" width="92" height="66"/><text x="150" y="38" text-anchor="middle">×5 ?</text></svg><div class="micro">7</div><h3>Ask the model</h3><p>The same five versions. Compare what it says it left out.</p></div>
+      <div class="card"><svg class="art" viewBox="0 0 300 70"><rect class="i" x="96" y="4" width="108" height="64" rx="4"/><path class="b" d="M112 16 H188 M112 24 H188 M112 32 H188 M112 40 H188 M112 48 H188 M112 56 H170" style="stroke-width:2.4"/><path class="t" d="M112 62 H150"/></svg><div class="micro">8</div><h3>Seven rules</h3><p>For governing what the class shares. Then stress-test them.</p></div>
+    </div>
+    <p class="big" style="font-size:52px;margin-top:22px">Running through all of it: <em>where does the decision live?</em></p>
+  </div>
+  <aside class="notes">For each of the eight, note who actually made the decision: you, your partner, the model, the gate desk, or a default nobody chose. Nothing done here carries a mark.</aside>
+</section>
+<section class="scene night" data-part="Heart of Gold" data-sec="Keys">
+  <div class="in">
+    <div class="num">Afternoon · 1 <span class="tag live">do it now</span></div>
+    <h2>A key that was never <em>issued</em> to you</h2>
+    <div class="split">
+      <div>
+        <p class="lede">Ten minutes, done together and slowly. Your browser makes a key pair on your machine. The private half cannot be copied out, by this site or anyone. Then you write one note and sign it.</p>
+        <div class="grid g2" style="gap:14px;margin-bottom:20px">
+          <div class="card"><h3>What reaches the node</h3><p>The hash of your note, your public key, and a signature the node checks. Not the note.</p></div>
+          <div class="card"><h3>Hold the question</h3><p>A key made on a page someone else wrote, on a network someone else set up. What would make you trust it with something that mattered?</p></div>
+        </div>
+        <a class="btn" href="../ceremony/" target="_blank" rel="noopener">Open the ceremony</a>
+      </div>
+      <svg class="art" viewBox="0 0 600 420">
+        <use href="#lap" x="40" y="100" width="300" height="216"/>
+        <use href="#key" x="110" y="160" width="160" height="68"/><text x="190" y="262" text-anchor="middle" class="s">private half: stays here</text>
+        <path class="b" d="M350 180 H470" marker-end="url(#ah)"/><use href="#pi" x="480" y="148" width="100" height="68"/>
+        <text x="412" y="150" text-anchor="middle" class="s">hash · public key</text><text x="412" y="168" text-anchor="middle" class="s">signature</text>
+        <path class="i d" d="M350 250 H470"/><path class="i red" d="M398 236 L424 264 M424 236 L398 264"/><text x="412" y="290" text-anchor="middle" class="s">the note itself</text>
+        <text class="m" x="60" y="70">made here. issued by nobody.</text><text class="m" x="360" y="370">the node only checks</text>
+      </svg>
+    </div>
+  </div>
+  <aside class="notes">The script that makes the key is short and published on this site. Read it before you press the button. A group that accepts a node's configuration without looking has already lost the argument it is about to have.</aside>
+</section>
+<section class="scene paper" data-part="Heart of Gold" data-sec="A wiki you host">
+  <div class="in">
+    <div class="num">Afternoon · 2</div>
+    <h2>One canonical page, or <em>thirty forks</em></h2>
+    <div class="grid g2">
+      <div class="card"><div class="micro">wiki.ivir.nl · MediaWiki</div>
+        <svg class="art" viewBox="0 0 640 230"><use href="#pg" x="270" y="20" width="100" height="130"/><g><use href="#per" x="60" y="150" width="36" height="52"/><use href="#per" x="150" y="160" width="36" height="52"/><use href="#per" x="450" y="160" width="36" height="52"/><use href="#per" x="540" y="150" width="36" height="52"/></g><g class="i" style="stroke-width:1.8"><path d="M90 160 L272 100"/><path d="M178 168 L276 120"/><path d="M462 168 L366 120"/><path d="M548 160 L368 100"/></g><use href="#per" x="300" y="164" width="40" height="56"/><path class="b" d="M320 160 V152" style="stroke-width:5"/><text class="m" x="356" y="206">the administrator</text></svg>
+        <h3>One page, with an administrator</h3><p>An edit history, not a chorus. Administrators can revert and delete. You have done a semester of assessed work inside this arrangement without naming it.</p></div>
+      <div class="card"><div class="micro">Federated Wiki · on your machine</div>
+        <svg class="art" viewBox="0 0 640 230"><g><use href="#pg" x="40" y="30" width="60" height="78"/><use href="#pg" x="170" y="100" width="60" height="78"/><use href="#pg" x="290" y="24" width="60" height="78"/><use href="#pg" x="410" y="104" width="60" height="78"/><use href="#pg" x="530" y="34" width="60" height="78"/></g><g class="b" style="stroke-width:2.4"><path d="M102 76 L168 128" marker-end="url(#ah)"/><path d="M232 128 L288 76" marker-end="url(#ah)"/><path d="M352 70 L408 128" marker-end="url(#ah)"/><path d="M472 134 L528 84" marker-end="url(#ah)"/></g><text class="m" x="150" y="220">fork, don't overwrite. none in charge.</text></svg>
+        <h3>Thirty copies, none in charge</h3><p>Disagreement stays visible as parallel pages. To fork from each other you must first find each other, which is the hard part.</p></div>
+    </div>
+    <p class="note" style="margin-top:14px;font-size:15px">MediaWiki does not fork, so the concept map is exported and mirrored on the shared node. Compare what each arrangement lets you do.</p>
+  </div>
+  <aside class="notes">The federation is real: hitchhikers.earth, run by the community that built and lost the original h2g2, with sibling wikis each holding one strand. Fork from there, and try to bring something back.</aside>
+</section>
+<section class="scene paper" data-part="Heart of Gold" data-sec="Seven rules">
+  <div class="in">
+    <div class="num">Afternoon · 8</div>
+    <h2>No more than <em>seven rules</em> for what the class shares</h2>
+    <div class="split wide">
+      <svg class="art" viewBox="0 0 620 420">
+        <rect class="fo" x="170" y="20" width="280" height="380" rx="6"/>
+        <g class="b" style="stroke-width:3"><path d="M206 74 H414"/><path d="M206 120 H414"/><path d="M206 166 H414"/><path d="M206 212 H414"/><path d="M206 258 H414"/><path d="M206 304 H414"/><path d="M206 350 H360"/></g>
+        <g class="s"><text x="190" y="80" text-anchor="end">1</text><text x="190" y="126" text-anchor="end">2</text><text x="190" y="172" text-anchor="end">3</text><text x="190" y="218" text-anchor="end">4</text><text x="190" y="264" text-anchor="end">5</text><text x="190" y="310" text-anchor="end">6</text><text x="190" y="356" text-anchor="end">7</text></g>
+        <g class="i red" style="stroke-width:3"><path d="M60 60 L100 100 L76 106 L130 150"/><path d="M560 50 L520 96 L546 100 L490 150"/><path d="M40 250 L96 262 L78 278 L150 290"/><path d="M586 240 L530 256 L548 272 L474 286"/><path d="M90 400 L120 350 L134 372 L166 330"/></g>
+        <text class="m" x="20" y="40">a fork</text><text class="m" x="480" y="30">a sponsor</text><text class="m" x="6" y="226">an agent</text><text class="m" x="500" y="216">no patches</text><text class="m" x="20" y="418">a better summary</text>
+      </svg>
+      <div class="grid" style="gap:14px">
+        <div class="card"><h3>Decide</h3><p>Who may fork what. How a contested claim is settled, or left open on purpose. What an agent may do unattended. What happens when someone leaves and wants their pages forgotten. Who runs the shared node after December.</p></div>
+        <div class="card"><h3>Then five disruptions</h3><p>Someone forks the rules themselves. A sponsor offers free hosting for training rights. An agent kept more than its terms allowed. Six weeks on, nobody has patched the node. An overnight agent publishes a better summary that drops one student's strand.</p></div>
+        <p class="lede" style="font-size:21px;margin:0">For each: do the rules answer it? Does the technology answer it whatever the rules say? Does anyone in the room have the power to enforce the answer?</p>
+      </div>
+    </div>
+  </div>
+  <aside class="notes">Ostrom's design principles and Schneider's patterns on the table; Freeman as the counterweight. Deciding how to adopt one set of rules is part of the exercise.</aside>
+</section>
+
+<!-- ============ CASTING FORWARD ============ -->
+<section class="scene paper" data-part="Casting forward" data-sec="Cast forward">
+  <div class="in">
+    <div class="num">Casting forward</div>
+    <h2>Science fiction as a way to <em>govern</em>: live in the rule before you pass it</h2>
+    <svg class="art" viewBox="0 -30 1460 310" style="margin-bottom:8px">
+      <path class="i" d="M80 170 H1380"/><circle class="fo" cx="120" cy="170" r="16"/><text x="120" y="212" text-anchor="middle">2026</text><text class="s" x="120" y="232" text-anchor="middle">a rule you are drafting</text>
+      <path class="b" d="M140 156 C420 -10 1040 -10 1290 150" marker-end="url(#ah)"/><text class="m" x="520" y="-6">1 · cast forward: it held for sixteen years</text>
+      <circle class="fb" cx="1310" cy="170" r="20"/><text x="1310" y="212" text-anchor="middle" style="fill:#1F4BFF">2042</text><use href="#pg" x="1350" y="96" width="50" height="66"/><text class="s" x="1376" y="232" text-anchor="middle">2 · write the Guide's entry</text>
+      <g><use href="#per" x="900" y="104" width="34" height="48"/><use href="#per" x="950" y="104" width="34" height="48"/><use href="#per" x="1000" y="104" width="34" height="48"/></g><text class="s" x="968" y="94" text-anchor="middle">3 · who is annoyed? who left?</text>
+      <path class="i d" d="M1280 186 C1000 250 500 250 150 190" marker-end="url(#ai)"/><text class="m" x="480" y="274">4 · walk back: what had to be true in 2026?</text>
+    </svg>
+    <div class="grid g4" style="gap:14px">
+      <div class="card"><div class="micro">1</div><h3>Cast forward</h3><p>Take one rule or claim. It is 2042 and it has held ever since.</p></div>
+      <div class="card"><div class="micro">2</div><h3>Write the entry</h3><p>300 words, as the Guide would file it. Put the claim in a world and live in it.</p></div>
+      <div class="card"><div class="micro">3</div><h3>Ask who lost</h3><p>A world has people in it. The ones the rule forgot turn up in the story first.</p></div>
+      <div class="card"><div class="micro">4</div><h3>Walk back</h3><p>Whatever had to be true in 2026 is your proposal, with its cost.</p></div>
+    </div>
+    <p class="lede" style="margin-top:16px;font-size:21px;max-width:1400px">This is where every regulator of this field stands: deciding about infrastructure before it exists. A story lets a room inhabit a claim early enough to change it.</p>
+  </div>
+  <aside class="notes">The Hitchhikers have done this at length: a timeline to 2042, told as proverbs, as a story and as a white paper. The same understanding in several forms is the afternoon's exercise. The story form is the one that makes people argue, because it has consequences in it.</aside>
+</section>
+<section class="scene night" data-part="Casting forward" data-sec="Five ways">
+  <div class="in">
+    <div class="num">Afternoon · 5 and 6</div>
+    <h2>One strand of the semester, written <em>five ways</em></h2>
+    <svg class="art" viewBox="0 0 1460 210" style="margin-bottom:6px">
+      <use href="#pg" x="40" y="60" width="70" height="92"/><text x="75" y="184" text-anchor="middle" class="s">your strand</text>
+      <g class="b" style="stroke-width:2.6"><path d="M120 106 C220 106 240 30 330 30" marker-end="url(#ah)"/><path d="M120 106 C260 106 400 60 590 60" marker-end="url(#ah)"/><path d="M120 106 H850" marker-end="url(#ah)"/><path d="M120 106 C260 106 600 150 1100 150" marker-end="url(#ah)"/><path d="M120 106 C220 106 500 190 1300 190" marker-end="url(#ah)"/></g>
+      <g><text x="344" y="36">proverb</text><text x="604" y="66">science fiction</text><text x="864" y="112">scientific claim</text><text x="1114" y="156">economic account</text><text x="1314" y="196">legal rule</text></g>
+      <text class="m" x="900" y="40">each keeps what the others cannot</text>
+    </svg>
+    <div class="grid g5">
+      <div class="card"><div class="micro">Proverb</div><p>Twelve words that could be said aloud and passed on.</p></div>
+      <div class="card"><div class="micro">Science fiction</div><p>Put the claim in a world and live in it.</p></div>
+      <div class="card"><div class="micro">Scientific claim</div><p>State it so it could be wrong.</p></div>
+      <div class="card"><div class="micro">Economic account</div><p>Who pays, who captures.</p></div>
+      <div class="card"><div class="micro">Legal rule</div><p>Who is bound, by what, with what remedy.</p></div>
+    </div>
+    <div class="grid" style="grid-template-columns:1fr 1fr 1fr auto;gap:14px;margin-top:16px;align-items:center">
+      <div class="card"><h3>Note what each drops</h3><p>Your discard pile is the difference between your own five.</p></div>
+      <div class="card"><h3>Hand one over</h3><p>Another group rebuilds the argument from one version.</p></div>
+      <div class="card" style="border-color:var(--blue)"><h3>Then ask your model</h3><p>The same five, and what it says it left out. Did it choose, or never notice?</p></div>
+      <a class="btn" href="../#start" target="_blank" rel="noopener">Leave a proverb</a>
+    </div>
+  </div>
+  <aside class="notes">Set the model's terms yourself: what it may read, whether it may act without asking, whether it must show its working, whether its output may go out under your name. A machine's answer is fluent and comes with no discard pile unless the record is built to keep one. Proverbs are written on the site and held for the gate desk. The other four versions are done on paper or on your own wiki today. Then set every proverb in the room side by side: do they converge? That is a hypothesis and it may fail.</aside>
+</section>
+
+<!-- ============ PRIVATE NETWORKS ============ -->
+<section class="scene night" data-part="Private networks" data-sec="A network forms">
+  <div class="in">
+    <div class="num">Private knowledge networks <span class="tag live">ran at IIW 43, Newspeak House, the Internet Archive</span></div>
+    <h2>Trust forms by <em>doing</em>, and the doing is recorded</h2>
+    <svg class="art" viewBox="0 0 1460 180" style="margin-bottom:10px">
+      <path class="i" d="M90 90 H1370"/>
+      <g><circle class="fo" cx="110" cy="90" r="34"/><text x="110" y="96" text-anchor="middle" style="font-size:22px">👍</text></g>
+      <g><circle class="fo" cx="360" cy="90" r="34"/><use href="#key" x="336" y="78" width="48" height="22"/></g>
+      <g><circle class="fo" cx="610" cy="90" r="34"/><use href="#pg" x="596" y="70" width="28" height="38"/></g>
+      <g><circle class="fo" cx="860" cy="90" r="34"/><path class="b" d="M844 96 L858 82 L876 100"/></g>
+      <g><circle class="fo" cx="1110" cy="90" r="34"/><circle class="fb" cx="1110" cy="78" r="6"/><path class="i" d="M1110 84 L1098 102 M1110 84 L1122 102" style="stroke-width:2"/></g>
+      <g><circle class="fb" cx="1350" cy="90" r="38"/><use href="#per" x="1322" y="70" width="24" height="34" style="color:#fff"/><use href="#per" x="1354" y="70" width="24" height="34" style="color:#fff"/></g>
+      <g><text x="110" y="156" text-anchor="middle">a thumbs up</text><text x="360" y="156" text-anchor="middle">your towel</text><text x="610" y="156" text-anchor="middle">your terms</text><text x="860" y="156" text-anchor="middle">you contribute</text><text x="1110" y="156" text-anchor="middle">your evidence</text><text x="1350" y="156" text-anchor="middle" style="fill:#8EA4FF">you are let in</text></g>
+      <text class="m" x="130" y="30">no joining needed to begin</text><text class="m" x="1000" y="30">the people inside decide</text>
+    </svg>
+    <div class="grid g3" style="gap:14px">
+      <div class="card"><div class="micro">Before you join</div><h3>The first trust task is small</h3><p>A thumbs up puts you in the record with nothing but a mark your device keeps. You are part of the history before you are a member.</p></div>
+      <div class="card"><div class="micro">While you work</div><h3>Contribution is the credential</h3><p>A guide, a piece of guidance, a proverb. Each is a star. Prove the contribution, not the person.</p></div>
+      <div class="card"><div class="micro">When you ask</div><h3>Members read what you did</h3><p>Admission is by the community, from what the record shows. Then members endorse each other: a relationship both sign.</p></div>
+    </div>
+    <p style="margin-top:16px"><a class="btn" href="../chain/" target="_blank" rel="noopener">✦ Add your thumbs up to the class star</a></p>
+  </div>
+  <aside class="notes">This is the pathway from The Hitchhiker's Guide to Trust, which ran at IIW 43, Newspeak House and the Internet Archive in November. Honest status: stars are records on a guide, witnessed by its node and claimable later. They are not credentials and they are not yet held in a trust agent. A community reading them still decides for itself.</aside>
+</section>
+<section class="scene paper" data-part="Private networks" data-sec="Many small networks">
+  <div class="in">
+    <div class="num">Private knowledge networks <span class="tag dir">a direction, not a product</span></div>
+    <h2>Knowledge stays home. <em>Proofs</em> travel.</h2>
+    <div class="split wide">
+      <svg class="art" viewBox="0 -10 660 460">
+        <g><circle class="i" cx="150" cy="120" r="92"/><text x="150" y="16" text-anchor="middle">this class</text><use href="#pi" x="122" y="150" width="56" height="38"/><circle class="fb" cx="110" cy="100" r="5"/><circle class="fb" cx="150" cy="82" r="5"/><circle class="fb" cx="190" cy="104" r="5"/><path class="t" d="M110 100 L150 82 L190 104 L150 130 Z"/></g>
+        <g><circle class="i" cx="510" cy="120" r="92"/><text x="510" y="16" text-anchor="middle">the hitchhikers</text><use href="#pi" x="482" y="150" width="56" height="38"/><circle class="fb" cx="470" cy="100" r="5"/><circle class="fb" cx="510" cy="82" r="5"/><circle class="fb" cx="550" cy="104" r="5"/><path class="t" d="M470 100 L510 82 L550 104 L510 130 Z"/></g>
+        <g><circle class="i" cx="150" cy="330" r="92"/><text x="150" y="434" text-anchor="middle">mages city</text><use href="#pi" x="122" y="360" width="56" height="38"/><circle class="fb" cx="110" cy="310" r="5"/><circle class="fb" cx="150" cy="292" r="5"/><circle class="fb" cx="190" cy="314" r="5"/><path class="t" d="M110 310 L150 292 L190 314 L150 340 Z"/></g>
+        <g><circle class="i d" cx="510" cy="330" r="92"/><text x="510" y="434" text-anchor="middle">yours, next</text><use href="#pi" x="482" y="330" width="56" height="38"/></g>
+        <g class="b d" style="stroke-width:2.6"><path d="M246 120 H414" marker-end="url(#ah)"/><path d="M150 216 V234" marker-end="url(#ah)"/><path d="M246 330 H414" marker-end="url(#ah)"/><path d="M510 216 V234" marker-end="url(#ah)"/></g>
+        <text class="m" x="262" y="108">proofs only</text><text class="m" x="262" y="232">no hub in the middle</text>
+      </svg>
+      <div class="grid" style="gap:14px">
+        <div class="card"><h3>Each community keeps its own</h3><p>Its guide, its knowledge graph and its model sit on a node it runs. Nothing is pooled.</p></div>
+        <div class="card"><h3>Between them, hashes and proofs</h3><p>A visitor carries evidence that they contributed somewhere, checkable against a root, without carrying what they wrote.</p></div>
+        <div class="card"><h3>An embassy</h3><p>One community hosting a small desk for another: a way in, on the host's rules.</p></div>
+        <div class="card" style="border-color:var(--blue)"><h3>Is this decentralised?</h3><p>Many small centres is still centres. Apply Walch: who runs each node, and who decides which roots are believed?</p></div>
+      </div>
+    </div>
+  </div>
+  <aside class="notes">Running today: this guide's node, the Hitchhikers' guide on two hosts sharing one chain, and Mages City as a trust community people can ask to join. A direction, not yet built: proofs passed between communities automatically, and embassies as a standing arrangement. Compression is what makes it work: what crosses the boundary is the smallest thing that still proves something.</aside>
+</section>
+<section class="scene night" data-part="Private networks" data-sec="Deep Thought">
+  <div class="in">
+    <div class="num">Private networks <span class="tag dir">in development</span></div>
+    <h2>Deep Thought: ask anything, and <em>keep the question</em></h2>
+    <div class="split wide">
+      <svg class="art" viewBox="0 0 680 440">
+        <g><circle class="i" cx="130" cy="230" r="78"/><ellipse class="b d" cx="130" cy="230" rx="112" ry="34"/><use href="#pi" x="96" y="204" width="68" height="46"/><text x="130" y="344" text-anchor="middle">a ship</text><text class="s" x="130" y="364" text-anchor="middle">eddie answers first, at home</text></g>
+        <path class="b" d="M250 214 H430" marker-end="url(#ah)"/><text class="s" x="340" y="200" text-anchor="middle">only what you approved</text>
+        <path class="i d" d="M430 250 H250" marker-end="url(#ai)"/><text class="s" x="340" y="274" text-anchor="middle">an answer, with a receipt</text>
+        <g><path class="i" d="M330 150 V314" style="stroke-width:1.4;opacity:.5"/><text class="m" x="270" y="136">the bridge</text></g>
+        <g><circle class="fb" cx="540" cy="232" r="44"/><path d="M500 220 H580 M498 236 H582 M504 252 H576" stroke="#0B0B0D" stroke-width="5"/><text x="540" y="312" text-anchor="middle" style="fill:#8EA4FF">larger minds</text><text class="s" x="540" y="332" text-anchor="middle">beyond the ring</text></g>
+        <g><rect class="fo" x="300" y="340" width="150" height="80" rx="5"/><path class="b" d="M316 362 H434 M316 378 H434 M316 394 H400" style="stroke-width:2.2"/><text class="s" x="466" y="386">the receipt:</text><text class="s" x="466" y="404">how it was handled</text></g>
+        <text class="m" x="20" y="60">it gives answers. it never holds the question.</text>
+      </svg>
+      <div class="grid" style="gap:14px">
+        <div class="card"><div class="micro">1</div><h3>You ask</h3><p>A small machine your community runs answers first. Most questions never leave it.</p></div>
+        <div class="card"><div class="micro">2</div><h3>Only what you approved crosses</h3><p>When a larger mind is needed, the least possible goes over the bridge, under rules your community set.</p></div>
+        <div class="card"><div class="micro">3</div><h3>You get a receipt</h3><p>Every answer comes back with proof of how it was handled. Anyone can check it. Nobody can read your question from it.</p></div>
+        <p class="hand" style="color:var(--pale);font-size:24px;margin:0">yours to run. private by default. every answer has a receipt.</p>
+      </div>
+    </div>
+  </div>
+  <aside class="notes">This is the third option between the two this workshop compares, a model you run and a model you rent. Deep Thought is the Hitchhikers' name for the bridge between a community's own machine and a larger model. It ties the day together: local first (the Heart of Gold), terms the community sets (MyTerms), the least possible sent (compression), and a receipt that can be checked (the method). It is being built now and is not something to sign up for yet. In the story, the great computer gives the answer; it is the fleet, with people in it, that has to find the question.</aside>
+</section>
+<section class="scene night" data-part="Request for guidance" data-sec="Legal-tech">
+  <div class="in">
+    <div class="num">Request for guidance <span class="tag exp">held open</span></div>
+    <h2>Legal-tech, and who governs what counts as <em>knowing</em></h2>
+    <div class="split">
+      <div>
+        <p class="lede">This place is open for anyone to contribute guidance on legal-tech and epistemic governance. What is offered and accepted appears on the right.</p>
+        <div class="grid" style="gap:12px">
+          <div class="card"><div class="micro">A starting question</div><p>When a tool decides what a lawyer, a court or a regulator gets to see, who governs the tool?</p></div>
+          <div class="card"><div class="micro">A starting question</div><p>If a summary becomes the record, what would it take to check it against what it left out?</p></div>
+          <div class="card"><div class="micro">A starting question</div><p>Which of today's pieces, if any, belong in a legal instrument, and which only in a community's rules?</p></div>
+        </div>
+      </div>
+      <div>
+        <div id="guidance" class="grid" style="gap:12px"></div>
+        <div class="row" style="margin-top:14px"><a class="btn small" href="../#start" target="_blank" rel="noopener">Offer guidance on the guide</a><a class="btn small alt" id="guidance-pr" href="#" target="_blank" rel="noopener" style="display:none">Or open a pull request</a></div>
+      </div>
+    </div>
+  </div>
+  <aside class="notes">A request, kept open. The three questions are only prompts to start from. Guidance offered here is read by the gate desk like any other contribution, and what is accepted is added to this scene. It can be offered on the guide itself or as a change to the guide's source.</aside>
+</section>
+<section class="scene paper" data-part="Request for guidance" data-sec="Where the decision lives">
+  <div class="in">
+    <div class="num">The agentprivacy reading · 6 of 6</div>
+    <h2>Now turn the course's question on <em>us</em></h2>
+    <div class="split wide">
+      <svg class="art" viewBox="0 0 620 440">
+        <circle class="t d" cx="310" cy="224" r="196"/><text x="310" y="218" text-anchor="middle">"no centre"</text><text class="s" x="310" y="240" text-anchor="middle">the claim</text>
+        <g><circle class="fo" cx="310" cy="50" r="58"/><use href="#per" x="276" y="18" width="30" height="42"/><use href="#per" x="314" y="18" width="30" height="42"/><text x="310" y="84" text-anchor="middle" class="s" style="opacity:1">the gate desk</text></g>
+        <g><circle class="fo" cx="134" cy="330" r="58"/><use href="#pi" x="100" y="296" width="68" height="46"/><text x="134" y="366" text-anchor="middle" class="s" style="opacity:1">the node</text></g>
+        <g><circle class="fo" cx="486" cy="330" r="58"/><rect class="b" x="456" y="296" width="60" height="40" rx="5"/><text x="486" y="366" text-anchor="middle" class="s" style="opacity:1">one team</text></g>
+        <text class="m" x="384" y="56">holds the key</text><text class="m" x="10" y="250">the only witness</text><text class="m" x="446" y="250">one model family</text>
+        <text class="m" x="200" y="430">three centres. find a fourth.</text>
+      </svg>
+      <div class="grid" style="gap:14px">
+        <p class="lede" style="margin:0">Where does the decision live? Ask it of this guide, and of us.</p>
+        <div class="card"><h3>The gate desk</h3><p>Two people hold the key that approves what the node shows. The record proves what was submitted. It does not prove the desk was fair.</p></div>
+        <div class="card"><h3>The node</h3><p>One Pi witnesses every star. If it lied about the order, the root you saved earlier is your only check.</p></div>
+        <div class="card"><h3>One team, one model family</h3><p>Agents agreeing with each other is not independent review.</p></div>
+      </div>
+    </div>
+  </div>
+  <aside class="notes">Questions to argue: Is a complete record of failures worth keeping if nobody reads it? Who should hold the secret the tests come from? If a proof shows that work exists but not that it is right, what has been proved? Which of these centres could your seven rules move back to the edge, and what would it cost? Read the reading as a position, not a textbook: it is the one required text the class can fork.</aside>
+</section>
+
+<!-- ============ CLOSE ============ -->
+<section class="scene paper" data-part="Close" data-sec="Hack on it">
+  <div class="in">
+    <div class="num">A proposal for this group <span class="tag exp">yours to take or leave</span></div>
+    <h2>Hack on <em>Deep Thought</em>: four ways in</h2>
+    <div class="grid g4">
+      <div class="card"><svg class="art" viewBox="0 0 300 90"><rect class="i" x="70" y="20" width="160" height="52" rx="26"/><text x="150" y="52" text-anchor="middle">?</text><path class="b" d="M236 46 H270" marker-end="url(#ah)"/></svg><div class="micro">1 · Ask</div><h3>Find the question</h3><p>The answer was the easy part. What should a community's private AI be asked that a rented one cannot be?</p></div>
+      <div class="card"><svg class="art" viewBox="0 0 300 90"><rect class="fo" x="96" y="10" width="108" height="72" rx="5"/><path class="b" d="M112 30 H188 M112 44 H188 M112 58 H166" style="stroke-width:2.4"/><circle class="i" cx="212" cy="66" r="16"/><path class="i" d="M224 78 L240 92"/></svg><div class="micro">2 · Check</div><h3>Read a receipt</h3><p>What does it prove, and what does it only claim? Say what you would need to believe it.</p></div>
+      <div class="card"><svg class="art" viewBox="0 0 300 90"><path class="i" d="M60 46 H240"/><path class="i red" d="M132 26 L168 66 M168 26 L132 66" style="stroke-width:4"/><use href="#per" x="246" y="18" width="36" height="52"/></svg><div class="micro">3 · Break</div><h3>Attack the bridge</h3><p>The question never crosses. What does the other side learn anyway, from timing, size, or who asked?</p></div>
+      <div class="card"><svg class="art" viewBox="0 0 300 90"><rect class="i" x="100" y="6" width="100" height="80" rx="4"/><path class="b" d="M116 24 H184 M116 38 H184 M116 52 H184 M116 66 H160" style="stroke-width:2.4"/></svg><div class="micro">4 · Govern</div><h3>Write the crossing rules</h3><p>What may a ship send, to whom, under whose terms? Draft them as you drafted your seven.</p></div>
+    </div>
+    <div class="grid" style="grid-template-columns:1fr auto;gap:18px;align-items:center;margin-top:20px">
+      <p class="lede" style="margin:0;font-size:22px">Bring what you find back as a contribution to this guide. A proverb, a rule, a break, a question: each is a star.</p>
+      <a class="btn" href="../#start" target="_blank" rel="noopener">Contribute</a>
+    </div>
+  </div>
+  <aside class="notes">A proposal, not an assignment. Deep Thought is in development and there is no public service to sign up for, so the work here is on paper and on your own machines: questions, a reading of what a receipt would have to contain, attacks on the idea, and rules. Law students are well placed for the second and fourth: a receipt is a kind of evidence, and the crossing rules are a kind of contract. Anything a group produces can be offered to this guide in the usual way.</aside>
+</section>
+<section class="scene night" data-part="Close" data-sec="What you leave with">
+  <div class="in">
+    <div class="num">Close</div>
+    <h2>What you <em>leave with</em></h2>
+    <div class="grid g4">
+      <div class="card"><svg class="art" viewBox="0 0 300 100"><use href="#key" x="60" y="22" width="180" height="72"/></svg><h3>Your own keys</h3><p>Made on your machine, issued by nobody.</p></div>
+      <div class="card"><svg class="art" viewBox="0 0 300 100"><use href="#lap" x="90" y="8" width="120" height="86"/><use href="#pg" x="126" y="24" width="30" height="40"/><use href="#pg" x="146" y="30" width="30" height="40"/></svg><h3>Your copy of the course</h3><p>And a model that runs over it offline.</p></div>
+      <div class="card"><svg class="art" viewBox="0 0 300 100"><use href="#st" x="40" y="6" width="90" height="90"/><path class="b" d="M140 50 H180" marker-end="url(#ah)"/><circle class="fb" cx="230" cy="20" r="9"/><path class="i" d="M230 28 L206 56 M230 28 L254 56 M206 56 L194 84 M206 56 L218 84"/></svg><h3>Your evidence</h3><p>Your stars, and a proof that ties each one to the class root.</p></div>
+      <div class="card"><svg class="art" viewBox="0 0 300 100"><rect class="i" x="100" y="6" width="100" height="88" rx="4"/><path class="b" d="M116 24 H184 M116 36 H184 M116 48 H184 M116 60 H184 M116 72 H164" style="stroke-width:2.4"/></svg><h3>What the room agreed</h3><p>Seven rules, and the argument about who keeps the node running.</p></div>
+    </div>
+    <div class="grid g2" style="margin-top:18px">
+      <div class="card"><div class="micro">After class</div><p>Revise your seven rules, fork at least one clause from another group, and publish the result back to wiki.ivir.nl. Then, before the end of term, one page: your strand's best version, one other, and 300 words on what the compression cost.</p></div>
+      <div class="card"><div class="micro">The federation you are joining</div><p>hitchhikers.earth is a live federated wiki run by the community that built, and lost, the original h2g2. They disagree with us about several things. Fork from them, and try to bring something back.</p></div>
+    </div>
+  </div>
+  <aside class="notes">If a group concludes at the end of the day that this is all too much work for what it buys, that is a fair result, honestly reached.</aside>
+</section>
+<section class="scene night" data-part="Close" data-sec="Don't panic">
+  <div class="in">
+    <div class="num">Over to you</div>
+    <div class="split">
+      <div>
+        <div class="big" style="font-size:120px">Don't <em>panic</em>.</div>
+        <p class="lede" style="margin-top:14px">Add a star, leave a proverb, or record a voice note once your terms are set. Each becomes a leaf under the class root.</p>
+        <div data-prompt></div>
+        <div data-approved style="margin-top:10px"></div>
+      </div>
+      <div style="text-align:center">
+        <a href="../chain/" target="_blank" rel="noopener" title="Open the class star" style="display:block;max-width:440px;margin:0 auto"><canvas data-star></canvas></a>
+        <div class="row" style="justify-content:center;margin-top:10px"><a class="starlink" href="../chain/" target="_blank" rel="noopener">✦ the star</a><a class="starlink" href="../scroll/" target="_blank" rel="noopener">the scroll</a><a class="starlink" href="../towel/" target="_blank" rel="noopener">my towel</a><a class="starlink" href="../record/" target="_blank" rel="noopener">● record</a></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div id="ov"></div>
+<div class="foot"><span id="where"></span><span id="timer" title="Time since you left the cover. Click to pause.">00:00</span><span class="sp"></span>
+  <a class="star" id="starlink" href="../chain/" target="_blank" rel="noopener">✦ the star</a><a href="../record/" target="_blank" rel="noopener" style="color:#E0705F;border-color:#E0705F">● record</a>
+  <button id="b-notes" title="Read more about this scene (R)">Read more</button><button id="b-ov" title="All scenes (O)">Overview</button><button id="b-fs" title="Fullscreen (F)">⛶</button><button id="b-prev" title="Back (←)">←</button><button id="b-next" title="Next (→)">→</button></div>
+</div>
+<script>
+(function () {
+  const $ = s => document.querySelector(s), stage = $('#stage'), scenes = [...document.querySelectorAll('.scene')], parts = [...new Set(scenes.map(s => s.dataset.part))];
+  const slug = s => s.dataset.sec.toLowerCase().replace(/[^a-z0-9]+/g, '-'); scenes.forEach(s => s.dataset.id = slug(s));
+  $('#tabs').innerHTML = parts.map(p => `<button class="tab" data-p="${p}">${p}</button>`).join('');
+  $('#ov').innerHTML = scenes.map((s, i) => `<div class="ovc" data-i="${i}"><b>${i + 1} · ${s.dataset.part}</b>${s.dataset.sec}</div>`).join('');
+  let cur = 0, t0 = null, paused = 0, pausedAt = null, READER = false;
+  // a scene that runs past the stage is scaled down to fit, so nothing is ever cut off
+  function fitScene(s) { const inn = s.querySelector('.in'); if (!inn || READER) return; inn.style.transform = ''; inn.style.top = ''; const h = inn.scrollHeight, k = Math.min(1, 800 / h); if (k < 1) inn.style.transform = `scale(${k})`; inn.style.left = k < 1 ? (1600 * (1 - k) / 2) + 'px' : ''; inn.style.top = k < 1 ? '' : Math.round((800 - h) * .4) + 'px'; } // a short scene sits a little above the middle, not pinned to the top
+  function go(n, dir) { n = Math.max(0, Math.min(scenes.length - 1, n)); const back = dir != null ? dir < 0 : n < cur; cur = n;
+    scenes.forEach((s, i) => { s.classList.toggle('on', i === cur); s.classList.toggle('back', back); }); fitScene(scenes[cur]);
+    document.querySelectorAll('.tab').forEach(b => b.classList.toggle('on', b.dataset.p === scenes[cur].dataset.part)); document.querySelectorAll('.ovc').forEach((o, i) => o.classList.toggle('on', i === cur));
+    $('#prog').style.width = (100 * cur / (scenes.length - 1)) + '%'; $('#where').textContent = `${cur + 1} / ${scenes.length} · ${scenes[cur].dataset.sec}`;
+    if (cur > 0 && !t0) t0 = Date.now(); history.replaceState(null, '', location.pathname + location.search + '#' + scenes[cur].dataset.id); document.body.classList.remove('ov'); }
+  const step = d => go(cur + d, d);
+  document.querySelectorAll('.go').forEach(c => c.onclick = () => go(scenes.findIndex(x => x.dataset.sec === c.dataset.go)));
+  parts.forEach(p => { const mine = scenes.filter(x => x.dataset.part === p); if (p === 'Start' || p === 'Close') return;
+    mine.forEach((x, i) => { const num = x.querySelector('.num'); if (!num) return; const tags = [...num.querySelectorAll('.tag')]; num.textContent = `${p} · ${i + 1} of ${mine.length} `; tags.forEach(t => num.append(t)); }); });
+  document.querySelectorAll('.tab').forEach(b => b.onclick = () => { const i = scenes.findIndex(s => s.dataset.part === b.dataset.p); if (READER) scenes[i].scrollIntoView({behavior: 'smooth'}); else go(i); });
+  document.querySelectorAll('.ovc').forEach(o => o.onclick = () => go(+o.dataset.i));
+  $('#b-prev').onclick = () => step(-1); $('#b-next').onclick = () => step(1); $('#b-notes').onclick = () => document.body.classList.toggle('notes'); $('#b-ov').onclick = () => document.body.classList.toggle('ov');
+  const fs = () => document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen().catch(() => {}); $('#b-fs').onclick = fs;
+  $('#timer').onclick = () => { if (!t0) return; if (pausedAt) { paused += Date.now() - pausedAt; pausedAt = null; } else pausedAt = Date.now(); };
+  setInterval(() => { if (!t0) return; const q = Math.floor(((pausedAt || Date.now()) - t0 - paused) / 1000); $('#timer').textContent = String(Math.floor(q / 60)).padStart(2, '0') + ':' + String(q % 60).padStart(2, '0') + (pausedAt ? ' ❚❚' : ''); }, 500);
+  addEventListener('keydown', e => { if (/INPUT|TEXTAREA|SELECT/.test((e.target || {}).tagName) || e.metaKey || e.ctrlKey || e.altKey) return; const k = e.key;
+    if (k === 'n' || k === 'N' || k === 'r' || k === 'R') document.body.classList.toggle('notes'); else if (READER) return;
+    else if (['ArrowRight', 'ArrowDown', 'PageDown', ' ', 'Enter'].includes(k)) { e.preventDefault(); step(1); } else if (['ArrowLeft', 'ArrowUp', 'PageUp', 'Backspace'].includes(k)) { e.preventDefault(); step(-1); }
+    else if (k === 'Home') go(0); else if (k === 'End') go(scenes.length - 1); else if (k === 'o' || k === 'O') document.body.classList.toggle('ov'); else if (k === 'f' || k === 'F') fs(); else if (k === 'Escape') document.body.classList.remove('ov'); });
+  let sx = null; addEventListener('touchstart', e => { sx = e.touches[0].clientX; }, {passive: true}); addEventListener('touchend', e => { if (sx == null || READER) return; const dx = e.changedTouches[0].clientX - sx; sx = null; if (Math.abs(dx) > 60 && !/INPUT|TEXTAREA|BUTTON|CANVAS/.test(e.target.tagName)) step(dx < 0 ? 1 : -1); });
+  function fit() { const VW = document.documentElement.clientWidth, VH = innerHeight; READER = VH > VW && VW < 720;
+    document.body.classList.toggle('reader', READER); document.documentElement.classList.toggle('reader', READER);
+    if (READER) { stage.style.transform = ''; scenes.forEach(s => { const i = s.querySelector('.in'); if (i) { i.style.transform = ''; i.style.left = ''; i.style.top = ''; } }); return; }
+    const k = Math.min(VW / 1600, VH / 900); stage.style.transform = `scale(${k})`; stage.style.left = (VW - 1600 * k) / 2 + 'px'; stage.style.top = (VH - 900 * k) / 2 + 'px'; fitScene(scenes[cur]); }
+  addEventListener('resize', fit);
+  if (new URLSearchParams(location.search).has('notes')) document.body.classList.add('notes');
+  cur = Math.max(0, scenes.findIndex(s => '#' + s.dataset.id === location.hash)); fit(); go(cur, 1);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => fitScene(scenes[cur]));
+  StarMini.onLinks(l => { const n = l.filter(x => x.kind !== 'genesis').length, t = n + ' star' + (n === 1 ? '' : 's'); $('#starlink').textContent = '✦ the star · ' + t; const c = $('#cv-n'); if (c) c.textContent = 'the class star · ' + t; });
+
+  // request for guidance: accepted contributions come from guidance.json, so adding one is a small change to one file
+  (async () => { const box = document.getElementById('guidance'); if (!box) return; const esc = t => String(t == null ? '' : t).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
+    let d = {entries: []}; try { d = await (await fetch('../guidance.json', {cache: 'no-store'})).json(); } catch (e) {}
+    const list = (d.entries || []).slice(0, 3), n = (d.entries || []).length;
+    box.innerHTML = list.map(g => `<div class="gslot filled"><h3>${esc(g.title)}</h3><p>${esc(g.text)}</p>${g.by ? `<div class="by">${esc(g.by)}</div>` : ''}</div>`).join('')
+      + Array.from({length: Math.max(0, 3 - list.length)}, () => '<div class="gslot"><div class="micro">Open</div><p>Guidance wanted here.</p></div>').join('')
+      + (n > 3 ? `<p class="note">${n - 3} more in the guide's source.</p>` : '');
+    if (d.repo) { const a = document.getElementById('guidance-pr'); a.href = d.repo; a.style.display = ''; }
+    const on = document.querySelector('.scene.on'); if (on && on.dataset.sec === 'Legal-tech') fitScene(on); })();
+  // the value product: five of the model's terms for the room; any zero collapses it
+  const T = ['Privacy strength', 'Verifiability', 'Data quality', 'Relationship history', 'Network position'], box = document.getElementById('terms');
+  box.innerHTML = T.map((t, i) => `<label class="term"><span>${t}</span><input type="range" min="0" max="100" value="${[80, 70, 90, 60, 75][i]}"><b>0</b></label>`).join('');
+  const calc = () => { let v = 1; box.querySelectorAll('.term').forEach(l => { const x = l.querySelector('input').value / 100; l.querySelector('b').textContent = x.toFixed(2); v *= x; });
+    document.getElementById('vfill').style.width = (v * 100) + '%';
+    document.getElementById('vout').innerHTML = v === 0 ? 'Value = <em style="font-style:normal;color:#C0504D">0</em> · one zero ended it' : 'Value = <em style="font-style:normal;color:var(--pale)">' + v.toFixed(3) + '</em>'; };
+  box.addEventListener('input', calc); calc();
+
+  // the tree: eight things that were done, hashed in the browser with the same rule the node uses
+  const LEAVES = ['a proposal', 'the test draw', 'attempt 1 · failed', 'attempt 2 · failed', 'attempt 3 · passed', 'a review', 'your proverb', 'a discard note'];
+  const svg = document.getElementById('mk'), out = document.getElementById('mkout'), rootNote = document.getElementById('mkroot');
+  let sealed = null, dropped = false, pick = -1;
+  async function draw() {
+    const labels = dropped ? LEAVES.filter((_, i) => i !== 3) : LEAVES, hashes = []; for (const l of labels) hashes.push(await Merkle.hex(l));
+    const lv = await Merkle.levels(hashes), root = lv[lv.length - 1][0]; if (!sealed) sealed = root;
+    const W = 640, n = labels.length, x0 = i => (i + .5) * W / n, pos = [labels.map((_, i) => x0(i))];
+    for (let d = 1; d < lv.length; d++) pos.push(lv[d].map((_, i) => { const a = pos[d - 1][2 * i], b = pos[d - 1][2 * i + 1]; return b == null ? a : (a + b) / 2; }));
+    const y = d => 268 - d * 72, onPath = new Set(), sib = new Set();
+    if (pick >= 0 && pick < n) { let i = pick; for (let d = 0; d < lv.length; d++) { onPath.add(d + ':' + i); if (d < lv.length - 1 && (i ^ 1) < lv[d].length) sib.add(d + ':' + (i ^ 1)); i >>= 1; } }
+    let h = '';
+    for (let d = 0; d < lv.length - 1; d++) lv[d].forEach((_, i) => { h += `<line x1="${pos[d][i]}" y1="${y(d) - 14}" x2="${pos[d + 1][i >> 1]}" y2="${y(d + 1) + 14}" stroke="${onPath.has(d + ':' + i) ? '#1F4BFF' : '#0D0D0F'}" stroke-width="${onPath.has(d + ':' + i) ? 3 : 1}" opacity="${onPath.has(d + ':' + i) ? 1 : .35}"/>`; });
+    lv.forEach((L, d) => L.forEach((hh, i) => { const k = d + ':' + i, top = d === lv.length - 1, w = d === 0 ? W / n - 8 : 74, bad = top && root !== sealed;
+      h += `<g data-leaf="${d === 0 ? i : ''}"><rect x="${pos[d][i] - w / 2}" y="${y(d) - 14}" width="${w}" height="28" rx="3" fill="${bad ? '#C0504D' : onPath.has(k) ? '#1F4BFF' : sib.has(k) ? '#F6F1E6' : top ? '#0D0D0F' : 'rgba(255,255,255,.4)'}" stroke="${sib.has(k) ? '#1F4BFF' : '#0D0D0F'}" stroke-width="${sib.has(k) ? 3 : 1.5}" ${sib.has(k) ? 'stroke-dasharray="5 3"' : ''}/>
+        <text x="${pos[d][i]}" y="${y(d) + 4}" text-anchor="middle" font-family="Space Mono,Consolas,monospace" font-size="11" font-weight="700" fill="${bad || onPath.has(k) || (top && !sib.has(k)) ? '#fff' : '#0D0D0F'}" pointer-events="none">${top ? 'ROOT ' : ''}${hh.slice(0, 6)}</text></g>`; }));
+    labels.forEach((l, i) => { const p = l.split(' · '), c = /failed/.test(l) ? '#C0504D' : '#0D0D0F'; h += `<text x="${x0(i)}" y="300" text-anchor="middle" font-family="Space Mono,Consolas,monospace" font-size="9.5" fill="${c}">${p[0]}</text>` + (p[1] ? `<text x="${x0(i)}" y="313" text-anchor="middle" font-family="Space Mono,Consolas,monospace" font-size="9.5" fill="${c}">${p[1]}</text>` : ''); });
+    svg.innerHTML = h;
+    svg.querySelectorAll('g[data-leaf]').forEach(g => { if (g.dataset.leaf !== '') g.onclick = () => { pick = +g.dataset.leaf; draw(); }; });
+    if (pick >= 0 && pick < n) { const path = Merkle.proof(lv, pick), ok = await Merkle.verify(hashes[pick], path, root);
+      out.innerHTML = `<h3>"${labels[pick]}"</h3><p>Blue is the path to the root. The dashed boxes are its proof: <b>${path.length} hashes</b>, not the other ${n - 1} leaves. Checked here: <b class="${ok ? 'ok' : 'bad'}">${ok ? 'the proof reaches the root' : 'the proof fails'}</b>.</p>`; }
+    rootNote.innerHTML = root === sealed ? 'Root as sealed: <span class="hash">' + root.slice(0, 32) + '…</span>' : '<b class="bad">The root changed.</b> A failed attempt was dropped, so this is no longer the record that was sealed (' + sealed.slice(0, 12) + '… is now ' + root.slice(0, 12) + '…).';
+  }
+  document.getElementById('mkdrop').onclick = () => { dropped = true; pick = -1; draw(); };
+  document.getElementById('mkback').onclick = () => { dropped = false; draw(); };
+  draw();
+
+  // the class root, live from the node, recomputed here from the list of hashes it sends
+  (async () => { const el = document.getElementById('liveroot');
+    try { const d = await (await fetch(DP.u('/api/merkle'), { cache: 'no-store' })).json(); let same = '';
+      if (d.hashes) same = (await Merkle.root(d.hashes)) === d.root ? ' <span class="ok">· recomputed here: it matches</span>' : ' <span class="bad">· recomputed here: it does NOT match</span>';
+      el.innerHTML = `${d.root}<br><span class="note">${d.count} ${d.count === 1 ? 'leaf' : 'leaves'}${same}</span>`;
+    } catch (e) { el.textContent = 'The node is not answering (the pages still work; the live parts need the node).'; } })();
+})();
+</script>
+</body>
+</html>

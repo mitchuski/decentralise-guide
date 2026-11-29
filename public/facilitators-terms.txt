@@ -1,0 +1,20 @@
+THE FACILITATORS' TERMS
+The governance by decentralisation · final session · 9 December 2026
+Mitchell Travers and David Bovill
+
+DRAFT FOR REVIEW. These terms are not in force until both facilitators have agreed the text and its hash is on the class chain.
+
+What we may do with anything you make on this site today:
+
+1. Record. We record nothing of yours unless you turned "record" on in your own terms.
+2. Keep. A voice note stays on your own device. The shared node holds it only if you turned "keep on the node" on and then chose to share that note.
+3. Transcribe. We transcribe nothing unless you turned "transcribe" on.
+4. Publish. A proverb, poem or guide you submit is shown on the shared node only after one of us approves it at the gate desk. We publish it outside the class only if you turned "publish" on.
+5. Train. We do not use anything from this session to train or tune a model unless you turned "train on" on. Nothing is sent to a hosted model by this site at any point.
+6. Withdraw. You can change your terms at any time and the latest ones govern. Ask either of us to hide something you submitted and we will. What we cannot do: remove a hash from the chain. The hash shows that something was submitted; it does not show what it was.
+
+What stays true whatever you choose:
+
+- Your key is made on your own machine and its private half never leaves it.
+- The node sees hashes, sealed boxes it cannot open, and the text of what you submit to the gate desk.
+- Nothing on the day carries a mark.

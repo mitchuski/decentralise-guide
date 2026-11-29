@@ -1,0 +1,474 @@
+// decentralise.mages.city: the class guide for "The governance by decentralisation" (IViR, University of Amsterdam,
+// 9 December 2026). Forked from The Hitchhiker's Guide to Trust (trust.mages.city). Serves the pages (./public) and
+// one small API. One class guide with its own evidence chain, begun by the guide's genesis, where the session opens
+// with a gathering link and presence, signed first notes, terms, proverbs and voice notes are recorded as hashes,
+// sealed with each participant's own key. A Merkle root over the chain (/api/merkle) gives each star an inclusion proof. Nobody has to join anything to be part of the night's history; a claim code (or, after
+// joining a community, the code plus a DID) later shows the stars were theirs. The keeper approves proverbs and
+// guides before they show. Keeper calls carry Bearer KEEPER_KEY. Storage (KV): chain:<guide>, queue, approved.
+//
+// Gate mode: set GATE_ORIGIN to a community node's address (a Pi running serve.mjs behind a tunnel) and every
+// /api/* call is handed to that node instead. The pages stay up here; when the node is unplugged, the gate is
+// closed and nothing can be submitted. Hosting the graph is what lets people in.
+
+const LIMIT = { title: 40, text: 160, poem: 1500, by: 40 }, PER_MINUTE = 120, QUEUE_MAX = 500, GATE_TIMEOUT_MS = 4000, CHAIN_MAX = 20000;
+const VOICE_AS = ['proverb', 'poem', 'pledge', 'question', '42'], VOICE_WHERE = ['personal', 'table', 'palava']; // the public words a voice note can carry: what it is, and which ceremony
+const VOICE_MAX_B64 = 480000, VOICES_MAX = 400, VOICES_PER_MARK = 3; // ~45 s of opus per note, sealed; a few hundred notes per event
+const CORS = { 'access-control-allow-origin': '*', 'access-control-allow-headers': 'content-type, authorization', 'access-control-allow-methods': 'GET, POST, OPTIONS' };
+
+const json = (data, status = 200) => new Response(JSON.stringify(data), { status, headers: { 'content-type': 'application/json', 'cache-control': 'no-store', ...CORS } });
+const clean = (s, n) => String(s || '').replace(/[\u0000-\u001f\u007f]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, n);
+// a poem keeps its line breaks (at most one blank line between stanzas); everything else is cleaned as above
+const cleanLines = (s, n) => String(s || '').replace(/\r\n?/g, '\n').split('\n').map(l => clean(l, n)).join('\n').replace(/\n{3,}/g, '\n\n').trim().slice(0, n);
+const load = async (env, key) => (await env.PROVERBS.get(key, 'json')) || [];
+const save = (env, key, v) => env.PROVERBS.put(key, JSON.stringify(v));
+
+// Rate limit by a salted, daily hash of the address; the address itself is never stored. A venue's Wi-Fi puts a
+// whole room behind one address, so the limit is room-sized; the approval queue is the real guard against spam.
+async function limited(env, req) {
+  const day = new Date().toISOString().slice(0, 10), src = req.headers.get('cf-connecting-ip') || 'unknown';
+  const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(day + '|' + src + '|' + (env.KEEPER_KEY || '')));
+  const key = 'rl:' + [...new Uint8Array(b)].slice(0, 12).map(x => x.toString(16).padStart(2, '0')).join('');
+  const n = parseInt(await env.PROVERBS.get(key) || '0', 10);
+  if (n >= PER_MINUTE) return true;
+  await env.PROVERBS.put(key, String(n + 1), { expirationTtl: 60 });
+  return false;
+}
+
+function isKeeper(env, req) {
+  const got = (req.headers.get('authorization') || '').replace(/^Bearer\s+/i, '');
+  if (!env.KEEPER_KEY || got.length !== env.KEEPER_KEY.length) return false;
+  let d = 0; for (let i = 0; i < got.length; i++) d |= got.charCodeAt(i) ^ env.KEEPER_KEY.charCodeAt(i);
+  return d === 0;
+}
+
+const shown = list => list.filter(x => !x.hidden).map(({ id, kind, title, text, by, event, place }) => ({ id, kind, title, text, by, event, place }));
+
+// Approved guides and proverbs as Federated Wiki pages, ready for a community node's wiki to import.
+function wikiPages(list, name) {
+  const slug = t => t.replace(/\s/g, '-').replace(/[^A-Za-z0-9-]/g, '').toLowerCase(); // Federated Wiki's own slug rule
+  const id = () => [...crypto.getRandomValues(new Uint8Array(8))].map(b => b.toString(16).padStart(2, '0')).join('');
+  const page = (title, paras) => { const story = paras.map(text => ({ type: 'paragraph', id: id(), text })); return { slug: slug(title), page: { title, story, journal: [{ type: 'create', item: { title, story }, date: Date.now() }] } }; };
+  const live = list.filter(x => !x.hidden), credit = x => x.by ? ` (${x.by})` : '';
+  return [page('Proverbs', [`Proverbs left by the class in ${name}.`, ...live.filter(x => x.kind === 'proverb').map(x => x.text + credit(x))])]
+    .concat(live.filter(x => x.kind === 'poem').length ? [page('Poems', [`Poems left by the class in ${name}.`, ...live.filter(x => x.kind === 'poem').map(x => (x.title ? x.title + '\n\n' : '') + x.text + credit(x))])] : [])
+    .concat(live.filter(x => x.kind === 'guide').map(x => page(x.title, [`A guide, launched in ${name}.`, x.text + credit(x)])));
+}
+
+// ---- the nights: each event is a chapter of the one guide ----
+// Override or add with EVENTS (JSON, same shape); DEFAULT_EVENT picks the night a bare address adds to. A night's
+// gathering link records it as first opened, so set its details before its first visitor arrives.
+const EVENTS_DEFAULT = {
+  ivir: { name: 'Governance by decentralisation, AI and human', date: '2026-12-09', place: 'IViR, University of Amsterdam', with: 'Mitchell Travers · David Bovill · the class', note: 'The final session' } };
+const DEF = 'ivir';
+const GUIDE = env => ({ id: env.GUIDE_ID || 'governance', name: env.GUIDE_NAME || 'Decentralise: a guide built from workshop contributions', with: 'Each workshop · the Hitchhikers · Mages City' });
+const CK = env => 'chain:' + GUIDE(env).id;
+const events = env => { try { return { ...EVENTS_DEFAULT, ...JSON.parse(env.EVENTS || '{}') }; } catch (e) { return EVENTS_DEFAULT; } };
+// the night a contribution belongs to: the address it came in on; otherwise the night the keeper set (DEFAULT_EVENT),
+// which always wins, so a night that runs past midnight UTC stays one night; with none set, tonight's by date
+function eventOf(env, req, body) {
+  const EV = events(env), asked = new URL(req.url).searchParams.get('event') || (body && body.event);
+  if (asked) { const e = String(asked).toLowerCase(); return EV[e] ? e : null; }
+  if (env.DEFAULT_EVENT && EV[env.DEFAULT_EVENT]) return env.DEFAULT_EVENT;
+  const today = new Date().toISOString().slice(0, 10), on = Object.keys(EV).filter(k => EV[k].date === today), def = env.DEFAULT_EVENT || DEF;
+  return on.includes(def) ? def : on[0] || def;
+}
+
+// ---- the evidence chain ----
+// Each link: leaf = sha256 of what was done (kind + content + time); hash = sha256(prev | leaf | mark | seq).
+// Content never enters the chain in the clear: only its hash, and a box sealed with the visitor's own key. mark = sha256 of a secret the visitor's phone keeps (or '').
+// Link 0 is the guide's genesis; each night begins with a gathering link (kind 'genesis' too); both in the clear.
+const hex = async s => [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)))].map(b => b.toString(16).padStart(2, '0')).join('');
+const isMark = m => /^[0-9a-f]{64}$/.test(String(m || ''));
+const isDid = d => /^did:[a-z0-9]+:[A-Za-z0-9._:%-]{3,300}$/.test(String(d || ''));
+// The OpenVTC community this guide leads into (Mages City by default): its daemon's public API and join page.
+const cityApi = env => (env.CITY_API || 'https://vtc.mages.city').replace(/\/$/, '');
+const MANIFEST = 'https://trusttasks.org/spec/vtc/join-requests/manifest/0.3';
+const isSealed = (b, max = 2400) => b && typeof b.iv === 'string' && typeof b.ct === 'string' && b.iv.length <= 24 && b.ct.length <= max && /^[A-Za-z0-9+/=]+$/.test(b.iv + b.ct);
+async function push(chain, kind, content, mark, extra) {
+  const at = new Date().toISOString(), prev = chain.length ? chain[chain.length - 1].hash : '0'.repeat(64), seq = chain.length;
+  const leaf = await hex(JSON.stringify({ kind, content, at })), m = isMark(mark) ? mark : '';
+  const link = { seq, kind, at, leaf, mark: m, prev, hash: await hex([prev, leaf, m, seq].join('|')), ...(extra || {}) };
+  chain.push(link); return link;
+}
+// ---- witness: a code only the room's own screen shows, changing every 10 minutes ----
+// The screen gets the witness key in its address fragment (from the keeper page); scanning its QR proves you could
+// see the room's screen. A light proof of presence, not a guarantee.
+const WINDOW_MS = 600000;
+const witnessKey = async env => env.WITNESS_KEY || hex('wk|' + (env.KEEPER_KEY || ''));
+async function witnessOk(env, ev, code) { const k = await witnessKey(env), w = Math.floor(Date.now() / WINDOW_MS);
+  for (const win of [w, w - 1]) if ((await hex('witness|' + k + '|' + ev + '|' + win)).slice(0, 10) === String(code || '')) return true; return false; }
+const MEET_TTL = 600, meetCode = () => [...crypto.getRandomValues(new Uint8Array(5))].map(b => 'abcdefghjkmnpqrstuvwxyz23456789'[b % 31]).join('');
+async function chainOf(env) {
+  const chain = await load(env, CK(env)); if (chain.length) return chain;
+  const genesis = GUIDE(env); await push(chain, 'genesis', genesis, '', { genesis });
+  await save(env, CK(env), chain); return chain;
+}
+const gathered = (chain, ev) => chain.some(l => l.kind === 'genesis' && l.genesis && l.genesis.event === ev);
+async function addLink(env, ev, kind, content, mark, sealed, extra) {
+  const chain = await chainOf(env); if (chain.length >= CHAIN_MAX) return null;
+  if (ev && !gathered(chain, ev)) { const g = { event: ev, ...events(env)[ev] }; await push(chain, 'genesis', g, '', { event: ev, genesis: g }); } // the night opens
+  const link = await push(chain, kind, content, mark, { event: ev, ...(extra || {}) });
+  if (isSealed(sealed, kind === 'poem' ? 8000 : 2400)) link.sealed = { iv: sealed.iv, ct: sealed.ct }; // only its owner's key opens it
+  await save(env, CK(env), chain);
+  if (env.SCROLL_ORIGIN && env.ROOM_NAME && env.ROOM_KEY && !link.room) { // a room node: pass the star up to the scroll
+    const up = fetch(env.SCROLL_ORIGIN.replace(/\/$/, '') + '/api/room/link', { method: 'POST', headers: { 'content-type': 'application/json', authorization: 'Bearer ' + env.ROOM_KEY },
+      body: JSON.stringify({ room: env.ROOM_NAME, event: ev, kind, ref: link.hash, mark: m }) }).catch(() => {});
+    if (env.waitUntil) env.waitUntil(up);
+  }
+  return link;
+}
+const roomKeys = env => { try { return JSON.parse(env.ROOM_KEYS || '{}'); } catch (e) { return {}; } };
+function roomOf(env, req, room) { const k = roomKeys(env)[room], got = (req.headers.get('authorization') || '').replace(/^Bearer\s+/i, '');
+  if (!k || got.length !== k.length) return false; let d = 0; for (let i = 0; i < got.length; i++) d |= got.charCodeAt(i) ^ k.charCodeAt(i); return d === 0; }
+const words4 = t => String(t || '').toLowerCase().normalize('NFKC').replace(/[^a-z\s-]/g, ' ').split(/\s+/).filter(Boolean);
+// find whose thumbs up a claim code belongs to: any four words in a row whose hash matches a committed claim
+async function findClaim(chain, text) {
+  const words = words4(text), byClaim = new Map(chain.filter(l => (l.kind === 'thumb' || l.kind === 'witness') && l.claim).map(l => [l.claim, l]));
+  for (let i = 0; i + 4 <= words.length; i++) { const c = await hex('claimcode|' + words.slice(i, i + 4).join(' ')); if (byClaim.has(c)) return byClaim.get(c); }
+  return null;
+}
+const DEFAULT_PROVERBS = ['Every summary is a decision; keep the discard pile.', 'Verify first, then connect.', 'Turn the wifi off and see what still works.'];
+
+// ---- the Merkle tree over the chain: one root for the whole class record, and a short proof for any one star ----
+// leaf = sha256("leaf|" + link hash); node = sha256("node|" + left + "|" + right); a node with no partner moves up
+// unchanged (never paired with itself, so no two different lists share a root by duplication). The same rule runs in
+// the browser (public/merkle.js), so anyone can recompute the root from the hashes and check a proof without this server.
+async function merkleLevels(hashes) {
+  let level = []; for (const h of hashes) level.push(await hex('leaf|' + h));
+  const levels = [level];
+  while (level.length > 1) { const next = []; for (let i = 0; i < level.length; i += 2) next.push(i + 1 < level.length ? await hex('node|' + level[i] + '|' + level[i + 1]) : level[i]); level = next; levels.push(level); }
+  return levels;
+}
+function merkleProof(levels, i) { const path = []; for (let d = 0; d < levels.length - 1; d++) { const L = levels[d], sib = i ^ 1; if (sib < L.length) path.push({ side: i % 2 ? 'L' : 'R', hash: L[sib] }); i >>= 1; } return path; }
+const MERKLE_RULE = 'leaf = sha256("leaf|" + linkHash); node = sha256("node|" + left + "|" + right); a node with no partner moves up unchanged; leaves are the link hashes of the chain, in order';
+// the terms a participant sets before anything of theirs is recorded: every one is "no" until they choose otherwise
+const TERMS = ['record', 'retain', 'transcribe', 'publish', 'train'];
+const PREP = ['arrive', 'reading', 'question', 'homework', 'model', 'proverb', 'ready']; // the seven stops of the week before (public/prepare.md)
+const termsOf = (chain, mark) => { for (let i = chain.length - 1; i >= 0; i--) if (chain[i].kind === 'terms' && chain[i].mark === mark && chain[i].terms) return chain[i].terms; return null; };
+const unb64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+const aProverb = approved => { const pool = approved.filter(x => x.kind === 'proverb' && !x.hidden).map(x => x.text), p = pool.length ? pool : DEFAULT_PROVERBS; return p[Math.floor(Math.random() * p.length)]; };
+
+// Hand an /api/* call to the community node. Unreachable node = closed gate.
+async function viaGate(req, env, path) {
+  try {
+    const u = new URL(req.url), target = env.GATE_ORIGIN.replace(/\/$/, '') + path + u.search;
+    const headers = new Headers(req.headers); headers.set('cf-connecting-ip', req.headers.get('cf-connecting-ip') || '');
+    const r = await fetch(target, { method: req.method, headers, body: req.method === 'POST' ? await req.text() : undefined, signal: AbortSignal.timeout(GATE_TIMEOUT_MS) });
+    if (r.status >= 502) throw new Error('node down');
+    const out = new Response(r.body, r); Object.entries(CORS).forEach(([k, v]) => out.headers.set(k, v)); return out;
+  } catch (e) { return json({ gate: 'closed', error: 'The gate is closed: the community node is offline.' }, 503); }
+}
+
+async function api(req, env, path, body) {
+  if (path === '/api/gate') return json({ gate: 'open', host: env.NODE_NAME || 'worker' });
+  const url = new URL(req.url), ev = eventOf(env, req, body), EV = events(env);
+
+  // the events: each one's name, date, place, and how far its chain has grown
+  if (path === '/api/events' && req.method === 'GET') {
+    const c = await load(env, CK(env)), out = Object.keys(EV).map(id => ({ id, ...EV[id], stars: c.filter(l => l.event === id && l.kind !== 'genesis').length, opened: (c.find(l => l.kind === 'genesis' && l.genesis && l.genesis.event === id) || {}).hash || null }));
+    return json({ guide: GUIDE(env), default: env.DEFAULT_EVENT || DEF, stars: c.filter(l => l.kind !== 'genesis').length, events: out });
+  }
+
+  // ---- rooms: each room's Pi passes its stars up to this scroll, and says it is alive ----
+  if (path === '/api/room/link' && req.method === 'POST') {
+    const room = clean(body.room, 40); if (!roomOf(env, req, room)) return json({ error: 'Room key needed.' }, 401);
+    if (!ev) return json({ error: 'Unknown guide.' }, 400);
+    if (!/^[0-9a-f]{64}$/.test(String(body.ref || ''))) return json({ error: 'Send the room link hash.' }, 400);
+    const link = await addLink(env, ev, clean(body.kind, 20) || 'thumb', { room, ref: body.ref }, body.mark, null, { room, ref: body.ref });
+    if (!link) return json({ error: 'The scroll is full.' }, 503);
+    const rooms = (await env.PROVERBS.get('rooms', 'json')) || {}; rooms[room] = { ...(rooms[room] || {}), last: Date.now(), count: ((rooms[room] || {}).count || 0) + 1 }; await env.PROVERBS.put('rooms', JSON.stringify(rooms));
+    return json({ ok: true, seq: link.seq, hash: link.hash });
+  }
+  if (path === '/api/room/beat' && req.method === 'POST') {
+    const room = clean(body.room, 40); if (!roomOf(env, req, room)) return json({ error: 'Room key needed.' }, 401);
+    const rooms = (await env.PROVERBS.get('rooms', 'json')) || {}; rooms[room] = { ...(rooms[room] || { count: 0 }), last: Date.now(), host: clean(body.host, 40) }; await env.PROVERBS.put('rooms', JSON.stringify(rooms));
+    return json({ ok: true });
+  }
+  if (path === '/api/rooms' && req.method === 'GET') {
+    const rooms = (await env.PROVERBS.get('rooms', 'json')) || {}, now = Date.now();
+    return json(Object.keys(roomKeys(env)).concat(Object.keys(rooms)).filter((r, i, a) => a.indexOf(r) === i).map(r => ({ room: r, count: (rooms[r] || {}).count || 0, open: !!rooms[r] && now - rooms[r].last < 90000 })));
+  }
+
+  // the community to join: its DID, its QR, and the ways in, read live from its own join manifest
+  if (path === '/api/city' && req.method === 'GET') {
+    const base = cityApi(env), H = { accept: 'application/json', 'user-agent': 'class-guide' };
+    try {
+      const prof = await (await fetch(base + '/v1/community/public-profile', { headers: H })).json();
+      const health = await fetch(base + '/health', { headers: H }).then(r => r.json()).catch(() => ({}));
+      const task = { id: 'urn:uuid:' + crypto.randomUUID(), type: MANIFEST, issuedAt: new Date().toISOString().replace(/\.\d+Z$/, 'Z'), recipient: prof.communityDid, payload: {} };
+      const man = await (await fetch(base + '/v1/trust-tasks', { method: 'POST', headers: { ...H, 'content-type': 'application/json' }, body: JSON.stringify(task) })).json();
+      return json({ name: prof.name, did: prof.communityDid, publicUrl: prof.publicUrl, version: health.version || null, up: health.status === 'ok', joinUrl: env.CITY_JOIN || 'https://join.mages.city/', qr: base + '/v1/community/did-qr.svg',
+        criteria: ((man.payload || {}).criteria || []).map(c => ({ id: c.id, description: c.description, admission: c.admission })) });
+    } catch (e) { return json({ error: 'The community is not answering right now.' }, 502); }
+  }
+
+  if (!ev) return json({ error: 'Unknown guide.' }, 400);
+  const Q = 'queue', A = 'approved';
+  if (path === '/api/approved' && req.method === 'GET') { const only = url.searchParams.get('only'); return json(shown((await load(env, A)).filter(x => !only || x.event === only))); }
+
+  // one person's evidence: their stars (same mark) in order, chained into a root anyone can recompute
+  if (path === '/api/evidence' && req.method === 'GET') {
+    const mark = url.searchParams.get('mark'); if (!isMark(mark)) return json({ error: 'Give a mark.' }, 400);
+    const chain = await chainOf(env), mine = chain.filter(l => l.mark === mark || l.meet === mark);
+    let root = '0'.repeat(64); for (const l of mine) root = await hex(root + '|' + l.hash);
+    return json({ guide: GUIDE(env).name, nights: [...new Set(mine.map(l => l.event).filter(Boolean))].map(e => (EV[e] || {}).name || e), mark, stars: mine.length, root, rule: 'root = sha256(root + "|" + hash), from 64 zeros, over these links in order',
+      links: mine.map(l => ({ seq: l.seq, kind: l.kind, at: l.at, hash: l.hash, event: l.event, room: l.room, did: l.did })), genesis: chain[0].hash, chainLength: chain.length, chainHead: chain[chain.length - 1].hash });
+  }
+
+  if (path === '/api/chain' && req.method === 'GET') {
+    const chain = await chainOf(env), since = Math.max(0, parseInt(url.searchParams.get('since') || '0', 10) || 0);
+    return json({ event: ev, tonight: EV[ev], guide: GUIDE(env), nights: EV, genesis: chain[0], length: chain.length, head: chain[chain.length - 1].hash, links: chain.slice(since, since + 500) });
+  }
+
+  // the class root: a Merkle tree over every link hash, the list itself (so the root can be recomputed anywhere),
+  // and, for one mark, an inclusion proof for each of its stars
+  if (path === '/api/merkle' && req.method === 'GET') {
+    const chain = await chainOf(env), hashes = chain.map(l => l.hash), levels = await merkleLevels(hashes), mark = url.searchParams.get('mark');
+    const mine = isMark(mark) ? chain.filter(l => l.mark === mark || l.meet === mark) : [];
+    return json({ guide: GUIDE(env).name, rule: MERKLE_RULE, count: hashes.length, root: levels[levels.length - 1][0], depth: levels.length - 1, genesis: chain[0].hash, head: chain[chain.length - 1].hash,
+      hashes: hashes.length <= 5000 ? hashes : undefined, kinds: hashes.length <= 5000 ? chain.map(l => l.kind) : undefined,
+      proofs: mine.map(l => ({ seq: l.seq, kind: l.kind, at: l.at, hash: l.hash, path: merkleProof(levels, l.seq) })) });
+  }
+
+  // the terms round: what may be recorded, retained, transcribed, published and trained on. All "no" unless chosen;
+  // withdrawal is always open (set new terms, and the latest ones govern). The terms themselves are on the chain.
+  if (path === '/api/terms' && req.method === 'POST') {
+    if (!isMark(body.mark)) return json({ error: 'Open the page again to make your mark.' }, 400);
+    if (await limited(env, req)) return json({ error: 'Slow down a moment, then try again.' }, 429);
+    const t = body.terms || {}, terms = Object.fromEntries(TERMS.map(k => [k, t[k] === true]));
+    const link = await addLink(env, ev, 'terms', terms, body.mark, body.sealed, { terms });
+    return link ? json({ ok: true, link, terms }) : json({ error: 'The chain is full.' }, 503);
+  }
+  if (path === '/api/terms' && req.method === 'GET') {
+    const mark = url.searchParams.get('mark'); if (!isMark(mark)) return json({ error: 'Give a mark.' }, 400);
+    const chain = await chainOf(env); return json({ terms: termsOf(chain, mark), names: TERMS,
+      facilitators: chain.filter(l => l.kind === 'terms-facilitators').map(l => ({ seq: l.seq, at: l.at, hash: l.hash, leaf: l.leaf })) });
+  }
+
+  // the first note: written on the participant's own machine and signed there, with a key made there (ECDSA P-256,
+  // the private half never leaves the browser). Only the note's hash, the public key and the signature come here;
+  // the signature is checked before the star is added, so a "note" star always carries a signature that verifies.
+  if (path === '/api/note' && req.method === 'POST') {
+    if (!isMark(body.mark)) return json({ error: 'Open the page again to make your mark.' }, 400);
+    const noteHash = String(body.noteHash || ''), pub = body.pub || {}, sig = String(body.sig || '');
+    if (!/^[0-9a-f]{64}$/.test(noteHash)) return json({ error: 'Send the hash of the note.' }, 400);
+    if (pub.kty !== 'EC' || pub.crv !== 'P-256' || !/^[A-Za-z0-9_-]{40,50}$/.test(String(pub.x || '')) || !/^[A-Za-z0-9_-]{40,50}$/.test(String(pub.y || '')) || !/^[A-Za-z0-9+/=]{80,100}$/.test(sig)) return json({ error: 'Send a P-256 public key and a signature.' }, 400);
+    if (await limited(env, req)) return json({ error: 'Slow down a moment, then try again.' }, 429);
+    let ok = false;
+    try { const k = await crypto.subtle.importKey('jwk', { kty: 'EC', crv: 'P-256', x: pub.x, y: pub.y }, { name: 'ECDSA', namedCurve: 'P-256' }, false, ['verify']);
+      ok = await crypto.subtle.verify({ name: 'ECDSA', hash: 'SHA-256' }, k, unb64(sig), new TextEncoder().encode('note|' + noteHash + '|' + body.mark)); } catch (e) {}
+    if (!ok) return json({ error: 'The signature does not match the note and the key.' }, 400);
+    const key = await hex('key|' + pub.x + '|' + pub.y);
+    const link = await addLink(env, ev, 'note', { noteHash, key }, body.mark, body.sealed, { note: noteHash, key, pub: { x: pub.x, y: pub.y }, sig });
+    return link ? json({ ok: true, link, key }) : json({ error: 'The chain is full.' }, 503);
+  }
+
+  // the week before: a person (or the AI they pointed at /prepare.md) reaches a stop of the preparation and adds a star.
+  // The star carries the stop's name and the mark, nothing else. One star per stop per mark.
+  if (path === '/api/prep' && req.method === 'POST') {
+    if (!isMark(body.mark)) return json({ error: 'Send a mark: sha256("mark|" + your secret), 64 hex characters.' }, 400);
+    const step = String(body.step || ''); if (!PREP.includes(step)) return json({ error: 'step is one of: ' + PREP.join(', ') }, 400);
+    if (await limited(env, req)) return json({ error: 'Slow down a moment, then try again.' }, 429);
+    const chain = await chainOf(env), had = chain.find(l => l.kind === 'prep' && l.mark === body.mark && l.step === step);
+    if (had) return json({ ok: true, already: true, link: had });
+    const link = await addLink(env, ev, 'prep', step, body.mark, null, { step });
+    return link ? json({ ok: true, link }) : json({ error: 'The chain is full.' }, 503);
+  }
+  if (path === '/api/prep' && req.method === 'GET') {
+    const chain = await chainOf(env), mark = url.searchParams.get('mark'), steps = Object.fromEntries(PREP.map(s => [s, 0]));
+    chain.forEach(l => { if (l.kind === 'prep' && steps[l.step] != null) steps[l.step]++; });
+    return json({ stops: PREP, steps, people: new Set(chain.filter(l => l.kind === 'prep').map(l => l.mark)).size, mine: isMark(mark) ? chain.filter(l => l.kind === 'prep' && l.mark === mark).map(l => l.step) : [] });
+  }
+
+  // a thumbs up: the first trust task. Joins the chain with nothing but your mark.
+  if (path === '/api/thumb' && req.method === 'POST') {
+    if (!isMark(body.mark)) return json({ error: 'Open the page again to make your mark.' }, 400);
+    if (await limited(env, req)) return json({ error: 'Slow down a moment, then try again.' }, 429);
+    const claim = /^[0-9a-f]{64}$/.test(String(body.claim || '')) ? body.claim : null;
+    const seen = body.w && await witnessOk(env, ev, body.w), place = seen ? (events(env)[ev] || {}).place || '' : '';
+    const link = await addLink(env, ev, seen ? 'witness' : 'thumb', seen ? { mark: body.mark, place } : body.mark, body.mark, body.sealed, { ...(claim ? { claim } : {}), ...(seen ? { place } : {}) });
+    return link ? json({ ok: true, link, witnessed: !!seen, expired: !!body.w && !seen }) : json({ error: 'The chain is full tonight.' }, 503);
+  }
+
+  // ---- the Meet Rite: two phones, two yeses, one edge. A scan is a meeting; an edge needs both to agree. ----
+  if (path === '/api/meet/open' && req.method === 'POST') {
+    if (!isMark(body.mark)) return json({ error: 'Open the page again to make your mark.' }, 400);
+    if (await limited(env, req)) return json({ error: 'Slow down a moment, then try again.' }, 429);
+    const code = meetCode(); await env.PROVERBS.put('meet:' + code, JSON.stringify({ a: body.mark, ev, at: Date.now() }), { expirationTtl: MEET_TTL });
+    return json({ ok: true, code });
+  }
+  if (path === '/api/meet/accept' && req.method === 'POST') {
+    const code = String(body.code || '').toLowerCase().replace(/[^a-z0-9]/g, ''), m = await env.PROVERBS.get('meet:' + code, 'json');
+    if (!isMark(body.mark)) return json({ error: 'Open the page again to make your mark.' }, 400);
+    if (!m) return json({ error: 'That meeting has closed (codes last ten minutes).' }, 404);
+    if (m.a === body.mark) return json({ error: 'That is your own meeting: show it to the person you are meeting.' }, 400);
+    if (m.b && m.b !== body.mark) return json({ error: 'Someone else already said yes to this one.' }, 409);
+    m.b = body.mark; await env.PROVERBS.put('meet:' + code, JSON.stringify(m), { expirationTtl: MEET_TTL });
+    return json({ ok: true, a: m.a });
+  }
+  if (path === '/api/meet/status' && req.method === 'GET') {
+    const m = await env.PROVERBS.get('meet:' + String(url.searchParams.get('code') || '').toLowerCase(), 'json');
+    return m ? json({ a: m.a, b: m.b || null, link: m.link || null }) : json({ error: 'That meeting has closed.' }, 404);
+  }
+  if (path === '/api/meet/confirm' && req.method === 'POST') {
+    const code = String(body.code || '').toLowerCase(), m = await env.PROVERBS.get('meet:' + code, 'json');
+    if (!m) return json({ error: 'That meeting has closed.' }, 404);
+    if (m.a !== body.mark || !m.b) return json({ error: 'Only the person who started it can confirm, once the other has said yes.' }, 400);
+    if (m.link) return json({ ok: true, link: m.link });
+    const link = await addLink(env, m.ev || ev, 'meet', { a: m.a, b: m.b }, m.a, null, { meet: m.b });
+    if (!link) return json({ error: 'The chain is full tonight.' }, 503);
+    m.link = link; await env.PROVERBS.put('meet:' + code, JSON.stringify(m), { expirationTtl: MEET_TTL });
+    return json({ ok: true, link });
+  }
+
+  if (path === '/api/submit' && req.method === 'POST') {
+    const kind = body.kind === 'guide' ? 'guide' : body.kind === 'poem' ? 'poem' : 'proverb';
+    const title = clean(body.title, LIMIT.title), text = kind === 'poem' ? cleanLines(body.text, LIMIT.poem) : clean(body.text, LIMIT.text), by = clean(body.by, LIMIT.by);
+    if (kind === 'guide' && title.length < 3) return json({ error: 'Give your guide a name.' }, 400);
+    if (text.length < 3) return json({ error: kind === 'guide' ? 'Write its first line.' : kind === 'poem' ? 'Write your poem first.' : 'Write a proverb first.' }, 400);
+    if (await limited(env, req)) return json({ error: 'Slow down a moment, then try again.' }, 429);
+    const queue = await load(env, Q);
+    if (queue.length >= QUEUE_MAX) return json({ error: 'The keeper is catching up. Try again later.' }, 503);
+    const place = kind === 'guide' ? clean(body.place, 60) : '', fm = !!body.fm;
+    queue.push({ id: Date.now() * 100 + Math.floor(Math.random() * 100), kind, title: kind === 'proverb' ? '' : title, text, by, place, fm, event: ev, at: new Date().toISOString() });
+    await save(env, Q, queue);
+    const link = await addLink(env, ev, kind, { title, text, by, place }, body.mark, body.sealed, fm ? { fm: true } : null);
+    return json({ ok: true, held: true, link });
+  }
+
+  // a voice note: recorded and sealed on the phone; stored here only as the sealed box, under its own hash.
+  // Its star records that hash, so the note can't be swapped later; only its owner's key plays it.
+  if (path === '/api/voice' && req.method === 'POST') {
+    if (!isMark(body.mark)) return json({ error: 'Open the page again to make your mark.' }, 400);
+    const as = VOICE_AS.includes(body.as) ? body.as : '', where = VOICE_WHERE.includes(body.where) ? body.where : '', iv = String(body.iv || ''), ct = String(body.ct || ''), secs = Math.max(0, Math.min(60, Math.round(+body.secs || 0)));
+    // 2026-11-16 (Mitch): proof by default. A note stays sealed on the phone; the Pi gets its id (the hash of the
+    // sealed box) on the chain and stores NO audio, unless the note is offered to Hitchhiker FM (then the sealed box
+    // and the open copy are kept, in their own files; at most VOICES_PER_MARK a night per mark).
+    const offering = !!body.fm;
+    if (await limited(env, req)) return json({ error: 'Slow down a moment, then try again.' }, 429);
+    // the terms round comes first: nothing is recorded unless its owner chose it, and nothing is kept here unless they chose that too
+    { const terms = termsOf(await chainOf(env), body.mark);
+      if (!terms || !terms.record) return json({ error: 'Nothing is recorded unless you chose it: set your terms first.', terms: true }, 403);
+      if (offering && !terms.retain) return json({ error: 'Your terms keep your notes on your own device. Change your terms to share one.', terms: true }, 403); }
+    let id;
+    if (!offering) {
+      if (!/^[0-9a-f]{64}$/.test(String(body.voice || ''))) return json({ error: 'Give the note’s proof.' }, 400);
+      id = body.voice;
+    } else {
+      if (iv.length > 24 || !ct || ct.length > VOICE_MAX_B64 || !/^[A-Za-z0-9+/=]+$/.test(iv + ct)) return json({ error: 'That note is too long (about 45 seconds at most).' }, 400);
+      const n = parseInt(await env.PROVERBS.get('voices:' + ev) || '0', 10); if (n >= VOICES_MAX) return json({ error: 'The guide has all the voice notes it can hold tonight.' }, 503);
+      const mk = 'vmark:' + ev + ':' + body.mark, mine = parseInt(await env.PROVERBS.get(mk) || '0', 10);
+      if (mine >= VOICES_PER_MARK) return json({ error: `You have shared ${VOICES_PER_MARK} notes tonight; your others stay on your phone.` }, 429);
+      id = await hex('voice|' + iv + '|' + ct);
+      if (body.voice && body.voice !== id) return json({ error: 'The proof does not match the note.' }, 400);
+      await env.PROVERBS.put('voice:' + id, JSON.stringify({ iv, ct })); await env.PROVERBS.put('voices:' + ev, String(n + 1)); await env.PROVERBS.put(mk, String(mine + 1));
+    }
+    const offer = offering && typeof body.open === 'string' && body.open.length <= VOICE_MAX_B64 && /^[A-Za-z0-9+/=]+$/.test(body.open);
+    if (offer) { await env.PROVERBS.put('fm:' + id, JSON.stringify({ type: clean(body.type, 40) || 'audio/webm', b64: body.open })); const q = await load(env, 'fmq'); q.push({ id, secs, event: ev, at: new Date().toISOString(), ...(as ? { as } : {}), ...(where ? { where } : {}) }); await save(env, 'fmq', q.slice(-300)); }
+    // the words go into the leaf too, so they can't be changed later
+    const link = await addLink(env, ev, 'voice', [id, as, where].filter(Boolean).join('|'), body.mark, null, { voice: id, secs, ...(as ? { as } : {}), ...(where ? { where } : {}), ...(offer ? { fm: true } : {}) });
+    return link ? json({ ok: true, link }) : json({ error: 'The chain is full tonight.' }, 503);
+  }
+  // share a voice note with the keeper, after the fact and by choice: the phone unlocks its own note, seals a copy
+  // to the keeper's public key (/keeper.pub.jwk), and sends only that. The Pi stores the keeper-sealed copy, which it
+  // cannot open; the keeper opens it with a private key that never lives here. The audio's sha256 goes on the chain,
+  // so the keeper can check the copy is the note that was shared. Only notes on the chain under the same mark.
+  if (path === '/api/voice/share' && req.method === 'POST') {
+    if (!isMark(body.mark)) return json({ error: 'Open the page again to make your mark.' }, 400);
+    const voice = String(body.voice || ''), audioHash = String(body.audioHash || ''), iv = String(body.iv || ''), ct = String(body.ct || ''), wrapped = String(body.wrapped || '');
+    if (!/^[0-9a-f]{64}$/.test(voice) || !/^[0-9a-f]{64}$/.test(audioHash)) return json({ error: 'Give the note and its audio hash.' }, 400);
+    if (iv.length > 24 || !ct || ct.length > VOICE_MAX_B64 || !wrapped || wrapped.length > 1200 || !/^[A-Za-z0-9+/=]+$/.test(iv + ct + wrapped)) return json({ error: 'That copy is not sealed right.' }, 400);
+    if (await limited(env, req)) return json({ error: 'Slow down a moment, then try again.' }, 429);
+    const chain = await chainOf(env), note = chain.find(l => l.kind === 'voice' && l.voice === voice);
+    if (!note || note.mark !== body.mark) return json({ error: 'That note is not yours on this guide.' }, 403);
+    { const terms = termsOf(chain, body.mark); if (!terms || !terms.retain) return json({ error: 'Your terms keep your notes on your own device. Change your terms to share one.', terms: true }, 403); }
+    if (await env.PROVERBS.get('kshare:' + voice)) return json({ error: 'Already shared with the keeper.' }, 409);
+    const smk = 'vmark:' + (note.event || ev) + ':' + body.mark, shared = parseInt(await env.PROVERBS.get(smk) || '0', 10);
+    if (shared >= VOICES_PER_MARK) return json({ error: `You have shared ${VOICES_PER_MARK} notes tonight; your others stay on your phone.` }, 429);
+    await env.PROVERBS.put(smk, String(shared + 1));
+    await env.PROVERBS.put('kshare:' + voice, JSON.stringify({ iv, ct, wrapped, audioHash }));
+    const q = await load(env, 'kshareq'); q.push({ voice, audioHash, secs: note.secs, event: note.event, at: new Date().toISOString(), ...(note.as ? { as: note.as } : {}), ...(note.where ? { where: note.where } : {}) }); await save(env, 'kshareq', q);
+    const link = await addLink(env, note.event || ev, 'share', voice + '|' + audioHash, body.mark, null, { voice, audioHash });
+    return link ? json({ ok: true, link }) : json({ error: 'The chain is full tonight.' }, 503);
+  }
+
+  if (path === '/api/voice' && req.method === 'GET') {
+    const id = url.searchParams.get('id'); if (!/^[0-9a-f]{64}$/.test(String(id || ''))) return json({ error: 'Give a voice id.' }, 400);
+    const box = await env.PROVERBS.get('voice:' + id, 'json'); return box ? json(box) : json({ error: 'Not found.' }, 404);
+  }
+
+  // claiming after joining: your claim code (only you were shown it) and the DID you joined with. The claim link
+  // records the DID only as a hash, so it can later be matched by the community you joined, not read by anyone.
+  if (path === '/api/claim' && req.method === 'POST') {
+    const did = String(body.did || '').trim(); if (!isDid(did)) return json({ error: 'Paste the DID you joined with (it starts with did:).' }, 400);
+    if (await limited(env, req)) return json({ error: 'Slow down a moment, then try again.' }, 429);
+    const chain = await chainOf(env), hit = await findClaim(chain, body.code);
+    if (!hit) return json({ error: 'That claim code is not on this guide.' }, 404);
+    const didHash = await hex('did|' + did), proverb = aProverb(await load(env, A));
+    const done = chain.find(l => l.kind === 'claim' && l.mark === hit.mark && l.did);
+    if (done) return json({ ok: true, already: true, seq: done.seq, same: done.did === didHash, proverb });
+    const link = await addLink(env, ev, 'claim', didHash, hit.mark, null, { did: didHash });
+    return link ? json({ ok: true, seq: link.seq, hash: link.hash, mark: hit.mark, proverb }) : json({ error: 'The chain is full.' }, 503);
+  }
+
+  if (path.startsWith('/api/keeper/')) {
+    if (!isKeeper(env, req)) return json({ error: 'Keeper key needed.' }, 401);
+    const queue = await load(env, Q), approved = await load(env, A);
+    const action = path.slice('/api/keeper/'.length), id = Number(body.id);
+    if (action === 'state') return json({ guide: GUIDE(env).name, nights: Object.fromEntries(Object.entries(EV).map(([k, v]) => [k, v.name])), queue, approved, host: env.NODE_NAME || 'worker' });
+    if (action === 'export') return json(wikiPages(approved, GUIDE(env).name));
+    if (action === 'screen') return json({ key: await witnessKey(env), nights: Object.keys(EV) });
+    if (action === 'fm') return json({ proverbs: queue.concat(approved).filter(x => x.fm && !x.hidden), voices: await load(env, 'fmq') });
+    if (action === 'kshares') return json({ shares: await load(env, 'kshareq') });
+    if (action === 'kshare') { const v = await env.PROVERBS.get('kshare:' + String(body.voice || ''), 'json'); return v ? json(v) : json({ error: 'Not found.' }, 404); }
+    if (action === 'fmvoice') { const v = await env.PROVERBS.get('fm:' + String(body.id || ''), 'json'); return v ? json(v) : json({ error: 'Not found.' }, 404); }
+    // guides as Field Guide drafts: a name, a place, a first clue; ready to import once the studio's format is agreed
+    if (action === 'drafts') return json(approved.filter(x => x.kind === 'guide' && !x.hidden).map(x => ({ title: x.title, place: x.place || '', firstClue: x.text, by: x.by || '', night: (EV[x.event] || {}).name || '', at: x.at })));
+    // the invitation trust task: the group chat's bot sends a message; if it holds someone's claim code, their claim
+    // is written onto the guide (the chat handle only as a salted hash), on the night of their thumbs up, and a proverb comes back
+    if (action === 'claim') {
+      const chain = await chainOf(env), hit = await findClaim(chain, body.text); if (!hit) return json({ error: 'No claim code in that message.' }, 404);
+      const proverb = aProverb(approved), done = chain.find(l => l.kind === 'claim' && l.mark === hit.mark && !l.did);
+      if (done) return json({ ok: true, already: true, event: done.event, seq: done.seq, mark: hit.mark, proverb });
+      const link = await addLink(env, hit.event || ev, 'claim', await hex('who|' + (env.KEEPER_KEY || '') + '|' + clean(body.who, 120)), hit.mark);
+      return link ? json({ ok: true, event: link.event, seq: link.seq, mark: hit.mark, hash: link.hash, proverb }) : json({ error: 'The chain is full.' }, 503);
+    }
+    // the Pi's chat agent commits a chat contribution: it sends only a digest (and the member's mark, if known)
+    if (action === 'commit') {
+      const digest = String(body.digest || ''); if (!/^[0-9a-f]{64}$/.test(digest)) return json({ error: 'Send a sha256 digest.' }, 400);
+      const link = await addLink(env, ev, clean(body.kind, 20) || 'chat', digest, body.mark);
+      return link ? json({ ok: true, link }) : json({ error: 'The chain is full.' }, 503);
+    }
+    if (action === 'approve') {
+      const i = queue.findIndex(x => x.id === id); if (i < 0) return json({ error: 'Not in the queue.' }, 404);
+      const [x] = queue.splice(i, 1);
+      if (body.text) x.text = x.kind === 'poem' ? cleanLines(body.text, LIMIT.poem) : clean(body.text, LIMIT.text); if (x.kind === 'poem' ? body.title !== undefined : body.title && x.kind === 'guide') x.title = clean(body.title, LIMIT.title);
+      approved.push(x); await save(env, A, approved); await save(env, Q, queue);
+      return json({ ok: true });
+    }
+    if (action === 'reject') { await save(env, Q, queue.filter(x => x.id !== id)); return json({ ok: true }); }
+    if (action === 'hide' || action === 'show') {
+      const x = approved.find(y => y.id === id); if (!x) return json({ error: 'Not found.' }, 404);
+      x.hidden = action === 'hide'; await save(env, A, approved); return json({ ok: true });
+    }
+    return json({ error: 'Unknown action.' }, 404);
+  }
+  return json({ error: 'Not found.' }, 404);
+}
+
+export default {
+  async fetch(req, env, ctx) {
+    const u = new URL(req.url), path = u.pathname;
+    if (req.method === 'OPTIONS') return new Response(null, { headers: CORS });
+    // short addresses for each night: /newspeak → that guide's home
+    const short = path.replace(/^\/|\/$/g, '').toLowerCase();
+    if (short && !short.includes('/') && events(env)[short]) return new Response(null, { status: 302, headers: { location: '/?event=' + short } }); // relative: behind a tunnel this server sees http, and the phone must stay on https
+    let mm = short.match(/^w\/([a-z0-9-]+)\/([0-9a-f]{10})$/); if (mm && events(env)[mm[1]]) return new Response(null, { status: 302, headers: { location: '/?event=' + mm[1] + '&w=' + mm[2] } });
+    mm = short.match(/^m\/([a-z0-9]{5})$/); if (mm) return new Response(null, { status: 302, headers: { location: '/?meet=' + mm[1] } });
+    if (!path.startsWith('/api/')) return env.ASSETS.fetch(req);
+    if (env.GATE_ORIGIN) return viaGate(req, env, path);
+    if (ctx && ctx.waitUntil && !env.waitUntil) env = { ...env, waitUntil: p => ctx.waitUntil(p) };
+    const body = req.method === 'POST' ? await req.json().catch(() => ({})) : {};
+    return api(req, env, path, body);
+  }
+};

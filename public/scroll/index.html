@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="/star.svg" type="image/svg+xml">
+<title>The scroll · Governance by Decentralisation</title>
+<link rel="stylesheet" href="../site.css">
+<style>
+.crumb{font-family:var(--mono);font-size:13px;text-transform:uppercase;letter-spacing:.05em;color:var(--soft);margin-bottom:28px}.crumb a{color:#CFC9BB;text-decoration:none}.crumb a:hover{color:var(--cream)}.crumb b{color:var(--cream)}.crumb i{font-style:normal;opacity:.5;margin:0 .3em}
+.wrap{max-width:900px}
+.head{display:flex;justify-content:space-between;gap:20px;align-items:flex-end;flex-wrap:wrap;margin-bottom:8px}
+.ln{display:grid;grid-template-columns:54px 92px 1fr auto;gap:12px;align-items:baseline;padding:9px 0;border-bottom:1px solid rgba(246,241,230,.09);font-family:var(--mono);font-size:13px}
+.ln .n{color:var(--soft)}.ln .sg{font-size:17px;letter-spacing:.04em;white-space:nowrap}.ln .w{text-transform:uppercase}.ln .w small{display:block;color:var(--soft);font-size:11.5px;text-transform:none;word-break:break-all}
+.ln .t{color:var(--soft);white-space:nowrap}.ln.me .w{color:#e8c873}.ln.me .n::after{content:" ●";color:#e8c873}
+.seal{margin:6px 0 18px;padding:10px 14px;border:1px solid rgba(232,200,115,.45);border-radius:4px;color:#e8c873;font-family:var(--mono);font-size:12.5px;text-transform:uppercase;word-break:break-all}
+.open{margin:6px 0 18px;padding:10px 14px;border:1px dashed var(--lineD);border-radius:4px;color:var(--soft);font-family:var(--mono);font-size:12.5px;text-transform:uppercase}
+@media(max-width:640px){.ln{grid-template-columns:40px 1fr}.ln .sg{grid-column:2}.ln .w{grid-column:1/-1}.ln .t{grid-column:1/-1}}
+</style>
+<script src="../mark.js"></script>
+<script src="../merkle.js"></script>
+</head>
+<body>
+<div class="wrap">
+  <div class="crumb"><a href="../">governance</a> <i>/</i> <a href="../chain/">the star</a> <i>·</i> <b>the scroll</b> <i>·</i> <a href="../towel/">my towel</a></div>
+  <div class="head"><h1 style="font-size:clamp(44px,7vw,88px)">The <em>scroll</em></h1><div class="micro" id="sum" style="color:var(--soft);text-align:right"></div></div>
+  <p class="lede" style="font-size:19px;color:#D8D2C4">Every star on the class chain, in the order it was made. Hashes only: what is behind a star stays with the one who made it. Every 42 links seal as a block.</p>
+  <div class="hash" id="root" style="margin:14px 0 26px;color:var(--pale)"></div>
+  <div id="list"><p class="note">Reading the chain…</p></div>
+  <footer class="micro"><a href="../evidence/">check your proof</a> · <a href="../notes">how this works</a></footer>
+</div>
+<script>
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c])), BLOCK = 42;
+const KIND = {prep: 'preparing', genesis: 'the guide begins', note: 'a signed first note', terms: 'terms set', 'terms-facilitators': "the facilitators' terms", thumb: 'a thumbs up', witness: 'witnessed in the room', proverb: 'a proverb', poem: 'a poem', guide: 'a guide', voice: 'a voice note', share: 'shared with the gate desk', claim: 'a claim', meet: 'a meeting'};
+(async () => {
+  const out = []; let since = 0;
+  try { for (let i = 0; i < 60; i++) { const d = await (await fetch(DP.u('/api/chain?since=' + since), {cache: 'no-store'})).json(); out.push(...d.links); since += d.links.length; if (!d.links.length || since >= d.length) break; } }
+  catch (e) { document.getElementById('list').innerHTML = '<p class="note">The node is not answering.</p>'; return; }
+  const me = await DP.mark(), root = await Merkle.root(out.map(l => l.hash)), stars = out.filter(l => l.kind !== 'genesis').length;
+  document.getElementById('sum').innerHTML = `${stars} star${stars === 1 ? '' : 's'} · ${Math.floor(out.length / BLOCK)} sealed block${Math.floor(out.length / BLOCK) === 1 ? '' : 's'}`;
+  document.getElementById('root').textContent = 'class root ' + root;
+  let h = '', fold = '0'.repeat(64);
+  for (let i = 0; i < out.length; i++) { const l = out[i], genesisOfSession = l.kind === 'genesis' && l.genesis && l.genesis.event; fold = await Merkle.hex(fold + '|' + l.hash);
+    h += `<div class="ln ${l.mark && l.mark === me ? 'me' : ''}"><span class="n">#${l.seq}</span><span class="sg">${DP.sigil(l.hash)}</span><span class="w">${esc(genesisOfSession ? 'the session opens' : KIND[l.kind] || l.kind)}${l.step ? ': ' + esc(l.step) : ''} · ${esc(DP.spell(l.hash))}<small>${l.hash}</small></span><span class="t">${esc(new Date(l.at).toLocaleString('en-GB', {day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit'}))}</span></div>`;
+    if ((i + 1) % BLOCK === 0) { h += `<div class="seal">Block ${(i + 1) / BLOCK} sealed · links #${i + 1 - BLOCK} to #${i} · root ${fold}</div>`; fold = '0'.repeat(64); } }
+  const left = BLOCK - (out.length % BLOCK); if (out.length % BLOCK) h += `<div class="open">Open block · ${left} more link${left === 1 ? '' : 's'} until it seals</div>`;
+  document.getElementById('list').innerHTML = h;
+})();
+</script>
+</body>
+</html>

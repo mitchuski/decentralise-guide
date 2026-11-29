@@ -1,0 +1,54 @@
+/* The class guide: the Hitchhikers banner language (cream paper, night, condensed two-tone headlines, mono micro-copy,
+   electric blue), carried over from trust.mages.city. Fonts are served from this node, so the pages work offline. */
+@import url(fonts/fonts.css);
+:root{--night:#0B0B0D;--cream:#F6F1E6;--paper:#EFE9DC;--ink:#0D0D0F;--blue:#1F4BFF;--pale:#8EA4FF;--muted:#6B665C;--soft:#9E998C;
+  --line:rgba(13,13,15,.22);--lineD:rgba(246,241,230,.22);--ok:#2E9E55;--no:#C0504D;
+  --head:Anton,Impact,"Arial Narrow Bold",sans-serif;--body:"Space Grotesk","Segoe UI",Arial,sans-serif;
+  --mono:"Space Mono",Consolas,"Courier New",monospace;--hand:"Permanent Marker","Comic Sans MS",cursive}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--night);color:var(--cream);font-family:var(--body);font-size:18px;line-height:1.5}
+a{color:inherit}
+.micro{font-family:var(--mono);font-size:13px;text-transform:uppercase;letter-spacing:.04em;line-height:1.55}
+.hand{font-family:var(--hand);color:var(--blue);font-size:22px;line-height:1.2;transform:rotate(-2deg);display:inline-block}
+h1,h2,h3{font-family:var(--head);font-weight:400;text-transform:uppercase;line-height:.96;margin:0}
+h1{font-size:clamp(46px,7.4vw,112px)}h2{font-size:clamp(34px,4.6vw,66px)}h3{font-size:clamp(22px,2.2vw,30px);letter-spacing:.01em}
+h1 em,h2 em,h3 em{font-style:normal;color:var(--blue)}
+.kicker{font-family:var(--mono);font-weight:700;font-size:13px;text-transform:uppercase;letter-spacing:.08em;color:var(--blue);margin-bottom:12px}
+.lede{font-size:clamp(19px,1.7vw,24px);line-height:1.42;max-width:900px}
+.wrap{max-width:1180px;margin:0 auto;padding:28px 22px 70px}
+.top{display:flex;justify-content:space-between;gap:20px;border-bottom:1px solid var(--lineD);padding-bottom:12px;margin-bottom:26px}
+.top a{text-decoration:none}.top b{border-bottom:2px solid currentColor;padding-bottom:3px}
+.grid{display:grid;gap:18px}.g2{grid-template-columns:repeat(2,1fr)}.g3{grid-template-columns:repeat(3,1fr)}.g4{grid-template-columns:repeat(4,1fr)}
+@media(max-width:860px){.g2,.g3,.g4{grid-template-columns:1fr}}
+@media(min-width:861px) and (max-width:1100px){.g4{grid-template-columns:repeat(2,1fr)}}
+.card{border:1.5px solid var(--line);border-radius:4px;padding:16px 18px;background:rgba(255,255,255,.35)}
+.dark .card,.night .card{border-color:var(--lineD);background:rgba(246,241,230,.04)}
+.card h3{margin-bottom:8px}.card p{margin:0;font-size:16.5px;line-height:1.45}
+.card .micro{color:var(--blue);margin-bottom:6px}
+.dark .card .micro,.night .card .micro{color:var(--pale)}
+.tag{display:inline-block;font-family:var(--mono);font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;padding:3px 8px;border:1.5px solid currentColor;border-radius:3px;white-space:nowrap}
+.tag.live{color:var(--ok)}.tag.exp{color:var(--blue)}.tag.dir{color:var(--muted)}
+.dark .tag.dir,.night .tag.dir{color:var(--soft)}.dark .tag.exp,.night .tag.exp{color:var(--pale)}
+.btn{display:inline-flex;align-items:center;gap:10px;padding:13px 22px;border-radius:40px;background:var(--blue);color:#fff;text-decoration:none;font-family:var(--head);text-transform:uppercase;font-size:22px;letter-spacing:.03em;line-height:1;border:0;cursor:pointer}
+.btn:hover{background:#3A62FF}.btn.alt{background:transparent;border:2px solid var(--blue);color:inherit}.btn[disabled]{opacity:.5;cursor:wait}
+.btn.small{font-size:16px;padding:9px 16px}
+input[type=text],textarea{width:100%;font:inherit;font-size:18px;background:transparent;color:inherit;border:1.5px solid currentColor;border-radius:3px;padding:11px 12px}
+textarea{min-height:96px;resize:vertical}
+.hash{font-family:var(--mono);font-size:13px;word-break:break-all;line-height:1.45}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+table.t{border-collapse:collapse;width:100%;font-size:16px}
+table.t th{font-family:var(--mono);font-size:12px;text-transform:uppercase;letter-spacing:.06em;text-align:left;padding:8px 10px;border-bottom:2px solid currentColor}
+table.t td{padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+.dark table.t td,.night table.t td{border-color:var(--lineD)}
+.note{font-family:var(--mono);font-size:13px;line-height:1.55;color:var(--muted)}
+.dark .note,.night .note{color:var(--soft)}
+.night{background:var(--night);color:var(--cream)}
+.paper{background:var(--paper);color:var(--ink);background-image:radial-gradient(rgba(13,13,15,.07) 1px,transparent 1px);background-size:5px 5px}
+footer.micro{margin-top:50px;border-top:1px solid var(--lineD);padding-top:14px;color:var(--soft)}
+footer.micro a{color:var(--pale)}
+.ok{color:var(--ok)}.bad{color:var(--no)}
+/* wide screens: the page grows with the window, so it does not sit as a narrow column in the middle of a big display */
+@media(min-width:1600px){.wrap{zoom:1.22}}
+@media(min-width:2000px){.wrap{zoom:1.5}}
+@media(min-width:2400px){.wrap{zoom:1.8}}
+@media(min-width:3000px){.wrap{zoom:2.2}}

@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="/star.svg" type="image/svg+xml">
+<title>The ceremony · Governance by Decentralisation</title>
+<link rel="stylesheet" href="../site.css">
+<style>
+.step{border-top:1px solid var(--lineD);padding:26px 0}
+.step h2{margin-bottom:10px}.step .n{font-family:var(--head);font-size:64px;color:var(--blue);line-height:.9}
+.two{display:grid;grid-template-columns:70px 1fr;gap:16px}
+.sw{display:grid;grid-template-columns:54px 1fr;gap:12px;align-items:start;padding:12px 0;border-bottom:1px solid var(--lineD);cursor:pointer}
+.sw input{appearance:none;width:50px;height:28px;border-radius:20px;border:2px solid var(--cream);position:relative;cursor:pointer;margin:2px 0 0;transition:background .2s}
+.sw input::after{content:"";position:absolute;left:3px;top:3px;width:18px;height:18px;border-radius:50%;background:var(--cream);transition:left .2s}
+.sw input:checked{background:var(--blue);border-color:var(--blue)}.sw input:checked::after{left:25px}
+.sw b{display:block;font-size:19px}.sw span{color:#D8D2C4;font-size:16px}
+pre{white-space:pre-wrap;font-family:var(--mono);font-size:13px;line-height:1.55;border:1px solid var(--lineD);border-radius:4px;padding:14px;max-height:300px;overflow:auto;color:#D8D2C4}
+.out{margin-top:12px;min-height:22px}
+@media(max-width:700px){.two{grid-template-columns:1fr}.step .n{font-size:44px}}
+</style>
+<script src="../mark.js"></script>
+<script src="../key.js"></script>
+</head>
+<body>
+<div class="wrap">
+  <div class="top micro"><a href="../"><b>Governance by Decentralisation</b></a><span><a href="../guide/#keys">The presentation</a> · <a href="../chain/">The star</a> · <a href="../evidence/">Your proof</a></span></div>
+  <div class="kicker">Afternoon · the opening ceremony</div>
+  <h1>A key that was never <em>issued</em> to you</h1>
+  <p class="lede" style="margin-top:18px">Three steps, done together and slowly. Make a key on your own machine. Write one note and sign it. Then set the terms for anything of yours that is recorded today.</p>
+
+  <section class="step two" id="key">
+    <div class="n">1</div>
+    <div>
+      <h2>Make your <em>key</em></h2>
+      <p>Your browser makes a key pair here, on this machine. The private half is created so that it cannot be copied out: this page can ask it to sign, and nothing more. No account, no vendor, no network.</p>
+      <div class="row"><button class="btn" id="mk">Make my key</button><span class="micro" id="kstate"></span></div>
+      <div class="out hash" id="kout"></div>
+      <p class="note">Hold the question: this page was written by us and served by a node we set up. What would you have had to do differently to trust this key with something that mattered? The script is short: <a href="../key.js">read it</a>.</p>
+    </div>
+  </section>
+
+  <section class="step two" id="note">
+    <div class="n">2</div>
+    <div>
+      <h2>Write one note and <em>sign</em> it</h2>
+      <p>The first entry in your own store. The note stays on this machine, sealed with a key only this device has. The node receives its hash, your public key and your signature, and checks the signature before it adds your star.</p>
+      <textarea id="text" maxlength="600" placeholder="One note. For example: one thing you expect to disagree with today."></textarea>
+      <div class="row" style="margin-top:10px"><button class="btn" id="sign">Sign and add my star</button></div>
+      <div class="out" id="nout"></div>
+    </div>
+  </section>
+
+  <section class="step two" id="terms">
+    <div class="n">3</div>
+    <div>
+      <h2>Set your <em>terms</em></h2>
+      <p>Before anything is recorded, you say what may happen to it. Every switch is off until you turn it on. The node refuses a voice note from anyone who has not chosen. You can change your terms at any time, and the latest ones govern.</p>
+      <div id="sws">
+        <label class="sw"><input type="checkbox" data-k="record"><div><b>Record</b><span>My voice may be recorded on my own device, and a proof of the recording put on the class chain.</span></div></label>
+        <label class="sw"><input type="checkbox" data-k="retain"><div><b>Keep on the node</b><span>A note I choose to share may be kept on the shared node for the facilitators to hear.</span></div></label>
+        <label class="sw"><input type="checkbox" data-k="transcribe"><div><b>Transcribe</b><span>What I share may be written down as text.</span></div></label>
+        <label class="sw"><input type="checkbox" data-k="publish"><div><b>Publish</b><span>What I share may be shown outside the class.</span></div></label>
+        <label class="sw"><input type="checkbox" data-k="train"><div><b>Train on</b><span>What I share may be used to train or tune a model.</span></div></label>
+      </div>
+      <div class="row" style="margin-top:16px"><button class="btn" id="setterms">Sign my terms</button><span class="micro" id="tstate"></span></div>
+      <div class="out" id="tout"></div>
+      <h3 style="margin-top:28px">The facilitators' terms</h3>
+      <p class="note" id="fstate">Checking the chain…</p>
+      <pre id="fterms">Loading…</pre>
+    </div>
+  </section>
+
+  <section class="step two">
+    <div class="n">✦</div>
+    <div>
+      <h2>Then</h2>
+      <div class="row"><a class="btn" href="../#start">Leave a proverb</a><a class="btn alt" href="../record/">Record a voice note</a><a class="btn alt" href="../evidence/">Check your proof</a></div>
+      <p class="note" style="margin-top:22px">Losing a key, for real: this removes your key from this browser. Nobody can give it back. Your earlier stars stay on the chain, signed by a key that no longer exists.</p>
+      <div class="row"><button class="btn small alt" id="destroy">Destroy my key</button><span class="micro" id="dstate"></span></div>
+    </div>
+  </section>
+  <footer class="micro">Governance by Decentralisation · final session, 9 December 2026 · <a href="../notes">how this works</a></footer>
+</div>
+<script>
+const $ = id => document.getElementById(id), esc = s => String(s).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
+const post = async (p, body) => { const r = await fetch(DP.u(p), {method: 'POST', headers: {'content-type': 'application/json'}, body: JSON.stringify(body)}); const d = await r.json().catch(() => ({})); if (!r.ok) throw new Error(d.error || 'That did not go through.'); return d; };
+async function paintKey() { const k = await ClassKey.info(), mark = await DP.mark();
+  $('mk').style.display = k ? 'none' : ''; $('kstate').textContent = k ? '' : 'No key on this machine yet';
+  $('kout').innerHTML = k ? `<b class="ok">Your key exists, on this machine only.</b><br>Public key id: ${k.id}<br>Made: ${esc(k.made)}<br>Your mark on the chain: ${DP.sigil(mark)} ${esc(DP.spell(mark))}` : ''; }
+$('mk').onclick = async () => { $('mk').disabled = true; try { await ClassKey.make(); } catch (e) { $('kstate').textContent = 'This browser could not make a key: ' + e.message; } $('mk').disabled = false; paintKey(); };
+$('sign').onclick = async () => { const text = $('text').value.trim(), out = $('nout');
+  if (!(await ClassKey.have())) { out.innerHTML = '<span class="bad">Make your key first (step 1).</span>'; return; }
+  if (text.length < 3) { out.innerHTML = '<span class="bad">Write your note first.</span>'; return; }
+  $('sign').disabled = true;
+  try { const mark = await DP.mark(), noteHash = await ClassKey.hex(text), msg = 'note|' + noteHash + '|' + mark, sig = await ClassKey.sign(msg), k = await ClassKey.info();
+    const mine = await ClassKey.verify(k.pub, sig, msg), sealed = await DP.seal({kind: 'note', text, at: new Date().toISOString()});
+    const d = await post('/api/note', {mark, noteHash, pub: k.pub, sig, sealed}); DP.remember(d.link.hash);
+    out.innerHTML = `<b class="ok">✓ Signed here, checked by the node, and on the chain as star #${d.link.seq}</b> ${DP.sigil(d.link.hash)}<div class="hash">note hash ${noteHash}<br>signature checked on this machine: ${mine ? 'yes' : 'no'}<br>star ${d.link.hash}</div><p class="note">The node never received the text of your note.</p>`;
+    $('text').value = '';
+  } catch (e) { out.innerHTML = '<span class="bad">' + esc(e.message || 'The node could not be reached.') + '</span>'; }
+  $('sign').disabled = false; };
+const sws = [...document.querySelectorAll('#sws input')];
+async function paintTerms() { try { const mark = await DP.mark(), d = await (await fetch(DP.u('/api/terms?mark=' + mark), {cache: 'no-store'})).json();
+    if (d.terms) { sws.forEach(i => i.checked = !!d.terms[i.dataset.k]); $('tstate').textContent = 'Your terms are on the chain. Change the switches and sign again to replace them.'; } else $('tstate').textContent = 'No terms set: nothing of yours is recorded';
+    const t = await (await fetch('../facilitators-terms.txt', {cache: 'no-store'})).text(); $('fterms').textContent = t;
+    const digest = await ClassKey.hex(t); let on = null;
+    for (const l of d.facilitators || []) if (await ClassKey.hex(JSON.stringify({kind: 'terms-facilitators', content: digest, at: l.at})) === l.leaf) on = l;
+    $('fstate').innerHTML = on ? `<b class="ok">This exact text is on the chain</b> as star #${on.seq} (${esc(on.at)}). sha256 ${digest.slice(0, 24)}…` : `This text is <b>not yet on the chain</b>: the facilitators have not signed it. sha256 ${digest.slice(0, 24)}…`;
+  } catch (e) { $('tstate').textContent = 'The node could not be reached.'; } }
+$('setterms').onclick = async () => { const terms = Object.fromEntries(sws.map(i => [i.dataset.k, i.checked])); $('setterms').disabled = true;
+  try { const mark = await DP.mark(), body = {mark, terms, sealed: await DP.seal({kind: 'terms', terms, at: new Date().toISOString()})};
+    const d = await post('/api/terms', body); DP.remember(d.link.hash); const yes = Object.keys(terms).filter(k => terms[k]);
+    $('tout').innerHTML = `<b class="ok">✓ Your terms are on the chain as star #${d.link.seq}</b> ${DP.sigil(d.link.hash)}<p class="note">${yes.length ? 'Allowed: ' + yes.join(', ') + '. Everything else: no.' : 'Everything is off: nothing of yours is recorded.'}</p>`; paintTerms();
+  } catch (e) { $('tout').innerHTML = '<span class="bad">' + esc(e.message || 'The node could not be reached.') + '</span>'; }
+  $('setterms').disabled = false; };
+let armed = false;
+$('destroy').onclick = async () => { if (!armed) { armed = true; $('destroy').textContent = 'Press again to destroy it'; $('dstate').textContent = 'This cannot be undone'; setTimeout(() => { armed = false; $('destroy').textContent = 'Destroy my key'; $('dstate').textContent = ''; }, 5000); return; }
+  await ClassKey.destroy(); armed = false; $('destroy').textContent = 'Destroy my key'; $('dstate').textContent = 'Gone.'; paintKey(); };
+paintKey(); paintTerms();
+</script>
+</body>
+</html>

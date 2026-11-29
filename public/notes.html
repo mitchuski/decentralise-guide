@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="/star.svg" type="image/svg+xml">
+<title>Work notes · Governance by Decentralisation</title>
+<link rel="stylesheet" href="site.css">
+<style>article{max-width:820px}article h2{font-size:clamp(28px,3.2vw,40px);margin:40px 0 12px}article p,article li{font-size:18px;line-height:1.6}code{font-family:var(--mono);font-size:15px;background:rgba(246,241,230,.08);padding:1px 5px;border-radius:3px}</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top micro"><a href="./"><b>Governance by Decentralisation</b></a><span><a href="guide/">The presentation</a> · <a href="reading/">The reading</a></span></div>
+  <article>
+    <div class="kicker">How it works</div>
+    <h1>Work <em>notes</em></h1>
+    <p class="lede" style="margin-top:16px">The technical side of this site, written down so the class can inspect it before using it. If something here is wrong or you object to it, say so: that is part of the session.</p>
+
+    <h2>What the node sees</h2>
+    <ul>
+      <li><b>Your mark.</b> Your device keeps a random secret. The node only ever sees its hash, shown as four glyphs and three words.</li>
+      <li><b>Hashes.</b> Each thing you do is recorded as the hash of what was done. The content is sealed on your device with a key derived from your secret; the node stores the sealed box and cannot open it.</li>
+      <li><b>What you submit to the gate desk.</b> A proverb, poem or guide is sent as text, because two people have to read it.</li>
+      <li><b>Your public key and signatures.</b> For the signed first note: the note's hash, your public key, and a signature the node checks. Never the note.</li>
+      <li><b>Your terms.</b> Five yes-or-no values, on the chain under your mark.</li>
+      <li><b>Not your address.</b> Rate limiting uses a salted daily hash of the address, kept for a minute. The address is not stored.</li>
+    </ul>
+
+    <h2>Your key</h2>
+    <p>The ceremony makes an ECDSA P-256 key pair in your browser with the private half marked non-extractable, stored in the browser's own database. A page can ask it to sign; no page can read it out. Clearing the site's data destroys it. The script is <a href="key.js">key.js</a>.</p>
+    <p>Limits worth arguing about: the browser, the operating system and this page's code are all things you did not write. A key is as much yours as the weakest of them.</p>
+
+    <h2>The chain and the root</h2>
+    <p>Each star is a link: <code>hash = sha256(previous | leaf | mark | number)</code>, where the leaf is the hash of what was done. Link 0 is the genesis, the guide itself.</p>
+    <p>Over all link hashes the node builds a Merkle tree: <code>leaf = sha256("leaf|" + linkHash)</code>, <code>node = sha256("node|" + left + "|" + right)</code>, and a node with no partner moves up unchanged. The node publishes the list of hashes, so <a href="evidence/">the evidence page</a> works the root out again in your browser and checks each of your stars against it with <a href="merkle.js">merkle.js</a>.</p>
+    <p>The root changes with every new star. A root you saved earlier is your check on the node: every later record must still contain everything that was under it.</p>
+
+    <h2>The terms round</h2>
+    <p>The node refuses a voice note from a mark whose latest terms do not allow recording, and refuses to hold a shared note unless the terms allow keeping it on the node. A voice note is recorded and sealed on your device and stays there; only its proof goes on the chain unless you choose to share it.</p>
+
+    <h2>The gate desk</h2>
+    <p>The two facilitators hold one key that approves what the shared node shows, and can hide an approved item. They cannot remove a link from the chain or see sealed content. Approved items can be exported as Federated Wiki pages for the class wiki on the shared node.</p>
+
+    <h2>Where the decision lives</h2>
+    <p>Three centres remain, and the session asks you to find more: the gate desk's key; the single node that witnesses the order of the chain; and the people who wrote this code.</p>
+
+    <h2>Running it yourself</h2>
+    <p>The site is one folder. <code>node serve.mjs</code> runs it on a laptop or a Raspberry Pi with nothing else installed; fonts and scripts are served from the node, so it works on a local network with no internet. The chain lives in <code>data/store.json</code>. This site is a fork of The Hitchhiker's Guide to Trust, whose source is public.</p>
+
+    <h2>What is not built</h2>
+    <ul>
+      <li>Stars are not credentials and are not held in a trust agent. A community reading your evidence decides for itself.</li>
+      <li>The bilateral terms between two students (who may read, quote or summarise what) are done on paper or on your own wiki today. The site covers your terms with the facilitators.</li>
+      <li>The five written versions and the hand-over between groups run on paper. Proverbs are the only version collected here.</li>
+      <li>Nobody outside this node countersigns the root.</li>
+    </ul>
+  </article>
+  <footer class="micro">Governance by Decentralisation · final session, 9 December 2026 · <a href="./">home</a></footer>
+</div>
+</body>
+</html>

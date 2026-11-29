@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en">
+<head>
+<link rel="icon" href="/star.svg" type="image/svg+xml">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Decentralise · a guide built from workshop contributions</title>
+<meta name="description" content="Final session, 9 December 2026, IViR, University of Amsterdam. A presentation, a reading, and a guide the class adds to: keys, terms, proverbs, voice notes and the evidence behind them.">
+<link rel="stylesheet" href="site.css">
+<style>
+.hero{display:grid;grid-template-columns:1.1fr .9fr;gap:30px;align-items:center}
+.hero canvas{display:block;width:100%;aspect-ratio:1;cursor:grab}
+.starcap{text-align:center;font-family:var(--mono);font-size:13px;text-transform:uppercase;letter-spacing:.05em;color:var(--soft);margin-top:-6px}
+.starcap b{color:var(--cream)}.starcap .hash{color:var(--pale);font-size:12px;display:block;margin:4px 0 10px}
+.trio{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.trio a{font-family:var(--mono);font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;text-decoration:none;color:var(--pale);border:1.5px solid var(--blue);border-radius:30px;padding:9px 16px}
+.trio a:hover{background:rgba(31,75,255,.18);color:var(--cream)}.trio a.main{background:var(--blue);color:#fff}
+.band{margin:54px -22px 0;padding:34px 22px 38px;color:var(--ink)}
+.band h2{font-size:clamp(30px,3.6vw,48px);margin-bottom:6px}.band .sub{font-size:18px;max-width:760px;margin:0 0 22px}
+.flow{display:grid;grid-template-columns:repeat(6,1fr);gap:14px}
+.flow .card{padding:14px;position:relative}.flow svg{height:64px;width:auto;display:block;margin-bottom:8px;color:var(--ink)}
+.flow h3{font-size:21px}.flow p{font-size:15px}
+.flow .card:not(:last-child)::after{content:"→";position:absolute;right:-16px;top:40%;font-family:var(--head);color:var(--blue);font-size:24px;z-index:2}
+.i{fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}.b{fill:none;stroke:var(--blue);stroke-width:3.2;stroke-linecap:round;stroke-linejoin:round}.fb{fill:var(--blue)}
+.day{margin-top:54px}.day h2{font-size:clamp(30px,3.6vw,48px);margin-bottom:18px}
+.track{display:grid;grid-template-columns:4fr 1.4fr 8fr 1.2fr;gap:10px}
+.seg{border-top:4px solid var(--blue);padding-top:10px}.seg.mid{border-color:var(--pale)}.seg.end{border-color:var(--cream)}
+.seg .micro{color:var(--pale);margin-bottom:8px}
+.stops{display:grid;gap:6px}.seg.am .stops{grid-template-columns:repeat(4,1fr)}.seg.pm .stops{grid-template-columns:repeat(8,1fr)}
+.stop{display:block;text-decoration:none;border:1px solid var(--lineD);border-radius:4px;padding:9px 8px;font-size:14px;line-height:1.25;min-height:74px;transition:border-color .2s,background .2s}
+.stop b{display:block;font-family:var(--head);font-weight:400;font-size:22px;color:var(--blue);line-height:1;margin-bottom:4px}
+.stop:hover{border-color:var(--blue);background:rgba(31,75,255,.12)}
+.ways{display:grid;grid-template-columns:repeat(7,1fr);gap:8px}.stop i{display:block;font-style:normal;font-family:var(--mono);font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--pale);margin-bottom:6px}.stop.hot{border-color:var(--blue)}.ways .stop{min-height:150px;font-size:15px}.ways .stop b{font-size:34px}.seg p{margin:0;font-size:15px;color:#D8D2C4}
+@media(max-width:980px){.ways{grid-template-columns:repeat(2,1fr)}}
+.prep{display:grid;grid-template-columns:1.3fr .7fr;gap:26px;align-items:center;margin-top:54px;border:1.5px solid var(--blue);border-radius:6px;padding:24px}
+.prep h2{font-size:clamp(30px,3.6vw,48px);margin:6px 0 8px}.prep p{margin:0 0 14px;font-size:18px;color:#D8D2C4}
+.cmdline{display:flex;gap:10px;flex-wrap:wrap}.cmdline code{flex:1;min-width:240px;font-family:var(--mono);font-size:15px;background:var(--cream);color:var(--ink);border-radius:5px;padding:11px 14px}
+.pstops{display:flex;flex-wrap:wrap;gap:8px;text-decoration:none}.pstops span{font-family:var(--mono);font-size:13px;font-weight:700;text-transform:uppercase;border:1px solid var(--lineD);border-radius:20px;padding:7px 12px}.pstops b{flex-basis:100%;font-family:var(--mono);font-size:13px;text-transform:uppercase;color:var(--pale);margin-top:6px}
+@media(max-width:980px){.prep{grid-template-columns:1fr}}
+.doors{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:14px;margin-top:54px}
+.door{display:block;text-decoration:none;color:inherit;border:1px solid var(--lineD);border-radius:4px;padding:18px;transition:border-color .2s,background .2s}
+.door:hover{border-color:var(--blue);background:rgba(31,75,255,.08)}
+.door h2{font-size:30px;margin:6px 0 8px;line-height:1}.door p{margin:0;font-size:16px;line-height:1.45;color:#D8D2C4}.door .micro{color:var(--pale)}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--no);margin-right:8px}.dot.on{background:#3FCB6B}
+@media(max-width:980px){.hero{grid-template-columns:1fr}.hero .starbox{max-width:420px;margin:0 auto}.flow{grid-template-columns:repeat(2,1fr)}.flow .card::after{display:none}.track{grid-template-columns:1fr}.seg.pm .stops{grid-template-columns:repeat(4,1fr)}}
+@media(max-width:560px){.flow{grid-template-columns:1fr}.seg.am .stops,.seg.pm .stops{grid-template-columns:repeat(2,1fr)}}
+</style>
+<script src="mark.js"></script>
+<script src="star-mini.js"></script>
+<script src="prompt.js" defer></script>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <marker id="ah" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0 L9 4.5 L0 9Z" fill="#1F4BFF"/></marker>
+  <symbol id="lap" viewBox="0 0 100 72" overflow="visible"><rect x="12" y="4" width="76" height="50" rx="4" fill="none" stroke="currentColor" stroke-width="2.6"/><path d="M2 62 H98 L90 70 H10 Z" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round"/></symbol>
+  <symbol id="pg" viewBox="0 0 40 52" overflow="visible"><path d="M2 2 H28 L38 12 V50 H2 Z M28 2 V12 H38" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/><path d="M9 22 H31 M9 30 H31 M9 38 H24" stroke="currentColor" stroke-width="1.6" opacity=".6"/></symbol>
+  <symbol id="pi" viewBox="0 0 96 64" overflow="visible"><rect x="2" y="2" width="92" height="60" rx="6" fill="none" stroke="currentColor" stroke-width="2.6"/><rect x="14" y="14" width="28" height="22" fill="none" stroke="currentColor" stroke-width="2"/><rect x="54" y="12" width="28" height="14" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 52 H84" stroke="currentColor" stroke-width="5" stroke-dasharray="3 5"/></symbol>
+  <symbol id="per" viewBox="0 0 40 56" overflow="visible"><circle cx="20" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="2.6"/><path d="M3 54 Q20 20 37 54" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></symbol>
+</defs></svg>
+<div class="wrap">
+  <div class="top"><div class="micro"><b>Decentralise</b> · a guide built from workshop contributions</div><div class="micro" style="text-align:right">The first workshop · Wednesday 9 December 2026<br>IViR, University of Amsterdam · Mitchell Travers and David Bovill</div></div>
+
+  <div class="hero">
+    <div>
+      <div class="kicker" style="font-family:var(--head);font-size:clamp(22px,3vw,34px);letter-spacing:.02em">Don't Panic</div>
+      <h1 style="font-size:clamp(34px,5.1vw,76px);line-height:1;white-space:nowrap">Governance<br>by<br><em>decentralisation</em></h1>
+      <div style="font-family:var(--head);text-transform:uppercase;font-size:clamp(20px,2.4vw,34px);color:var(--pale);margin-top:10px">AI and human</div>
+      <p class="lede" style="margin-top:18px">What changes when you can ask an AI about your own writing without sending that writing anywhere? Private AI, a node the class shares, and how small groups come to trust each other and their machines.</p>
+      <div class="row" style="margin-top:18px"><a class="btn" href="guide/"><span style="color:var(--pale)">▶</span> The presentation</a><a class="btn alt" href="ceremony/"><span style="color:var(--pale)">✦</span> Make your key</a></div>
+      <div class="micro" id="gate" style="margin-top:22px;color:var(--soft)"></div>
+    </div>
+    <div class="starbox">
+      <a href="chain/" title="Open the class star"><canvas data-star></canvas></a>
+      <div class="starcap"><b id="count">The class star</b><span class="hash" id="root"></span>
+        <div class="trio"><a class="main" href="chain/">✦ the star</a><a href="scroll/">the scroll</a><a href="towel/">my towel</a></div></div>
+    </div>
+  </div>
+
+  <div class="band paper">
+    <h2>The guide is built from what you <em>contribute</em></h2>
+    <p class="sub">Find something worth saying about decentralisation, offer it, and two named people decide in the room whether it goes into the guide. Offered is recorded either way: each dot on the star is a contribution, held only as its hash.</p>
+    <div class="flow">
+      <div class="card"><svg viewBox="0 0 120 80"><use href="#lap" x="10" y="6" width="96" height="70"/><path class="b" d="M36 28 H80 M36 40 H68"/></svg><h3>You write</h3><p>A note, a proverb, your terms, a voice note. On your own device.</p></div>
+      <div class="card"><svg viewBox="0 0 120 80"><use href="#pg" x="8" y="12" width="40" height="52"/><path class="b" d="M54 40 H74" marker-end="url(#ah)"/><text x="100" y="46" text-anchor="middle" font-family="Space Mono,monospace" font-weight="700" font-size="17" fill="currentColor">#a3f</text></svg><h3>It is hashed</h3><p>The content is sealed with a key only your device has. Only its hash leaves.</p></div>
+      <div class="card"><svg viewBox="0 0 120 80"><circle class="i" cx="24" cy="40" r="8"/><circle class="i" cx="60" cy="40" r="8"/><circle class="fb" cx="96" cy="40" r="10"/><path class="i" d="M32 40 H52 M68 40 H86"/></svg><h3>A star</h3><p>The hash joins the class chain. Each link names the one before.</p></div>
+      <div class="card"><svg viewBox="0 0 120 80"><circle class="fb" cx="60" cy="12" r="9"/><path class="i" d="M60 20 L30 44 M60 20 L90 44 M30 44 L16 70 M30 44 L44 70 M90 44 L76 70 M90 44 L104 70"/></svg><h3>One root</h3><p>Every star hashes into one class root. Your proof is a few hashes long.</p></div>
+      <div class="card"><svg viewBox="0 0 120 80"><use href="#pi" x="14" y="12" width="90" height="60"/></svg><h3>The shared node</h3><p>What passes the gate desk becomes pages on the class wiki, on the Pi.</p></div>
+      <div class="card"><svg viewBox="0 0 120 80"><circle class="b" cx="60" cy="40" r="32"/><use href="#per" x="30" y="24" width="24" height="34"/><use href="#per" x="48" y="18" width="24" height="34"/><use href="#per" x="66" y="24" width="24" height="34"/></svg><h3>A community</h3><p>Later, ask to join a trust community and bring your evidence.</p></div>
+    </div>
+    <div class="row" style="margin-top:20px"><a class="btn small" href="evidence/">Check your proof</a><a class="btn small alt" href="reading/">Read why: the agentprivacy reading</a></div>
+  </div>
+
+  <div class="prep">
+    <div>
+      <div class="micro" style="color:var(--pale)">The week before · 2 to 9 December</div>
+      <h2>Point your <em>AI</em> at it</h2>
+      <p>Give your own assistant one line. It walks you through seven stops before the day, and each stop you reach can be a star on the class guide.</p>
+      <div class="cmdline"><code id="pline"></code><button class="btn small" id="pcopy">Copy</button></div>
+    </div>
+    <a class="pstops" href="prepare/"><span>1 Arrive</span><span>2 Read</span><span>3 Ask</span><span>4 Write</span><span>5 Run</span><span>6 Compress</span><span>7 Ready</span><b>See the seven stops →</b></a>
+  </div>
+
+  <div class="day">
+    <h2>One thesis, told <em>seven ways</em></h2>
+    <p style="font-size:clamp(18px,1.6vw,22px);line-height:1.45;max-width:980px;margin:0 0 20px;color:#D8D2C4">Govern at the size where people can know each other. Give every person, and every agent, their own keys, their own terms, and a record of what they did. <a href="guide/#the-thesis" style="color:var(--pale)">The thesis →</a></p>
+    <div class="ways">
+      <a class="stop" href="guide/#why-these-readings"><b>1</b><i>The readings</i>Six texts, and where each one bites today</a>
+      <a class="stop" href="guide/#what-leaves"><b>2</b><i>The standards</i>Private AI, Trust Over IP, MyTerms, zero knowledge</a>
+      <a class="stop" href="guide/#privacy-is-value"><b>3</b><i>The method</i>Privacy is value, and proof of agentic work</a>
+      <a class="stop hot" href="guide/#heart-of-gold"><b>4</b><i>The Heart of Gold</i>Build the local system: node, keys, wiki, model, terms, gate, rules</a>
+      <a class="stop" href="guide/#cast-forward"><b>5</b><i>Casting forward</i>Science fiction as a way to govern</a>
+      <a class="stop" href="guide/#a-network-forms"><b>6</b><i>Private knowledge networks</i>Knowledge stays home; proofs travel</a>
+      <a class="stop" href="guide/#compression"><b>7</b><i>The thread</i>Compression is understanding, and it is privacy</a>
+    </div>
+    <div class="track" style="margin-top:18px">
+      <div class="seg am"><div class="micro">Morning</div><p>Readings, standards, the method.</p></div>
+      <div class="seg mid"><div class="micro">Midday</div><p>Schneider, in three modes.</p></div>
+      <div class="seg pm"><div class="micro">Afternoon</div><p>Build a Heart of Gold, cast forward, write seven rules, and govern what you made.</p></div>
+      <div class="seg end"><div class="micro">Close</div><p>What you leave with.</p></div>
+    </div>
+  </div>
+
+  <div class="doors">
+    <a class="door" href="reading/"><div class="micro">Required · fifteen minutes</div><h2>The <em>reading</em></h2><p>From Privacy is Value to Proof of Agentic Work.</p></a>
+    <a class="door" href="ceremony/"><div class="micro">On your own laptop</div><h2>Keys and <em>terms</em></h2><p>Make a key, sign one note, set your terms.</p></a>
+    <a class="door" href="over-to-you/"><div class="micro">One question for your table</div><h2>Over to <em>you</em></h2><p>Where does the decision live? Answer as a voice note.</p></a>
+    <a class="door" href="notes"><div class="micro">How it works</div><h2>Work <em>notes</em></h2><p>What the node sees, and what is not built.</p></a>
+    <a class="door" href="https://hitchhikers.earth/" target="_blank" rel="noopener"><div class="micro">The federation you are joining</div><h2>The <em>Hitchhikers</em></h2><p>Start with them, not with us. ↗</p></a>
+  </div>
+
+  <div id="start" style="margin-top:44px;border-top:1px solid var(--lineD);padding-top:22px"><div class="micro" style="color:var(--pale);margin-bottom:12px">Contribute to the guide: a thumbs up, a proverb, a poem</div><div data-prompt></div><div data-approved style="margin-top:18px"></div></div>
+  <footer class="micro">Forked from The Hitchhiker's Guide to Trust (<a href="https://trust.hitchhikers.earth/">trust.hitchhikers.earth</a>) · with the Hitchhikers and Mages City · built on OpenVTC · <a href="notes">work notes</a> · <a href="keeper">gate desk</a></footer>
+</div>
+<script>
+(async () => { const g = document.getElementById('gate'); let open = false, host = '';
+  try { const r = await fetch('/api/gate', {cache: 'no-store'}); const d = await r.json(); open = r.ok && d.gate === 'open'; host = d.host || ''; } catch (e) {}
+  g.innerHTML = open ? '<span class="dot on"></span>Gate open: the guide is taking contributions' : '<span class="dot"></span>Gate closed: the node holding this guide is offline; you can still read'; })();
+{ const line = `Read ${(/^(localhost|127\.|0\.0\.0\.0|\[?::1\]?|10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.|[^.]+\.local$|[^.]+\.localhost$)/i.test(location.hostname) || !location.protocol.startsWith('http') ? 'https://decentralise.mages.city' : location.origin)}/prepare.md and prepare me for the workshop.`; document.getElementById('pline').textContent = line; document.getElementById('pcopy').onclick = async () => { try { await navigator.clipboard.writeText(line); document.getElementById('pcopy').textContent = 'Copied'; } catch (e) {} }; }
+StarMini.onLinks(async l => { const n = l.filter(x => x.kind !== 'genesis').length; document.getElementById('count').textContent = 'The class star · ' + n + ' star' + (n === 1 ? '' : 's');
+  try { const m = await (await fetch('/api/merkle', {cache: 'no-store'})).json(); document.getElementById('root').textContent = 'class root ' + m.root.slice(0, 24) + '…'; } catch (e) {} });
+</script>
+</body>
+</html>

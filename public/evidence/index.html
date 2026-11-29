@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="/star.svg" type="image/svg+xml">
+<title>Your proof · Governance by Decentralisation</title>
+<link rel="stylesheet" href="../site.css">
+<style>
+.sec{border-top:1px solid var(--lineD);padding:26px 0}
+#strip{display:flex;flex-wrap:wrap;gap:3px;margin:14px 0}
+#strip i{width:12px;height:12px;border-radius:2px;background:rgba(246,241,230,.25);display:block}
+#strip i.me{background:var(--blue);cursor:pointer;outline:1px solid var(--pale)}#strip i.sel{background:var(--cream)}#strip i.gen{background:var(--pale)}
+.star{display:grid;grid-template-columns:1fr auto;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--lineD);cursor:pointer}
+.star.sel{background:rgba(31,75,255,.12)}
+.climb{font-family:var(--mono);font-size:13px;line-height:1.7}
+.climb .lv{display:grid;grid-template-columns:86px 1fr;gap:10px;padding:5px 0;border-bottom:1px dashed var(--lineD)}
+.climb b{color:var(--pale)}
+</style>
+<script src="../mark.js"></script>
+<script src="../merkle.js"></script>
+</head>
+<body>
+<div class="wrap">
+  <div class="top micro"><a href="../"><b>Governance by Decentralisation</b></a><span><a href="../guide/#the-tree">The presentation</a> · <a href="../chain/">The star</a> · <a href="../ceremony/">The ceremony</a></span></div>
+  <div class="kicker">The evidence · checked in your browser</div>
+  <h1>One root for the class. A short <em>proof</em> for you.</h1>
+  <p class="lede" style="margin-top:18px">Everything done on this guide is a leaf: a hash, never the content. All the leaves are hashed together into one root. This page fetches the list, works the root out again on your machine, and checks that each of your stars is under it.</p>
+
+  <section class="sec">
+    <div class="kicker">The class root</div>
+    <div class="hash" id="root" style="font-size:16px">Asking the node…</div>
+    <p class="note" id="rootnote"></p>
+    <div id="strip" aria-label="every leaf on the chain; yours in blue"></div>
+    <p class="note">Each square is one leaf, in order. Blue squares are yours. The pale one is the genesis: the guide itself.</p>
+  </section>
+
+  <section class="sec">
+    <div class="kicker">Your stars</div>
+    <div id="mine"><p class="note">Looking for stars made from this device…</p></div>
+  </section>
+
+  <section class="sec" id="proofsec" style="display:none">
+    <div class="kicker">The climb</div>
+    <h2 id="ptitle"></h2>
+    <p class="note">Start from your star's hash. At each step, hash it together with the neighbour the proof supplies. If you arrive at the class root, your star is in the record, and you needed none of the other leaves to show it.</p>
+    <div class="climb" id="climb"></div>
+  </section>
+
+  <section class="sec">
+    <div class="kicker">Take it with you</div>
+    <div class="grid g2">
+      <div class="card"><h3>Your evidence file</h3><p>Your stars, their proofs, the root and the rule, as one small file. Anyone can check it without this site, as long as they hold a root they trust.</p><p style="margin-top:12px"><button class="btn small" id="dl">Download my evidence</button></p></div>
+      <div class="card"><h3>To a trust community</h3><p id="city">When you ask to join a verifiable trust community, you can bring this with you. The community decides what it counts for.</p><p style="margin-top:12px"><a class="btn small alt" id="join" href="https://join.mages.city/" target="_blank" rel="noopener">The way in ↗</a></p></div>
+    </div>
+    <p class="note" style="margin-top:14px">What this is, and is not: a star is a record on this guide, witnessed by the node that holds it. The proof shows your star is part of the record under this root. It does not show that what you wrote is true, that the node kept the order honestly before the root was taken, or that any community will accept it. Keep the root: a later root that no longer contains your star is the evidence that the record changed.</p>
+    <p class="note">The rule: <span id="rule"></span></p>
+  </section>
+  <footer class="micro">Governance by Decentralisation · final session, 9 December 2026 · <a href="../notes">how this works</a> · <a href="../merkle.js">the checking script</a></footer>
+</div>
+<script>
+const $ = id => document.getElementById(id), esc = s => String(s).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
+const KIND = {prep: 'a preparation stop', note: 'a signed first note', terms: 'terms set', thumb: 'a thumbs up', witness: 'witnessed in the room', proverb: 'a proverb', poem: 'a poem', guide: 'a guide', voice: 'a voice note', share: 'a note shared with the gate desk', claim: 'a claim', meet: 'a meeting'};
+let D = null;
+async function showProof(p) {
+  document.querySelectorAll('.star').forEach(e => e.classList.toggle('sel', +e.dataset.seq === p.seq));
+  document.querySelectorAll('#strip i').forEach((e, i) => e.classList.toggle('sel', i === p.seq));
+  $('proofsec').style.display = ''; $('ptitle').innerHTML = `Star #${p.seq}: <em>${esc(KIND[p.kind] || p.kind)}</em>`;
+  let h = await Merkle.hex('leaf|' + p.hash), rows = `<div class="lv"><b>your star</b><span>${p.hash}</span></div><div class="lv"><b>as a leaf</b><span>${h}</span></div>`;
+  for (const s of p.path) { h = s.side === 'L' ? await Merkle.hex('node|' + s.hash + '|' + h) : await Merkle.hex('node|' + h + '|' + s.hash);
+    rows += `<div class="lv"><b>+ ${s.side === 'L' ? 'left' : 'right'}</b><span style="opacity:.7">${s.hash}</span></div><div class="lv"><b>=</b><span>${h}</span></div>`; }
+  const ok = h === D.root;
+  $('climb').innerHTML = rows + `<div class="lv"><b>${ok ? '✓' : '✗'}</b><span class="${ok ? 'ok' : 'bad'}">${ok ? 'This is the class root. ' + p.path.length + ' hashes were enough, out of ' + D.count + ' leaves.' : 'This does not reach the class root.'}</span></div>`;
+  $('proofsec').scrollIntoView({behavior: 'smooth', block: 'nearest'});
+}
+(async () => {
+  const mark = await DP.mark();
+  try { D = await (await fetch(DP.u('/api/merkle?mark=' + mark), {cache: 'no-store'})).json(); } catch (e) { $('root').textContent = 'The node is not answering. This page needs the node that holds the chain.'; $('mine').innerHTML = ''; return; }
+  $('rule').textContent = D.rule;
+  let note = `${D.count} ${D.count === 1 ? 'leaf' : 'leaves'} · ${D.depth} level${D.depth === 1 ? '' : 's'} deep`;
+  if (D.hashes) { const mineRoot = await Merkle.root(D.hashes); note += mineRoot === D.root ? ' · <b class="ok">worked out again on this machine: it matches</b>' : ' · <b class="bad">worked out again on this machine: it does NOT match what the node said</b>'; }
+  $('root').textContent = D.root; $('rootnote').innerHTML = note;
+  const mineSeq = new Set(D.proofs.map(p => p.seq));
+  if (D.hashes) { $('strip').innerHTML = D.hashes.map((_, i) => `<i class="${i === 0 ? 'gen' : mineSeq.has(i) ? 'me' : ''}" title="#${i} · ${esc((D.kinds || [])[i] || '')}"></i>`).join('');
+    [...$('strip').children].forEach((e, i) => { if (mineSeq.has(i)) e.onclick = () => showProof(D.proofs.find(p => p.seq === i)); }); }
+  if (!D.proofs.length) { $('mine').innerHTML = '<p>No stars from this device yet. <a href="../ceremony/">Start with the ceremony</a>, or add a thumbs up from the presentation.</p>'; }
+  else { let h = ''; for (const p of D.proofs) { const ok = await Merkle.verify(p.hash, p.path, D.root);
+      h += `<div class="star" data-seq="${p.seq}"><div><b>#${p.seq} · ${esc(KIND[p.kind] || p.kind)}</b> ${DP.sigil(p.hash)}<div class="hash" style="opacity:.7">${p.hash}</div></div><div class="micro ${ok ? 'ok' : 'bad'}">${ok ? '✓ under the root' : '✗ not under the root'} · ${p.path.length} hashes</div></div>`; }
+    $('mine').innerHTML = h; document.querySelectorAll('.star').forEach(e => e.onclick = () => showProof(D.proofs.find(p => p.seq === +e.dataset.seq))); }
+  $('dl').onclick = () => { const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([JSON.stringify({kind: 'class-guide/evidence', guide: D.guide, taken: new Date().toISOString(), mark, rule: D.rule, root: D.root, leaves: D.count, genesis: D.genesis, stars: D.proofs}, null, 1)], {type: 'application/json'}));
+    a.download = 'my-evidence-' + D.root.slice(0, 8) + '.json'; a.click(); };
+  try { const c = await (await fetch('/api/city', {cache: 'no-store'})).json(); if (c.did) { $('city').innerHTML = `<b>${esc(c.name || 'A trust community')}</b> is a verifiable trust community you can ask to join. Its ways in today: ${c.criteria.map(x => esc(x.description || x.id)).join(' · ') || 'see its join page'}. Evidence from this guide is read when a person reviews your request. It does not count automatically.`; if (c.joinUrl) $('join').href = c.joinUrl; } } catch (e) {}
+})();
+</script>
+</body>
+</html>

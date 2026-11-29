@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="/star.svg" type="image/svg+xml">
+<title>From Privacy is Value to Proof of Agentic Work · a workshop reading</title>
+<meta name="description" content="The agentprivacy reading for the final session of The governance by decentralisation: where Proof of Agentic Work came from, what it gives, and how the class uses it.">
+<link rel="stylesheet" href="../site.css">
+<style>
+body{background:var(--paper);color:var(--ink);background-image:radial-gradient(rgba(13,13,15,.07) 1px,transparent 1px);background-size:5px 5px}
+.top{border-color:var(--line)}
+article{max-width:780px;margin:0 auto}
+article h2{font-size:clamp(30px,3.6vw,46px);margin:46px 0 14px}
+article h3{margin:26px 0 8px}
+article p,article li{font-size:19px;line-height:1.6}
+article li{margin-bottom:8px}
+.eq{font-family:var(--mono);font-size:17px;border:1.5px solid var(--ink);border-radius:4px;padding:16px 18px;margin:18px 0;background:rgba(255,255,255,.4);line-height:1.7}
+.pull{font-family:var(--head);text-transform:uppercase;font-size:clamp(26px,3vw,38px);line-height:1.02;border-left:6px solid var(--blue);padding-left:16px;margin:26px 0}
+.pull em{font-style:normal;color:var(--blue)}
+.meta{font-family:var(--mono);font-size:13px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);line-height:1.6}
+.box{border:1.5px solid var(--line);border-radius:4px;padding:16px 18px;background:rgba(255,255,255,.35);margin:18px 0}
+.box p{font-size:17px;margin:6px 0}
+footer.micro{border-color:var(--line);color:var(--muted)}footer.micro a{color:var(--blue)}
+@media print{body{background:#fff}.top,.btn{display:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top micro"><a href="../"><b>Governance by Decentralisation</b></a><span><a href="../guide/#from-value-to-evidence">In the presentation</a> · <a href="../evidence/">Your proof</a></span></div>
+  <article>
+    <div class="kicker">Required reading · the agentprivacy text · about fifteen minutes</div>
+    <h1 style="font-size:clamp(40px,6vw,78px)">From privacy is value to <em>proof of agentic work</em></h1>
+    <p class="meta" style="margin-top:16px">A workshop reading · Mitchell Travers, agentprivacy · for the final session of The governance by decentralisation, IViR, University of Amsterdam, 9 December 2026 · draft for review, 29 November 2026</p>
+    <p class="lede" style="margin-top:22px">Read this as a position, not a textbook. It is the one required text you can fork, and disagreeing with it in writing is part of what the afternoon makes possible. It has three parts: a model of why privacy is worth something, the method that grew out of trying to check that model, and how the class uses that method on the day.</p>
+
+    <h2>1. Privacy is <em>value</em></h2>
+    <p>The starting claim is that privacy is not a preference to be traded away for convenience. It is where the value of your data, your relationships and your agent's work comes from. The model writes that value as a product of terms.</p>
+    <div class="eq">value = privacy strength × verifiability × data quality × separation × memory over time × network × difficulty of reconstruction × market × path</div>
+    <p>The exact terms matter less than the sign between them. If the terms were added, a system could be excellent at verification and have no privacy at all, and still score well. Multiplied, any one term at zero takes the whole product to zero. This is the model's one structural claim, and we call it the multiplicative gate.</p>
+    <div class="pull">If any one term is <em>zero</em>, the value is zero.</div>
+    <p>Two design consequences follow, and both come back in the afternoon.</p>
+    <ul>
+      <li><b>Some things cannot be added later.</b> Consent, the separation of roles, and the property that two uses of a credential cannot be linked have to carry weight from the first day. Bolting them on afterwards does not restore what a zero already removed.</li>
+      <li><b>Two agents, kept apart.</b> One agent holds your boundary: what may be shared, with whom, on what terms. A second agent does the work you delegate. They are separated so that neither sees enough to rebuild the other's view of you.</li>
+    </ul>
+    <h3>How far to trust it</h3>
+    <p>The equation is a way of generating questions. It is held as a hypothesis, not a result. When the model was turned into standalone papers and each claim was tested against the literature, the form survived and several statements got narrower. Three examples:</p>
+    <ul>
+      <li>The promise that an observer can never fully reconstruct you holds only where the limit on what each agent can carry is declared and attested. It is not derived from the architecture alone.</li>
+      <li>The claim that leakage across agents grows slowly holds only under five engineering requirements, and three of them are each necessary.</li>
+      <li>A privacy guarantee has a shelf life. It can be estimated, and it runs out as an adversary's background knowledge grows.</li>
+    </ul>
+    <p>Across the literature reviews no claim to novelty survived intact. Each was narrowed or found already covered, and none was strengthened. That is worth saying in a reading about evidence: the discipline can be put in one line, <i>claims only ever get narrower</i>.</p>
+
+    <h2>2. The problem the work <em>ran into</em></h2>
+    <p>Those papers were drafted between June and October 2026 with a pipeline of AI agents in separated roles: one extracting claims from the source documents, others formalising, drafting, reviewing as hostile referees, checking citations. Three rules governed it. Every claim in a draft traces to a source or is deleted. No agent approves its own proposal. A human reads the whole text at the end, and that step cannot be delegated or summarised.</p>
+    <p>The rules helped, and they exposed a gap. An agent pipeline produces material far faster than anyone can check it, and what it leaves behind is not evidence.</p>
+    <ul>
+      <li><b>What travels is a number and a story.</b> The number arrives without the attempts that failed on the way to it. The story is a transcript, which can be edited afterwards and is not a reliable account of what the machine did.</li>
+      <li><b>The marker sets the exam.</b> An agent that proposes a change and then tests it writes the test its change was built to pass.</li>
+      <li><b>The record is quiet about failure.</b> A reader cannot tell how many tries a surviving result cost.</li>
+    </ul>
+    <p>The review ledger we kept was only a procedure. Nothing stopped it being edited. You will recognise the shape from this course: a summary with no discard pile, and a registry whose honesty you are asked to take on trust.</p>
+
+    <h2>3. Proof of <em>agentic work</em></h2>
+    <p>Proof of Agentic Work (PoAW) is the answer we built. Every artefact a pipeline produces, failed attempts included, is named by the hash of its exact bytes. The names are joined in a Merkle tree, and the tree has one root: a single short string that stands for the whole record. A checker holding the bytes and the root works everything out again, and fails on anything it has no rule for.</p>
+    <p>It is built to four goals. Each is stated with what it does not give, because the second half is where the governance is.</p>
+    <div class="box"><p><b>P1 · Facts you can recompute.</b> Every fact the record claims is worked out again from the rows behind it, under a rule the checker holds. <i>Not given: that the rows are true.</i></p></div>
+    <div class="box"><p><b>P2 · Tests nobody chose.</b> The tests a proposal faces are derived from its own committed bytes and a secret the proposer never holds. <i>Not given: the honesty of whoever holds the secret.</i></p></div>
+    <div class="box"><p><b>P3 · A complete record.</b> A failed attempt is a leaf of the same standing as a success. Once sealed, it cannot be dropped without changing the root. <i>Not given: an attempt that was never written down leaves no trace.</i></p></div>
+    <div class="box"><p><b>P4 · Commit, then disclose.</b> The root can be published while every page is withheld. A page disclosed later is tied to it. <i>Not given: secrecy for a page whose content can be guessed.</i></p></div>
+    <p>The paper claims no new cryptography, no measured improvement in how reliable agents are, and no adoption. Every component is decades old. The contribution is the assembly, an open implementation in two languages that agree with each other, and a plain account of what remains open.</p>
+    <p>Two things from its field record are worth carrying into the room. The checker caught a stale number in a live deployment that a human reader had passed. And when the central argument was checked by machine, in the proof assistant Lean, that check caught two defects in how records were being sealed that no run of the checker had reached. Each layer of checking found what the layer before it missed. None of them is the last layer.</p>
+
+    <h2>4. How one came <em>from</em> the other</h2>
+    <p>PoAW was written last and comes first: the earlier papers are now sealed under it. Three ideas were carried across from the value model.</p>
+    <ul>
+      <li><b>The gate.</b> In the value model a zero term collapses the product. In the evidence record a failed check is worth nothing, whatever its score. A brilliant result that fails verification does not count as mostly good.</li>
+      <li><b>The separation.</b> Two agents that cannot rebuild each other's view became a proposer that never holds the secret its tests are drawn from. In both, the protection comes from who is kept from seeing what. In practice this is a discipline in how the system is deployed. It is not a mathematical guarantee, and roles played by the same underlying model share blind spots.</li>
+      <li><b>The withheld.</b> "Privacy is value" means you should be able to prove something without handing it over. P4 does that for research: publish the root to show the work exists at a date, keep the pages, disclose one later against the root. Whether that is worth anything in practice is stated in the paper as a hypothesis with a test, not a finding.</li>
+    </ul>
+    <p>There is also a plainer line of descent. The value model said that verifiability with no privacy is worth nothing. The method had to live by that: a research record that could only be verified by publishing everything would fail its own equation.</p>
+
+    <h2>5. In practice, <em>on the day</em></h2>
+    <p>The class site runs a small version of the same construction, with your work as the leaves.</p>
+    <ol>
+      <li><b>You write on your own device.</b> A note, a proverb, your terms, a voice note.</li>
+      <li><b>It is hashed there.</b> The content is sealed with a key that only your device can derive. What leaves is the hash, and for a proverb, the text you chose to submit to the gate desk.</li>
+      <li><b>The hash becomes a star</b> on the class chain. Each link names the one before it.</li>
+      <li><b>One root covers every star.</b> Your browser can work the root out again from the list and check, with a handful of hashes, that your star is under it.</li>
+      <li><b>The gate desk decides what the shared node shows.</b> Approved pages are exported to the class wiki on the Pi. A submission the desk declines is still a leaf in the record.</li>
+      <li><b>The evidence travels with you.</b> If you later ask to join a verifiable trust community, you can bring your stars and their proofs. The community decides what they count for.</li>
+    </ol>
+    <p>So the knowledge base the class builds has a checkable account of what went into it, held on a node the class runs, and the people who contributed can show their part without the node's permission.</p>
+    <h3>Where the class version is weaker than the paper</h3>
+    <p>Be exact about this, since you are asked to argue with it. The class chain has one witness, the node. There is no secret held apart from the proposer: the gate desk does that job by hand, with two people. A star is a record, witnessed by the node, that you can later show was yours. It is not a credential, and a community that reads your evidence still makes its own decision.</p>
+
+    <h2>6. Questions to <em>argue</em></h2>
+    <ul>
+      <li>Where does the decision live in this system? Name at least two residual centres. (We count three: the gate desk, the node, and the fact that one team using one provider's models built and checked the research record.)</li>
+      <li>A proof shows that work exists and was not altered. It does not show the work is right. What, then, has been proved, and to whom is that worth something?</li>
+      <li>P3 keeps every failure. Is a complete record still a governance tool if nobody reads it?</li>
+      <li>Who should hold the secret the tests are drawn from? Is that party a trust registry by another name?</li>
+      <li>Ted Chiang calls a language model a blurry copy of its sources. A root is the opposite: an exact fingerprint that contains none of the content. Which would you rather be governed by, and what does each hide?</li>
+      <li>Read against Jo Freeman: is an enforced separation of roles a structure, or a new way of hiding who decides?</li>
+    </ul>
+
+    <h2>7. Sources and <em>roots</em></h2>
+    <p>The value model is published at <a href="https://agentprivacy.ai">agentprivacy.ai</a>. The Proof of Agentic Work paper is in review and its text is held. In keeping with its own fourth goal, what is public is the root that seals the current set of papers, their reviews and their checks (95 documents, 481 leaves, sealed 4 November 2026):</p>
+    <div class="eq hash" style="font-size:14px">sha256:b41b48cceb4a3fde604964fbb8c6a964e71941e23e60364b60e81f13183a47f7</div>
+    <p>Any page disclosed later can be checked against it. The class root is live on <a href="../evidence/">the evidence page</a>.</p>
+    <p class="meta">Cite as: Mitchell Travers, "From Privacy is Value to Proof of Agentic Work: a workshop reading" (agentprivacy, 2026), decentralise.mages.city/reading. This reading was drafted with Claude Code. The reasoning and the errors are ours.</p>
+    <p style="margin-top:26px"><a class="btn" href="../guide/#from-value-to-evidence">See it in the presentation</a></p>
+  </article>
+  <footer class="micro">Governance by Decentralisation · final session, 9 December 2026 · <a href="../">home</a></footer>
+</div>
+</body>
+</html>

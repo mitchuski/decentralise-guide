@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="/star.svg" type="image/svg+xml">
+<title>Prepare · Governance by Decentralisation</title>
+<meta name="description" content="Point your AI at this site and it walks you through seven stops before the workshop. Each stop you reach can be a star on the class guide.">
+<link rel="stylesheet" href="../site.css">
+<style>
+.cmd{display:flex;gap:12px;align-items:stretch;margin:22px 0 8px;flex-wrap:wrap}
+.cmd code{flex:1;min-width:260px;font-family:var(--mono);font-size:clamp(15px,1.5vw,20px);line-height:1.5;background:var(--cream);color:var(--ink);border-radius:6px;padding:16px 18px}
+.stops{display:grid;grid-template-columns:repeat(7,1fr);gap:10px;margin-top:26px;position:relative}
+.st{border:1px solid var(--lineD);border-radius:6px;padding:14px 12px;position:relative}
+.st b{display:block;font-family:var(--head);font-weight:400;font-size:38px;color:var(--blue);line-height:1}
+.st h3{font-size:21px;margin:6px 0}.st p{margin:0;font-size:15px;line-height:1.4;color:#D8D2C4}
+.st .n{font-family:var(--mono);font-size:12px;color:var(--pale);margin-top:10px;text-transform:uppercase}
+.st button{margin-top:10px;font-family:var(--mono);font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;background:none;border:1.5px solid var(--blue);color:var(--pale);border-radius:20px;padding:6px 12px;cursor:pointer}
+.st button:hover{background:rgba(31,75,255,.2);color:var(--cream)}.st.done{border-color:#e8c873}.st.done b{color:#e8c873}.st.done button{border-color:#e8c873;color:#e8c873}
+.bar{height:6px;background:rgba(246,241,230,.1);border-radius:3px;margin-top:8px;overflow:hidden}.bar i{display:block;height:100%;background:var(--blue)}
+.two{display:grid;grid-template-columns:1.1fr .9fr;gap:30px;align-items:center;margin-top:40px}
+canvas[data-star]{display:block;width:100%;aspect-ratio:1;max-width:420px;margin:0 auto}
+@media(max-width:1000px){.stops{grid-template-columns:repeat(2,1fr)}.two{grid-template-columns:1fr}}
+</style>
+<script src="../mark.js"></script>
+<script src="../star-mini.js"></script>
+</head>
+<body>
+<div class="wrap">
+  <div class="top micro"><a href="../"><b>Governance by Decentralisation</b></a><span><a href="../chain/">the star</a> · <a href="../scroll/">the scroll</a> · <a href="../towel/">my towel</a></span></div>
+  <div class="kicker">The week before · 2 to 9 December</div>
+  <h1>Point your <em>AI</em> at it</h1>
+  <p class="lede" style="margin-top:16px">Give your own assistant one line. It reads this site and walks you through seven stops before the day: the readings, the question, your homework, a model on your laptop, a first proverb. Each stop you reach can be a star on the class guide.</p>
+  <div class="cmd"><code id="line"></code><button class="btn" id="copy">Copy</button></div>
+  <p class="note">It asks before it sends anything, and it never sends your writing: a star is a hash and the name of a stop. If your assistant is a hosted one, what you type to it leaves your machine. That is the first argument of the day, and worth noticing now. <a href="../prepare.md">Read what it is told</a>.</p>
+
+  <div class="stops" id="stops"></div>
+
+  <div class="two">
+    <div>
+      <h2>Or walk it <em>yourself</em></h2>
+      <p style="font-size:19px;color:#D8D2C4">No assistant needed. Do a stop, then press its button: your browser adds the star with the mark this device keeps. Gold stops are ones this device has reached.</p>
+      <p class="micro" id="me" style="color:var(--pale)"></p>
+      <div class="row" style="margin-top:14px"><a class="btn small" href="../reading/">Start with the reading</a><a class="btn small alt" href="../guide/">The presentation</a><a class="btn small alt" href="../evidence/">Check your proof</a></div>
+    </div>
+    <div><a href="../chain/" title="Open the class star"><canvas data-star></canvas></a><p class="micro" style="text-align:center;color:var(--soft)" id="count"></p></div>
+  </div>
+  <footer class="micro">Governance by Decentralisation · final session, 9 December 2026 · <a href="../notes">how this works</a></footer>
+</div>
+<script>
+const STOPS = [['arrive', 'Arrive', 'A 150-word brief of the day, and what you want from it.'], ['reading', 'Read', 'Six texts. Questions a summary cannot answer.'], ['question', 'Ask', 'Where does the decision live? Find two centres.'], ['homework', 'Write', 'Your page for the course wiki. You write it.'], ['model', 'Run', 'A small model on your laptop. Wifi off.'], ['proverb', 'Compress', 'One idea from the term, in twelve words.'], ['ready', 'Ready', 'Laptop, model, homework, readings. See you there.']];
+const $ = id => document.getElementById(id), line = `Read ${(/^(localhost|127\.|0\.0\.0\.0|\[?::1\]?|10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.|[^.]+\.local$|[^.]+\.localhost$)/i.test(location.hostname) || !location.protocol.startsWith('http') ? 'https://decentralise.mages.city' : location.origin)}/prepare.md and prepare me for the workshop.`;
+$('line').textContent = line; $('copy').onclick = async () => { try { await navigator.clipboard.writeText(line); $('copy').textContent = 'Copied'; setTimeout(() => $('copy').textContent = 'Copy', 1600); } catch (e) {} };
+async function paint() { let tally = {}, mine = new Set(); const mark = await DP.mark();
+  try { const d = await (await fetch(DP.u('/api/prep?mark=' + mark), {cache: 'no-store'})).json(); tally = d.steps || {}; mine = new Set(d.mine || []); } catch (e) {}
+  const max = Math.max(1, ...Object.values(tally));
+  $('stops').innerHTML = STOPS.map(([id, t, p], i) => `<div class="st ${mine.has(id) ? 'done' : ''}"><b>${i + 1}</b><h3>${t}</h3><p>${p}</p><div class="bar"><i style="width:${100 * (tally[id] || 0) / max}%"></i></div><div class="n">${tally[id] || 0} reached</div><button data-s="${id}">${mine.has(id) ? '✓ reached' : 'I did this'}</button></div>`).join('');
+  document.querySelectorAll('.st button').forEach(b => b.onclick = async () => { if (mine.has(b.dataset.s)) return; b.disabled = true;
+    try { const r = await fetch(DP.u('/api/prep'), {method: 'POST', headers: {'content-type': 'application/json'}, body: JSON.stringify({mark, step: b.dataset.s})}), d = await r.json(); if (r.ok) DP.remember(d.link.hash); } catch (e) {} paint(); });
+  $('me').textContent = `Your mark on this device: ${DP.sigil(mark)} ${DP.spell(mark)}`; }
+paint();
+StarMini.onLinks(l => { const n = l.filter(x => x.kind !== 'genesis').length; $('count').textContent = `the class star · ${n} star${n === 1 ? '' : 's'}`; });
+</script>
+</body>
+</html>

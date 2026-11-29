@@ -1,0 +1,420 @@
+<!doctype html>
+<html lang="en">
+<head>
+<link rel="icon" href="/star.svg" type="image/svg+xml">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The class star · Governance by Decentralisation</title>
+<meta name="description" content="Every thumbs up and every contribution, hashed and chained, drawn as it grows. Hashes and sigils only.">
+<link rel="stylesheet" href="/fonts/fonts.css">
+<script src="/vendor/qrcode.min.js"></script>
+<script src="../mark.js"></script>
+<script src="../sigil/sigilcode.js"></script>
+<style>
+/* The evidence chain, live: the public face of the community's guide. Every star on the Star's 64 states, as on the City's scrolls; what is behind each is sealed with its owner's key. It is made to stay on a screen all night.
+   Only hashes enter the chain; what people wrote never appears here. */
+:root{--night:#0B0B0D;--cream:#F6F1E6;--blue:#1F4BFF;--pale:#8EA4FF;--muted:#8A857A;
+  --head:Anton,Impact,"Arial Narrow Bold",sans-serif;--mono:"Space Mono",Consolas,monospace}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--night);color:var(--cream);overflow:hidden;font-family:var(--mono)}
+canvas{position:fixed;inset:0;width:100%;height:100%}
+.hud{position:fixed;pointer-events:none}
+.title{left:3vw;top:3.2vh}
+.title .k{font-size:clamp(11px,1vw,15px);font-weight:700;text-transform:uppercase;letter-spacing:.05em;border-bottom:2px solid var(--cream);padding-bottom:4px;display:inline-block}
+.title h1{font-family:var(--head);font-weight:400;text-transform:uppercase;font-size:clamp(40px,5.6vw,96px);line-height:.92;margin:1.4vh 0 0}
+.title h1 b{font-weight:400;color:var(--blue)}
+.title p{font-size:clamp(11px,.95vw,15px);text-transform:uppercase;line-height:1.6;max-width:28vw;margin:1.6vh 0 0;color:#CFC9BB}
+.count{left:3vw;bottom:4vh}
+.rooms{left:50%;transform:translateX(-50%);bottom:calc(12vh + 64px);display:flex;gap:1.2vw;font-size:clamp(10px,.8vw,13px);text-transform:uppercase;color:#CFC9BB}
+.rooms span{display:flex;align-items:center;gap:6px}.rooms i{width:8px;height:8px;border-radius:50%;background:#C0504D;display:inline-block}.rooms i.on{background:#3FCB6B}
+.back{pointer-events:auto;display:inline-block;margin-left:1.2vw;font-size:clamp(10px,.8vw,13px);text-transform:uppercase;color:var(--pale);text-decoration:none}
+.back:hover{color:var(--cream)}
+canvas{cursor:grab}canvas:active{cursor:grabbing}
+#orb{position:fixed;left:50%;bottom:3.4vh;transform:translateX(-50%);width:38px;height:38px;border-radius:50%;border:1px solid rgba(246,241,230,.35);background:rgba(11,11,13,.6);color:var(--cream);font-size:18px;cursor:pointer}
+#orb.off{color:var(--muted)}
+/* collapse all the text: only the star (and its hover tip) stays */
+.hud:not(.tip){transition:opacity .35s ease,visibility .35s}
+body.bare .hud:not(.tip){opacity:0;visibility:hidden;pointer-events:none!important}
+#bare{position:fixed;left:calc(50% + 30px);bottom:3.4vh;height:38px;padding:0 14px;border-radius:19px;border:1px solid rgba(246,241,230,.35);background:rgba(11,11,13,.6);color:var(--cream);font-family:inherit;font-size:clamp(10px,.8vw,12px);text-transform:uppercase;letter-spacing:.06em;cursor:pointer}
+#bare:hover,#orb:hover{border-color:var(--pale)}
+body.bare #bare{color:var(--pale)}
+.hint{left:50%;transform:translateX(-50%);bottom:8vh;font-size:clamp(10px,.75vw,12px);text-transform:uppercase;color:var(--muted)}
+.tip{display:none;max-width:340px;background:rgba(11,11,13,.92);border:1px solid rgba(142,164,255,.5);border-radius:4px;padding:10px 12px;font-size:12px;line-height:1.5;text-transform:uppercase}
+.tip .sg{font-size:22px;letter-spacing:.06em}.tip .sc{font-family:serif;text-transform:none;font-size:15px;color:#e8c873;word-break:break-all;margin-top:4px}
+.steps{margin-top:2.2vh;display:grid;gap:.9vh;max-width:28vw}
+.steps div{font-size:clamp(10px,.85vw,14px);text-transform:uppercase;line-height:1.4;display:flex;gap:.8vw;align-items:baseline;color:#CFC9BB}
+.steps b{font-family:var(--head);font-weight:400;font-size:clamp(18px,1.7vw,28px);color:var(--blue);line-height:1}
+.count b{display:block;font-family:var(--head);font-weight:400;font-size:clamp(40px,min(7vw,8vh),120px);line-height:.9}
+.count span{font-size:clamp(11px,.9vw,14px);text-transform:uppercase;color:var(--muted)}
+.count .head{margin-top:1vh;font-size:clamp(10px,.8vw,13px);color:var(--pale);word-break:break-all;max-width:40vw}
+.feed{right:3vw;top:3.2vh;width:min(30vw,440px);max-height:calc(100vh - 3.2vh - 4vh - clamp(80px,8vw,130px) - 48px);overflow:hidden;-webkit-mask-image:linear-gradient(#000 88%,transparent);mask-image:linear-gradient(#000 88%,transparent)}
+/* a shorter screen: the quote steps aside so the steps don't run into the count */
+@media (min-width:721px) and (max-height:980px){.title p + p{display:none}}
+.feed .k{font-size:clamp(11px,.9vw,14px);text-transform:uppercase;color:var(--muted);margin-bottom:1vh}
+.feed{pointer-events:auto}
+.tabs{display:flex;gap:6px;margin-bottom:1.4vh}.tabs button{font-family:var(--mono);font-size:clamp(10px,.8vw,13px);text-transform:uppercase;letter-spacing:.04em;padding:5px 12px;border:1px solid rgba(246,241,230,.3);border-radius:14px;background:transparent;color:#CFC9BB;cursor:pointer}
+.jq{display:flex;gap:1vw;align-items:flex-start}.jq img{width:clamp(110px,9vw,150px);height:auto;background:#fff;padding:6px;border-radius:4px}.jn{font-family:var(--head);text-transform:uppercase;font-size:clamp(20px,1.8vw,30px);color:var(--cream)}
+.jp{font-size:clamp(11px,.85vw,14px);line-height:1.6;color:#CFC9BB;margin:.6vh 0}.jl,.jb{display:inline-block;pointer-events:auto;margin-top:.6vh;font-family:var(--mono);font-size:clamp(10px,.8vw,13px);text-transform:uppercase;padding:6px 12px;border:1px solid #e8c873;color:#e8c873;background:transparent;border-radius:14px;text-decoration:none;cursor:pointer}
+.ji{display:block;width:100%;box-sizing:border-box;margin:.5vh 0;font-family:var(--mono);font-size:clamp(11px,.85vw,14px);background:transparent;color:var(--cream);border:1px solid rgba(246,241,230,.35);border-radius:3px;padding:6px 8px}
+.nights{display:flex;flex-wrap:wrap;gap:6px;margin:1vh 0 .4vh}.nights span{font-size:clamp(10px,.75vw,12px);text-transform:uppercase;padding:3px 9px;border:1px solid rgba(142,164,255,.45);border-radius:12px;color:#CFC9BB}.nights span.on{border-color:#e8c873;color:#e8c873}.nights span{cursor:pointer;pointer-events:auto}.nights span.focus{background:rgba(142,164,255,.22);color:var(--cream)}
+.jd{font-size:clamp(9px,.7vw,11px);color:#8EA4FF;word-break:break-all;margin-top:1vh}.jw{list-style:none;margin:.6vh 0 1vh;padding:0;font-size:clamp(11px,.85vw,14px);line-height:1.7;color:var(--cream)}.jw b{color:#e8c873}.jm{color:#8f8c84}.jr{color:#e8c873}
+#join-wrap{pointer-events:auto}#join{max-height:calc(100vh - 330px);overflow-y:auto;padding-right:8px}
+.tabs button.on{background:rgba(232,200,115,.15);border-color:#e8c873;color:#e8c873}
+#scroll{max-height:62vh;overflow-y:auto;padding-right:8px;font-family:serif;font-size:clamp(14px,1.15vw,19px);line-height:1.75;color:#b9a46a;word-break:break-all;scrollbar-width:thin;scrollbar-color:#3a3c40 transparent}
+#scroll span{cursor:pointer;transition:color .2s}#scroll span:hover,#scroll span.hl{color:#fff;text-shadow:0 0 10px rgba(232,200,115,.8)}
+#scroll span.mine{color:#e8c873}#scroll span.new{animation:glyphin 1.2s ease}
+@keyframes glyphin{from{color:#fff;text-shadow:0 0 14px #8EA4FF}to{}}
+.row{display:grid;grid-template-columns:auto 1fr;gap:.2vh 1vw;align-items:baseline;padding:.9vh 0;border-bottom:1px solid rgba(246,241,230,.12);animation:in .6s ease}
+.row .sg{font-size:clamp(18px,1.7vw,28px);letter-spacing:.06em}
+.row .sp{font-size:clamp(12px,1vw,16px);text-transform:uppercase}
+.row .meta{grid-column:2;font-size:clamp(9px,.75vw,12px);color:var(--muted);text-transform:uppercase}
+.row.mine .sp{color:var(--pale)}
+@keyframes in{from{opacity:0;transform:translateX(12px)}to{opacity:1;transform:none}}
+.moon{font-size:clamp(10px,.8vw,13px);text-transform:uppercase;color:#CFC9BB;margin-top:1vh}
+.pills{position:fixed;right:3vw;top:2.4vh;z-index:6;display:flex;gap:8px;align-items:center;transition:opacity .5s}
+.pill{font-family:var(--mono);font-size:clamp(10px,.8vw,13px);text-transform:uppercase;letter-spacing:.04em;padding:7px 13px;border:1px solid rgba(246,241,230,.3);border-radius:18px;background:rgba(11,11,13,.82);color:#CFC9BB;cursor:pointer;white-space:nowrap}
+span.pill{cursor:default}.pill b{color:var(--cream)}.pill:hover{color:var(--cream)}.pill.on{border-color:#e8c873;color:#e8c873}
+.live{display:inline-block;width:7px;height:7px;border-radius:50%;background:#3FCB6B;animation:live 2s infinite}@keyframes live{50%{opacity:.3}}
+.feed{top:calc(2.4vh + 52px) !important;transition:opacity .35s,visibility .35s}
+body.notide .feed{opacity:0;visibility:hidden;pointer-events:none}
+.how{font-size:clamp(10px,.78vw,12px);text-transform:uppercase;line-height:1.6;color:#CFC9BB;margin:0 0 1vh;border-bottom:1px solid rgba(246,241,230,.12);padding-bottom:1vh}.how summary{cursor:pointer;color:var(--muted)}.how b{color:var(--cream)}
+.rp{right:3vw;top:calc(2.4vh + 56px);text-align:right;text-transform:uppercase;font-size:clamp(10px,.85vw,13px);color:#e8c873}
+.rp b{display:block;font-family:var(--head);font-weight:400;font-size:clamp(22px,2vw,34px);color:var(--cream);letter-spacing:.04em}
+body.zen .pills,body.zen #orb,body.zen #bare,body.zen .hud:not(.tip):not(.rp){opacity:0;visibility:hidden;pointer-events:none!important}
+#zen-badge{position:fixed;left:50%;top:3vh;transform:translateX(-50%);z-index:8;font-family:var(--mono);font-size:12px;text-transform:uppercase;letter-spacing:.06em;padding:8px 14px;border-radius:18px;border:1px solid rgba(246,241,230,.3);background:rgba(11,11,13,.8);color:var(--cream);opacity:0;pointer-events:none;transition:opacity .5s;cursor:pointer}
+#zen-badge.show{opacity:1;pointer-events:auto}
+@media (max-width:720px){.pills{position:relative;right:auto;top:auto;order:0;flex-wrap:wrap;margin-bottom:10px}.pill span{display:none}span.pill span{display:inline}.feed{top:auto !important}.rp{display:none !important}}
+.crumb{font-size:clamp(11px,.9vw,14px);text-transform:uppercase;letter-spacing:.05em;color:#8A857A;pointer-events:auto}.crumb a{color:#CFC9BB;text-decoration:none}.crumb a:hover{color:var(--cream)}.crumb b{color:var(--cream)}.crumb i{font-style:normal;opacity:.5;margin:0 .3em}
+.count b,.count span,.hint,#bare,.rooms{display:none !important}.count .head{color:#5E5A50}
+.feed{background:rgba(11,11,13,.9);border:1px solid rgba(246,241,230,.14);border-radius:8px;padding:14px 16px;width:min(28vw,380px) !important;-webkit-mask-image:none !important;mask-image:none !important;overflow-y:auto !important;max-height:70vh !important}
+.more{display:block;text-align:right;margin-top:1.2vh;font-size:clamp(10px,.8vw,13px);text-transform:uppercase;color:var(--pale);text-decoration:none;pointer-events:auto}
+body:not(.room) .join{display:none !important}
+.you{bottom:9vh !important;color:#8A857A !important}.you b{font-size:clamp(16px,1.5vw,24px) !important}
+.join{right:3vw;bottom:4vh;display:flex;gap:1vw;align-items:flex-end;text-align:right}
+.join .qr{background:var(--cream);padding:8px;border-radius:3px;line-height:0}
+.join .qr svg{width:clamp(80px,8vw,130px);height:auto}
+.join .u{font-size:clamp(12px,1.1vw,18px);font-weight:700;color:var(--pale)}
+.join .s{font-size:clamp(10px,.8vw,13px);text-transform:uppercase;color:#CFC9BB;margin-top:.6vh}
+.you{left:50%;transform:translateX(-50%);bottom:12vh;text-align:center;font-size:clamp(11px,.9vw,14px);text-transform:uppercase;color:var(--pale)}
+.you b{font-size:clamp(20px,2vw,32px);color:var(--cream);letter-spacing:.08em}
+/* ---- phone: one scrolling column over the galaxy ---- */
+@media (max-width:720px){
+  html,body{height:auto;min-height:100%;overflow-x:hidden;overflow-y:auto}
+  body{display:flex;flex-direction:column;padding:14px 16px 92px}
+  .hud{position:relative!important;left:auto!important;right:auto!important;top:auto!important;bottom:auto!important;transform:none!important;width:auto!important;max-width:none!important}
+  body>*{min-width:0;max-width:100%}
+  .title{order:1}.title .k{max-width:none!important;font-size:11px;display:block;white-space:normal}.title h1{font-size:44px;margin-top:10px}
+  .back{display:block;margin:8px 0 0}
+  .count{order:2;margin-top:40vh}.count .head{max-width:none}
+  .hint{order:3;margin-top:6px;font-size:10px}
+  .rooms{order:4;flex-wrap:wrap;gap:10px;margin-top:10px}
+  .you{order:5;text-align:left;margin-top:14px}
+  .feed{order:6;margin-top:18px}
+  .join{order:7;margin-top:18px;text-align:left;justify-content:flex-start}.join .qr{display:none}
+  .about{order:8;margin-top:18px}
+  .feed,.join,.about{background:rgba(11,11,13,.78);border:1px solid rgba(246,241,230,.12);border-radius:6px;padding:12px}
+  .about p{font-size:12px;line-height:1.6;text-transform:uppercase;color:#CFC9BB;margin:0 0 12px}
+  .steps{max-width:none;gap:8px}.steps div{font-size:12px;gap:10px}
+  #scroll,#join{max-height:none;overflow:visible}
+  .feed{max-height:none!important;overflow:visible;-webkit-mask-image:none;mask-image:none}
+  .row{grid-template-columns:auto minmax(0,1fr)}.row .sp,.row .meta{overflow-wrap:anywhere}
+  .row .sg{font-size:20px}.row .sp{font-size:13px}.row .meta{font-size:10px}
+  #orb,#bare{position:fixed;bottom:16px;z-index:5}#orb{left:auto;right:16px;transform:none}#bare{left:16px}
+  .tip{position:fixed!important;left:16px!important;right:16px!important;top:auto!important;bottom:70px!important;transform:none!important;max-width:none}
+}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div class="hud title"><div class="crumb"><a href="../">governance</a> <i>/</i> <b>the star</b> <i>·</i> <a href="../scroll/">the scroll</a> <i>·</i> <a href="../towel/">my towel</a></div><div class="moon" id="moon"></div><span id="guide-k" hidden></span><a id="back" hidden></a><div class="nights" id="nights" hidden></div><p id="guide-p" hidden></p></div>
+<div class="hud count"><div id="demo-tag" style="display:none;font-size:clamp(10px,.8vw,13px);text-transform:uppercase;color:#0B0B0D;background:#8EA4FF;padding:3px 8px;border-radius:3px;margin-bottom:1vh;width:max-content">Example night · simulated visitors</div><b id="n">0</b><span>stars on the chain</span><div class="head" id="head"></div></div>
+<div class="hud feed"><div class="tabs" hidden><button class="on" id="t-latest"></button><button id="t-scroll"></button><button id="t-join"></button></div>
+  <div id="feed-wrap"><div class="k">🌊 The Tide · the newest stars coming in</div><details class="how"><summary>ⓘ how to read the star</summary><p>Every committed star, each where its own hash places it on the 64 states. Hashes only: what is behind a star stays with the one who made it. Ringed stars are yours; lines join one person's stars in the order they were made.</p><p>drag to turn · point at a star · ⏵ replay the session in order · <b>F</b> focus · <b>T</b> the Tide</p></details><div id="feed"></div></div>
+  <a class="more" href="../scroll/">read the whole scroll →</a>
+  <div id="scroll-wrap" style="display:none"><div class="k">The scroll · every star, written in the sigil script</div><div id="scroll"></div></div>
+  <div id="join-wrap" style="display:none"><div class="k">Join the community · by DID, on OpenVTC</div><div id="join">Reading the community…</div></div></div>
+<div class="pills" id="pills"><span class="pill" title="every star committed to the class chain"><i class="live"></i> <span style="color:#e8c873">★</span> <b id="pn">0</b> stars</span><button class="pill" id="p-tide" title="The Tide: the newest stars coming in (T)">🌊 <span>the Tide</span></button><button class="pill" id="p-replay" title="Replay: the stars return in the order they were made, sealed in blocks of 42">⏵ <span>replay</span></button><button class="pill" id="p-focus" title="Focus: hide every panel, keep the star turning (F · Esc to leave)">⛶ <span>focus</span></button></div>
+<div class="hud rp" id="rp" style="display:none"><b id="rp-clock"></b><span id="rp-line"></span></div>
+<button id="zen-badge">focus · tap to leave · F / Esc</button>
+<div class="hud you" id="you"></div>
+<div class="hud rooms" id="rooms"></div>
+<div class="hud tip" id="tip"></div>
+<button id="orb" title="orbit on · click to hold the star still">⟳</button>
+<button id="bare" title="Collapse or show all the text (H)">Hide text</button>
+<div class="hud hint" id="hint">drag to turn the star · point at a star to see its threads</div>
+<div class="hud join"><div><div class="s">Add your star</div><div class="u" id="url"></div><div class="s">and start contributing</div></div><div class="qr" id="qr"></div></div>
+<script>
+const $ = s => document.querySelector(s), esc = s => String(s).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
+// the address shown to the room is always a public one: a local or private origin (this machine, the LAN) falls back to the public host
+const PUBLIC_SITE = 'https://decentralise.mages.city', LOCAL_HOST = /^(localhost|127\.|0\.0\.0\.0|\[?::1\]?|10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.|[^.]+\.local$|[^.]+\.localhost$)/i;
+const SITE = (new URLSearchParams(location.search).get('site') || (location.protocol.startsWith('http') && !LOCAL_HOST.test(location.hostname) ? location.origin : PUBLIC_SITE)).replace(/\/$/, '');
+const API = location.protocol.startsWith('http') ? '' : 'https://decentralise.mages.city', U = p => window.DP ? DP.u(p) : API + p, EVID = window.DP && DP.event || '';
+$('#url').textContent = SITE.replace(/^https?:\/\//, '');
+if (EVID) $('#url').textContent += '/' + EVID;
+const SCREEN = (location.hash.match(/screen=([0-9a-f]{64})/) || [])[1];
+let NIGHT = EVID;
+async function drawQR() { if (!NIGHT) { try { const d = await (await fetch(U('/api/events'))).json(); NIGHT = d.default || ''; } catch (e) {} }
+  $('#url').textContent = SITE.replace(/^https?:\/\//, '') + (NIGHT ? '/' + NIGHT : '');
+  let url = SITE + '/' + (NIGHT || '');
+  if (SCREEN && NIGHT) { const win = Math.floor(Date.now() / 600000), h = [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode('witness|' + SCREEN + '|' + NIGHT + '|' + win)))].map(b => b.toString(16).padStart(2, '0')).join('');
+    url = SITE + '/w/' + NIGHT + '/' + h.slice(0, 10); document.querySelector('.join .s').textContent = 'Scan to be witnessed here'; document.querySelectorAll('.join .s')[1].textContent = 'the code changes every ten minutes'; }
+  try { const q = qrcode(0, 'M'); q.addData(url); q.make(); $('#qr').innerHTML = q.createSvgTag({cellSize: 4, margin: 0}); } catch (e) {} }
+drawQR(); if (SCREEN) setInterval(drawQR, 30000);
+
+/* ---------- the chain ---------- */
+let links = [], head = null, born = new Map();
+let MINE = new Set(window.DP ? DP.mine() : []); let MY_MARK = null;
+const COLOR = {witness: [255, 160, 90], meet: [255, 120, 190], thumb: [246, 241, 230], proverb: [142, 164, 255], poem: [196, 150, 255], guide: [31, 75, 255], chat: [255, 255, 255], claim: [232, 200, 115], voice: [120, 220, 190], genesis: [255, 214, 120], prep: [142, 164, 255], note: [255, 214, 120], terms: [120, 220, 190], 'terms-facilitators': [255, 160, 90], share: [120, 220, 190]};
+const KIND = l => (l.kind === 'prep' ? 'preparing · ' + ({arrive: 'arrived', reading: 'read', question: 'asked the question', homework: 'wrote the homework', model: 'ran a local model', proverb: 'compressed a proverb', ready: 'ready'}[l.step] || l.step || '') : l.kind === 'note' ? 'a signed first note' : l.kind === 'terms' ? 'terms set' : l.kind === 'terms-facilitators' ? 'the facilitators terms' : l.kind === 'witness' ? 'witnessed in the room' + (l.place ? ' · ' + l.place : '') : l.kind === 'meet' ? 'a meeting · two yeses' : l.kind === 'claim' ? (l.did ? 'claimed with a DID' : 'claimed in the group chat') : l.kind === 'voice' ? 'voice note' + (/^(proverb|poem|pledge|question|42)$/.test(l.as) ? ' · ' + l.as : '') + ({personal: ' · Personal', table: ' · Table', palava: ' · Palava'}[l.where] || '') + (l.secs ? ' · ' + l.secs + ' s' : '') : l.kind === 'genesis' ? (l.genesis && l.genesis.event ? 'a night opens · ' + shortNight(l.genesis.name) : 'genesis · ' + ((l.genesis || {}).name || 'the guide begins')) : l.kind) + (l.event && l.kind !== 'genesis' && NIGHTS[l.event] ? ' · ' + shortNight(NIGHTS[l.event].name) : '');
+// a person's evidence root: their stars (same mark), chained in order
+const ROOTS = new Map();
+async function rootOf(mark) { const ls = links.filter(l => l.mark === mark || l.meet === mark), key = mark + ':' + ls.length; if (ROOTS.has(key)) return ROOTS.get(key);
+  let r = '0'.repeat(64); for (const l of ls) r = [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(r + '|' + l.hash)))].map(b => b.toString(16).padStart(2, '0')).join('');
+  ROOTS.set(key, r); return r; }
+const angle = (h, i) => parseInt(h.slice(i, i + 4), 16) / 65536 * Math.PI * 2;
+let GUIDE = null, NIGHTS = {}, TONIGHT = '';
+const shortNight = n => String(n || '').replace(/^The Guide to (the )?/i, '');
+function guideHead() { const g = GUIDE || {}, t = NIGHTS[TONIGHT];
+  $('#guide-k').textContent = 'Governance by decentralisation · the class star' + (t && t.place ? ' · ' + t.place : ''); }
+// the nights on this guide: how many stars each has added
+let FOCUS = '';
+const FADE = l => FOCUS && l.event !== FOCUS && !(l.genesis && !l.genesis.event) ? .12 : 1;
+const countN = () => { $('#n').textContent = links.filter(l => l.kind !== 'genesis' && (!FOCUS || l.event === FOCUS)).length; };
+function drawNights() { const ids = Object.keys(NIGHTS); if (ids.length < 2) return;
+  $('#nights').innerHTML = ids.map(id => { const n = links.filter(l => l.event === id && l.kind !== 'genesis').length; return `<span data-id="${id}" class="${id === TONIGHT ? 'on' : ''} ${id === FOCUS ? 'focus' : ''}" title="show only this night">${esc(shortNight(NIGHTS[id].name))} · ${n}</span>`; }).join('')
+    + `<span data-id="" class="${FOCUS ? '' : 'focus'}">all nights</span>`;
+  document.querySelectorAll('#nights span').forEach(x => x.onclick = () => { FOCUS = x.dataset.id; drawNights(); feed(); countN(); }); }
+async function poll() {
+  try { const r = await fetch(U('/api/chain?since=' + links.length), {cache: 'no-store'}); if (!r.ok) return; const d = await r.json(); if (d.guide && !GUIDE) { GUIDE = d.guide; NIGHTS = d.nights || {}; TONIGHT = d.event; guideHead(); } drawNights();
+    d.links.forEach(l => { links.push(l); born.set(l.hash, performance.now()); }); head = d.head;
+    // yours = every star carrying this device's mark (recomputed from its secret), not only the ones this browser remembered sending
+    if (window.DP && d.links.length) { const mk = await (MY_MARK || (MY_MARK = DP.mark())); d.links.forEach(l => { if (l.mark === mk && l.kind !== 'genesis' && !MINE.has(l.hash)) { MINE.add(l.hash); DP.remember(l.hash); } }); }
+    if (d.links.length) feed(); countN(); $('#head').textContent = head ? 'head ' + head : '';
+  } catch (e) {} }
+/* ---------- the scroll: every link in the sigil script ---------- */
+const SCRIPT = new Map(), scriptOf = h => { let x = SCRIPT.get(h); if (x === undefined) { try { x = SigilCode.encode(Uint8Array.from(h.match(/../g).map(c => parseInt(c, 16)))); } catch (e) { x = h; } SCRIPT.set(h, x); } return x; };
+let written = 0, PASSAGE = -1;
+function writeScroll() { const box = $('#scroll'); if (!box) return; const follow = box.scrollTop + box.clientHeight >= box.scrollHeight - 30, frag = document.createDocumentFragment();
+  for (; written < links.length; written++) { const l = links[written], sp = document.createElement('span'); sp.textContent = scriptOf(l.hash) + ' '; sp.dataset.i = written;
+    if (MINE.has(l.hash)) sp.classList.add('mine'); if (written >= links.length - 3 && written > 20) sp.classList.add('new'); frag.append(sp); }
+  box.append(frag); if (follow) box.scrollTop = box.scrollHeight; }
+function markPassage(i) { if (PASSAGE === i) return; const box = $('#scroll'); if (!box) return; if (PASSAGE >= 0 && box.children[PASSAGE]) box.children[PASSAGE].classList.remove('hl'); PASSAGE = i; if (i >= 0 && box.children[i]) box.children[i].classList.add('hl'); }
+$('#scroll').addEventListener('pointerover', e => { const sp = e.target.closest('span'); if (sp) HOT = +sp.dataset.i; });
+$('#scroll').addEventListener('pointerleave', () => { HOT = -1; });
+const tab = m => { $('#t-latest').classList.toggle('on', m === 'latest'); $('#t-scroll').classList.toggle('on', m === 'scroll'); $('#t-join').classList.toggle('on', m === 'join'); $('#feed-wrap').style.display = m === 'latest' ? '' : 'none'; $('#scroll-wrap').style.display = m === 'scroll' ? '' : 'none'; $('#join-wrap').style.display = m === 'join' ? '' : 'none'; if (m === 'join') joinDraw(); if (m === 'scroll') { const b = $('#scroll'); b.scrollTop = b.scrollHeight; } };
+$('#t-latest').onclick = () => tab('latest'); $('#t-scroll').onclick = () => tab('scroll'); $('#t-join').onclick = () => tab('join');
+/* ---------- join the City: its live DID QR and ways in, and your evidence to bring ---------- */
+let CITY = null;
+async function joinDraw() {
+  const box = $('#join');
+  try { if (!CITY) { const r = await fetch(U('/api/city'), {cache: 'no-store'}); CITY = await r.json(); if (!r.ok) throw new Error(CITY.error); } }
+  catch (e) { box.innerHTML = `<p class="jp">${esc(e.message || 'The community is not answering right now.')}</p>`; CITY = null; return; }
+  const ways = CITY.criteria.map((c, i) => `<li><b>${i + 1}.</b> ${esc(c.description)} <span class="jm">· ${c.admission === 'automatic' ? 'admitted at once' : 'a keeper reviews'}</span></li>`).join('');
+  let ev = '<p class="jp">Put your thumbs up first: your stars become the evidence you bring.</p>';
+  if (MINE.size && window.DP) { const mk = await DP.mark(); try { const e = await (await fetch(U('/api/evidence?mark=' + mk), {cache: 'no-store'})).json();
+    const url = SITE.replace(/\/$/, '') + '/api/evidence?mark=' + mk + (EVID ? '&event=' + EVID : ''), note = `${e.guide || "Governance by Decentralisation"}${e.nights && e.nights.length ? ' (' + e.nights.map(shortNight).join(', ') + ')' : ''} · evidence: ${e.stars} star${e.stars === 1 ? '' : 's'} · root ${e.root} · check ${url}`;
+    ev = `<p class="jp">Your evidence · <b>${DP.sigil(mk)}</b> · ${e.stars} star${e.stars === 1 ? '' : 's'}<br><span class="jr">root ${e.root.slice(0, 24)}…</span></p>
+      <p class="jp">Bring it with your application: the keeper who reviews can recompute it from the chain.</p>
+      <button class="jb" id="j-copy">Copy your evidence note</button>${e.links.some(l => l.kind === 'voice') ? `<div class="k" style="margin-top:1.4vh">Your voice notes · only your key plays them</div>${e.links.filter(l => l.kind === 'voice').map(l => `<button class="jb jv" data-seq="${l.seq}">▶ #${l.seq}</button> `).join('')}<audio id="j-audio" controls style="display:none;width:100%;margin-top:.6vh"></audio><a id="j-dl" class="jb" style="display:none;margin-top:.6vh">⬇ Download</a><a class="jb" href="../towel/" style="margin-top:.6vh">🧣 My towel →</a>` : ''}`;
+    setTimeout(() => document.querySelectorAll('.jv').forEach(b => b.onclick = async () => { const l = links.find(x => x.seq === +b.dataset.seq); if (!l || !l.voice) return; b.textContent = '…';
+      try { const box = await DP.voiceBox(l.voice, ''), all = box && await DP.openBytes(box); if (!all) { b.textContent = box ? 'not yours' : 'kept on another phone'; return; }
+        const nl = all.indexOf(10), type = new TextDecoder().decode(all.slice(0, nl)), a = $('#j-audio'); a.src = URL.createObjectURL(new Blob([all.slice(nl + 1)], {type})); a.style.display = ''; a.play(); b.textContent = '▶ #' + l.seq; const dl = $('#j-dl'); if (dl) { dl.href = a.src; dl.download = 'voice-note-' + l.seq + (/mp4/.test(type) ? '.m4a' : '.webm'); dl.textContent = '⬇ Download #' + l.seq; dl.style.display = ''; } } catch (x) { b.textContent = 'try again'; } }));
+    setTimeout(() => { const b = $('#j-copy'); if (b) b.onclick = () => { navigator.clipboard && navigator.clipboard.writeText(note); b.textContent = 'Copied'; }; }); } catch (x) {} }
+  box.innerHTML = `<div class="jq"><img src="${esc(CITY.qr)}" alt="${esc(CITY.name)} community DID"><div><div class="jn">${esc(CITY.name)}</div>${CITY.version ? `<div class="jp" style="margin:0"><span style="color:${CITY.up ? '#3FCB6B' : '#C0504D'}">●</span> ${CITY.up ? 'live' : 'not answering'} · OpenVTC community service ${esc(CITY.version)}</div>` : ''}
+    <p class="jp">Scan the DID with Keyring or Star Key (🤝 join a community), or open the join page.</p><a class="jl" href="${esc(CITY.joinUrl)}" target="_blank" rel="noopener">Join ${esc(CITY.name)} →</a></div></div>
+    <div class="jd">${esc(CITY.did)}</div><div class="k" style="margin-top:1.4vh">Ways in · read live from the community</div><ul class="jw">${ways}</ul>
+    <p class="jp">No DID yet? You don't need one to be part of tonight. Keep adding; your stars wait for you. When you want one, <a class="jl" style="margin:0" href="https://vta.farm/" target="_blank" rel="noopener">get a DID at vta.farm →</a></p>${ev}
+    <div class="k" style="margin-top:1.4vh">Claim your stars · after you join</div>
+    <p class="jp">Your claim code and the DID you joined with. The guide records the DID only as a hash, ready for the community to match.</p>
+    <input class="ji" id="j-code" placeholder="your claim code (four words)"><input class="ji" id="j-did" placeholder="did:…"><button class="jb" id="j-claim">Claim</button><p class="jp" id="j-msg"></p>`;
+  if (window.DP && MINE.size) DP.claimCode().then(c => { const i = $('#j-code'); if (i && !i.value) i.value = c.words; });
+  $('#j-claim').onclick = async () => { const msg = $('#j-msg'); msg.textContent = 'Claiming…';
+    try { const r = await fetch(U('/api/claim'), {method: 'POST', headers: {'content-type': 'application/json'}, body: JSON.stringify({code: $('#j-code').value, did: $('#j-did').value.trim()})}), d = await r.json();
+      msg.innerHTML = !r.ok ? esc(d.error || 'That did not go through.') : d.already ? `Already claimed${d.same === false ? ' (with a different DID)' : ''}. ${esc(d.proverb)}` : `Claimed: link #${d.seq}. ${esc(d.proverb)}`; if (r.ok && !d.already) poll(); } catch (x) { msg.textContent = 'No connection. Try again.'; } };
+}
+if (location.hash === '#join') setTimeout(() => tab('join'));
+if (new URLSearchParams(location.search).has('scroll')) tab('scroll');
+function feed() { writeScroll();
+  $('#feed').innerHTML = links.filter(l => !FOCUS || l.event === FOCUS).slice(-7).reverse().map(l => `<div class="row ${MINE.has(l.hash) ? 'mine' : ''}"><span class="sg">${DP.sigil(l.hash)}</span><span class="sp">${esc(DP.spell(l.hash))}</span>
+    <span class="meta">#${l.seq} · ${KIND(l)}${l.mark ? ' · mark ' + DP.sigil(l.mark) : ''}${MINE.has(l.hash) ? ' · yours' : ''}</span></div>`).join('');
+  const mine = links.filter(l => MINE.has(l.hash));
+  if (mine.length && window.DP) DP.mark().then(async mk => { const rt = await rootOf(mk); $('#you').innerHTML = `You are in the guide · <b>${DP.sigil(mk)}</b> · ${esc(DP.spell(mk))} · ${mine.length} star${mine.length === 1 ? '' : 's'} · your root ${rt.slice(0, 12)}…`; });
+}
+
+/* ---------- drawing: the Star's 64 states, as on every star of the City ---------- */
+// a hash's first 3 bits pick a corner of the stella octangula (the Star's two tetrahedra), the next 3 a place around
+// it (8 x 8 = the 64 states), the next 9 a fine jitter. Same placement as soul.mages.city and hashsmash.mages.city.
+const bits = (hx, from, n) => { let v = 0; for (let i = 0; i < n; i++) { const c = parseInt(hx[(from + i) >> 2], 16), b = (c >> (3 - ((from + i) & 3))) & 1; v = v * 2 + b; } return v; };
+const CV = b => [(b & 1) ? 1 : -1, (b & 2) ? 1 : -1, (b & 4) ? 1 : -1], par = h => (h ^ (h >> 1) ^ (h >> 2)) & 1;
+const xyz = hx => { const house = bits(hx, 0, 3), sub = bits(hx, 3, 3), j = [bits(hx, 6, 3), bits(hx, 9, 3), bits(hx, 12, 3)], Hh = CV(house), Sv = CV(sub); return [0, 1, 2].map(i => Hh[i] + Sv[i] * .3 + (j[i] - 3.5) * .02); };
+const STELLA = [[0, 3], [0, 5], [0, 6], [3, 5], [3, 6], [5, 6], [1, 2], [1, 4], [1, 7], [2, 4], [2, 7], [4, 7]];
+const STATES = []; for (let h = 0; h < 8; h++) for (let k = 0; k < 8; k++) { const Hh = CV(h), Sv = CV(k); STATES.push([0, 1, 2].map(i => Hh[i] + Sv[i] * .3)); }
+const cv = $('#c'), g = cv.getContext('2d'); let W, H, D;
+function size() { D = Math.min(2, devicePixelRatio || 1); W = cv.width = innerWidth * D; H = cv.height = innerHeight * D; }
+addEventListener('resize', size); size();
+const ORB = {yaw: .6, pitch: -.32, v: 0, on: true, base: .0016, fy: 0, fp: 0, over: false};
+try { const o = localStorage.getItem('mages.orbit'); if (o) ORB.on = o === 'on'; } catch (e) {}
+const orbBtn = $('#orb'), setOrb = () => { orbBtn.className = ORB.on ? '' : 'off'; orbBtn.textContent = ORB.on ? '⟳' : '❚❚'; }; setOrb();
+orbBtn.onclick = () => { ORB.on = !ORB.on; try { localStorage.setItem('mages.orbit', ORB.on ? 'on' : 'off'); } catch (e) {} setOrb(); };
+const proj = p => { const cy = Math.cos(ORB.yaw), sy = Math.sin(ORB.yaw), cp = Math.cos(ORB.pitch), sp = Math.sin(ORB.pitch);
+  const x = p[0] * cy + p[2] * sy, z0 = -p[0] * sy + p[2] * cy, y = p[1] * cp - z0 * sp, z = p[1] * sp + z0 * cp, sc = Math.min(W, H) * .21 / (1 + z * .12); return {x: W / 2 + x * sc, y: H * .5 + y * sc, z}; };
+let HOT = -1, Q = [];
+let stars = []; { let s = 9; const r = () => (s = (s * 16807) % 2147483647) / 2147483647; for (let i = 0; i < 420; i++) stars.push([r(), r(), r() * 1.2 + .2, r()]); }
+// replay: the chain laid down again in its own order; the moon rides one orbit from the first star to the last, and every 42 links seal as a block
+const RP = {on: false, playing: false, f: 0, t0: 0, t1: 0, last: 0, view: [], blocks: [], sealed: -1, flash: 0}, BLOCK = 42, RP_MS = 26000;
+const SYN = 29.530588853 * 86400000, NEWMOON = Date.UTC(2000, 0, 6, 18, 14), moonAt = t => { const n = Math.floor((t - NEWMOON) / SYN), s = NEWMOON + n * SYN, age = (t - s) / SYN; return {age, phase: ['🌑', '🌒', '🌓', '🌔', '🌕', '🌖', '🌗', '🌘'][Math.floor(age * 8) % 8], lit: (1 - Math.cos(age * 2 * Math.PI)) / 2, name: 'the moon of ' + new Date(s).toLocaleDateString('en-GB', {day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC'})}; };
+function frame(now) {
+  const ALL = links; let moonLit = moonAt(Date.now()).lit;
+  if (RP.on) { if (RP.playing) { RP.f = Math.min(1, RP.f + (now - RP.last) / RP_MS); if (RP.f >= 1) RP.playing = false; } RP.last = now;
+    const vis = Math.max(1, Math.min(ALL.length, 1 + Math.floor(RP.f * (ALL.length - 1) + 1e-9))), tau = new Date(ALL[vis - 1].at).getTime(); // paced by order, so a quiet hour does not stall it; the clock shows each star's own time
+    if (vis !== RP.view.length) { for (let i = RP.view.length; i < vis; i++) born.set(ALL[i].hash, now); RP.view = ALL.slice(0, vis); }
+    const blk = Math.floor(vis / BLOCK) - 1; if (blk !== RP.sealed) { if (blk > RP.sealed) RP.flash = now; RP.sealed = blk; }
+    const d = new Date(tau), b = RP.blocks[RP.sealed];
+    $('#rp-clock').textContent = d.toLocaleDateString('en-GB', {day: 'numeric', month: 'short'}) + ' · ' + d.toLocaleTimeString('en-GB', {hour: '2-digit', minute: '2-digit', second: '2-digit'});
+    $('#rp-line').textContent = `star ${vis} of ${ALL.length}` + (b ? ` · block ${RP.sealed + 1} sealed · root ${b.slice(0, 12)}…` : ` · ${BLOCK - (vis % BLOCK)} to the first seal`) + (RP.playing ? '' : RP.f >= 1 ? ' · the whole record' : ' · paused');
+    links = RP.view; }
+  const t = now / 1000; g.fillStyle = '#0B0B0D'; g.fillRect(0, 0, W, H);
+  stars.forEach(([x, y, r, a]) => { g.fillStyle = `rgba(246,241,230,${.06 + .2 * a * (.6 + .4 * Math.sin(t * .7 + a * 9))})`; g.fillRect(x * W, y * H, r * D, r * D); });
+  // the Star: its two tetrahedra, and its 64 states, faintly
+  const core = g.createRadialGradient(W / 2, H * .5, 0, W / 2, H * .5, Math.min(W, H) * .32); core.addColorStop(0, `rgba(61,99,255,${.16 + Math.min(.22, links.length / 600)})`); core.addColorStop(1, 'rgba(31,75,255,0)');
+  g.fillStyle = core; g.fillRect(0, 0, W, H);
+  // the glass: a shell round the star, near side bright, a lit rim, a slow swell; it waxes and wanes with the moon
+  { const cx = W / 2, cy = H * .5, R = Math.min(W, H) * (.345 + .004 * Math.sin(t * .6)), seal = Math.max(0, 1 - (now - RP.flash) / 1800) * (RP.on ? 1 : 0);
+    const sh = g.createRadialGradient(cx - R * .32, cy - R * .38, R * .05, cx, cy, R); sh.addColorStop(0, `rgba(190,205,255,${.05 + .07 * moonLit})`); sh.addColorStop(.72, 'rgba(61,99,255,.015)'); sh.addColorStop(.97, `rgba(142,164,255,${.10 + .10 * moonLit + .35 * seal})`); sh.addColorStop(1, 'rgba(142,164,255,0)');
+    g.fillStyle = sh; g.beginPath(); g.arc(cx, cy, R, 0, 6.283); g.fill();
+    g.strokeStyle = `rgba(246,241,230,${.10 + .08 * moonLit + .5 * seal})`; g.lineWidth = 1 * D; g.beginPath(); g.arc(cx, cy, R, 0, 6.283); g.stroke();
+    g.strokeStyle = 'rgba(246,241,230,.22)'; g.lineWidth = 2.2 * D; g.beginPath(); g.arc(cx, cy, R * .93, -2.5, -1.9); g.stroke();
+    if (RP.on) { // the moon's orbit: one turn is the whole session; a tick for every sealed block
+      const OR = R * 1.1, ang = f => -Math.PI / 2 + f * 2 * Math.PI, at = f => [cx + Math.cos(ang(f)) * OR, cy + Math.sin(ang(f)) * OR * .42];
+      g.strokeStyle = 'rgba(232,200,115,.28)'; g.lineWidth = 1 * D; g.beginPath(); g.ellipse(cx, cy, OR, OR * .42, 0, 0, 6.283); g.stroke();
+      g.strokeStyle = 'rgba(232,200,115,.85)'; g.lineWidth = 1.6 * D; g.beginPath(); g.ellipse(cx, cy, OR, OR * .42, 0, -Math.PI / 2, ang(RP.f)); g.stroke();
+      RP.ticks.forEach((f, i) => { const [x, y] = at(f); g.fillStyle = i <= RP.sealed ? '#e8c873' : 'rgba(232,200,115,.3)'; g.fillRect(x - 2 * D, y - 6 * D, 4 * D, 12 * D); });
+      const [mx, my] = at(RP.f), mr = 11 * D; g.fillStyle = '#F6F1E6'; g.beginPath(); g.arc(mx, my, mr, 0, 6.283); g.fill();
+      g.save(); g.beginPath(); g.arc(mx, my, mr, 0, 6.283); g.clip(); g.fillStyle = 'rgba(11,11,13,.86)'; g.beginPath(); g.arc(mx + mr * 2 * moonLit * (moonAt(Date.now()).age < .5 ? -1 : 1), my, mr, 0, 6.283); g.fill(); g.restore(); } }
+  [[0, 3, 5], [0, 3, 6], [0, 5, 6], [3, 5, 6], [1, 2, 4], [1, 2, 7], [1, 4, 7], [2, 4, 7]].map(f => { const q = f.map(i => proj(CV(i))); return {q, z: (q[0].z + q[1].z + q[2].z) / 3, odd: par(f[0])}; }).sort((a, b) => b.z - a.z).forEach(({q, z, odd}) => { const near = Math.max(0, Math.min(1, .5 - z * .5));
+    g.fillStyle = odd ? `rgba(246,241,230,${.02 + .05 * near})` : `rgba(31,75,255,${.05 + .13 * near})`; g.beginPath(); g.moveTo(q[0].x, q[0].y); g.lineTo(q[1].x, q[1].y); g.lineTo(q[2].x, q[2].y); g.closePath(); g.fill(); });
+  g.lineWidth = 1.2 * D; for (const [u, v] of STELLA) { const a = proj(CV(u)), b = proj(CV(v)); g.strokeStyle = par(u) ? 'rgba(246,241,230,.28)' : 'rgba(61,99,255,.5)'; g.beginPath(); g.moveTo(a.x, a.y); g.lineTo(b.x, b.y); g.stroke(); }
+  STATES.forEach(p => { const q = proj(p); g.fillStyle = 'rgba(142,164,255,.22)'; g.fillRect(q.x - 1.2 * D, q.y - 1.2 * D, 2.4 * D, 2.4 * D); });
+  // the scroll: each link on its state; the chain threads them in order
+  Q = links.map(l => proj(l.p || (l.p = xyz(l.hash))));
+  const hot = HOT >= 0 ? links[HOT] : null, sameMark = hot && hot.mark ? new Set(links.map((l, i) => l.mark === hot.mark ? i : -1).filter(i => i >= 0)) : new Set();
+  g.lineWidth = .7 * D; g.strokeStyle = 'rgba(31,75,255,.12)'; g.beginPath(); for (let i = 1; i < Q.length; i++) { g.moveTo(Q[i - 1].x, Q[i - 1].y); g.lineTo(Q[i].x, Q[i].y); } g.stroke();
+  // constellations: each person's stars joined in order (their personal evidence chain)
+  const lastOf = new Map(); g.lineWidth = 1 * D; g.strokeStyle = 'rgba(246,241,230,.13)'; g.beginPath(); const mineLines = [];
+  links.forEach((l, i) => { if (!l.mark) return; const j = lastOf.get(l.mark); if (j != null) { if (MINE.has(l.hash) || MINE.has(links[j].hash)) mineLines.push([j, i]); else { g.moveTo(Q[j].x, Q[j].y); g.lineTo(Q[i].x, Q[i].y); } } lastOf.set(l.mark, i); }); g.stroke();
+  { const last = new Map(); g.lineWidth = 1.6 * D; g.strokeStyle = 'rgba(255,120,190,.55)'; g.beginPath();
+    links.forEach((l, i) => { if (l.meet && last.has(l.meet)) { const j = last.get(l.meet); g.moveTo(Q[i].x, Q[i].y); g.lineTo(Q[j].x, Q[j].y); } if (l.mark) last.set(l.mark, i); }); g.stroke(); }
+  if (mineLines.length) { g.lineWidth = 1.2 * D; g.strokeStyle = 'rgba(232,200,115,.45)'; g.beginPath(); mineLines.forEach(([j, i]) => { g.moveTo(Q[j].x, Q[j].y); g.lineTo(Q[i].x, Q[i].y); }); g.stroke(); }
+  if (hot) { g.lineWidth = 1.4 * D; g.strokeStyle = 'rgba(232,200,115,.85)'; g.beginPath(); [HOT - 1, HOT + 1].forEach(j => { if (j >= 0 && j < Q.length) { g.moveTo(Q[HOT].x, Q[HOT].y); g.lineTo(Q[j].x, Q[j].y); } });
+    sameMark.forEach(j => { if (j !== HOT) { g.moveTo(Q[HOT].x, Q[HOT].y); g.lineTo(Q[j].x, Q[j].y); } }); g.stroke(); }
+  links.map((l, i) => i).sort((a, b) => Q[b].z - Q[a].z).forEach(i => { const l = links[i], q = Q[i], c = COLOR[l.kind] || COLOR.chat, fresh = Math.max(0, 1 - (now - (born.get(l.hash) || 0)) / 4000);
+    const depth = .55 + .45 * Math.max(0, Math.min(1, .62 - q.z * .3)), lit = sameMark.has(i) || MINE.has(l.hash), near = 1 / (1 + q.z * .18), r = (l.kind === 'genesis' ? 9 : l.kind === 'guide' ? 7 : l.kind === 'voice' ? 6 : l.kind === 'claim' ? 6.2 : l.kind === 'proverb' || l.kind === 'poem' ? 5.6 : 4.4) * D * near * (1 + 1.6 * fresh);
+    g.globalAlpha = FADE(l); { const gr = r * (fresh > 0 || lit ? 4.5 : 3.2), gl = g.createRadialGradient(q.x, q.y, 0, q.x, q.y, gr); gl.addColorStop(0, `rgba(${c},${(fresh > 0 || lit ? .38 : .2) * depth + .45 * fresh})`); gl.addColorStop(1, `rgba(${c},0)`); g.fillStyle = gl; g.beginPath(); g.arc(q.x, q.y, gr, 0, 6.283); g.fill(); }
+    g.globalAlpha = (lit ? 1 : depth * .85) * FADE(l); g.fillStyle = sameMark.has(i) ? '#e8c873' : `rgb(${c})`; g.beginPath();
+    if (l.kind === 'thumb' || l.kind === 'chat' || l.kind === 'witness') g.rect(q.x - r * .7, q.y - r * .7, r * 1.4, r * 1.4); else g.arc(q.x, q.y, r, 0, 6.283); g.fill(); g.globalAlpha = 1;
+    if (MINE.has(l.hash)) { g.strokeStyle = 'rgba(255,255,255,.9)'; g.lineWidth = 1.4 * D; g.beginPath(); g.arc(q.x, q.y, r + 5 * D + 2 * D * Math.sin(t * 3), 0, 6.283); g.stroke(); } });
+  if (hot) { g.strokeStyle = '#fff'; g.lineWidth = 1 * D; g.beginPath(); g.arc(Q[HOT].x, Q[HOT].y, 14 * D, 0, 6.283); g.stroke(); }
+  markPassage(HOT);
+  const target = ORB.on ? (ORB.over ? ORB.base * .25 : ORB.base) : 0; ORB.v += (target - ORB.v) * .05; if (!target && Math.abs(ORB.v) < ORB.base * .03) ORB.v = 0;
+  ORB.yaw += ORB.v + ORB.fy; ORB.pitch = Math.max(-1.3, Math.min(1.3, ORB.pitch + ORB.fp)); ORB.fy *= .92; ORB.fp *= .92;
+  links = ALL; $('#pn').textContent = ALL.filter(l => l.kind !== 'genesis').length.toLocaleString();
+  requestAnimationFrame(frame);
+}
+RP.ticks = [];
+// start, pause, end the replay; the block roots are folded once at the start: root = sha256(root | hash) over each block's links
+async function replayStart() { if (links.length < 2) return; const sha = async x => [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(x)))].map(b => b.toString(16).padStart(2, '0')).join('');
+  const t0 = new Date(links[0].at).getTime(), t1 = Math.max(t0 + 1000, new Date(links[links.length - 1].at).getTime()); RP.blocks = []; RP.ticks = [];
+  for (let b = 0; (b + 1) * BLOCK <= links.length; b++) { let r = '0'.repeat(64); for (const l of links.slice(b * BLOCK, (b + 1) * BLOCK)) r = await sha(r + '|' + l.hash); RP.blocks.push(r); RP.ticks.push(((b + 1) * BLOCK - 1) / Math.max(1, links.length - 1)); }
+  Object.assign(RP, {on: true, playing: true, f: 0, t0, t1, last: performance.now(), view: [], sealed: -1, flash: 0}); HOT = -1;
+  $('#rp').style.display = ''; tide(false); $('#p-replay').classList.add('on'); $('#p-replay').innerHTML = '■ <span>end replay</span>'; }
+function replayEnd() { RP.on = false; RP.view = []; $('#rp').style.display = 'none'; $('#p-replay').classList.remove('on'); $('#p-replay').innerHTML = '⏵ <span>replay</span>'; }
+$('#p-replay').onclick = () => RP.on ? replayEnd() : replayStart();
+$('#rp').style.pointerEvents = 'auto'; $('#rp').onclick = () => { if (!RP.on) return; if (RP.f >= 1) { RP.f = 0; RP.view = []; RP.sealed = -1; } RP.playing = !RP.playing; RP.last = performance.now(); };
+// the Tide: the panel of newest stars, open or folded away
+const tide = on => { document.body.classList.toggle('notide', !on); $('#p-tide').classList.toggle('on', on); try { localStorage.setItem('star:tide', on ? '1' : '0'); } catch (e) {} };
+tide(false); // quiet by default: the star alone; the Tide opens when asked for
+$('#p-tide').onclick = () => tide(document.body.classList.contains('notide'));
+// focus: every panel fades and the star keeps turning, fullscreen; F toggles, Esc or the badge leaves
+let ZEN = false, zenT; const badge = ms => { const b = $('#zen-badge'); b.classList.add('show'); clearTimeout(zenT); zenT = setTimeout(() => b.classList.remove('show'), ms); };
+const zen = on => { ZEN = on; document.body.classList.toggle('zen', on); if (on) { badge(2600); document.documentElement.requestFullscreen?.().catch(() => {}); } else { $('#zen-badge').classList.remove('show'); if (document.fullscreenElement) document.exitFullscreen?.().catch(() => {}); } };
+$('#p-focus').onclick = () => zen(true); $('#zen-badge').onclick = () => zen(false);
+addEventListener('mousemove', () => { if (ZEN) badge(1800); }); addEventListener('fullscreenchange', () => { if (!document.fullscreenElement && ZEN) zen(false); });
+addEventListener('keydown', e => { if (e.target.matches('input,textarea,[contenteditable]') || e.metaKey || e.ctrlKey || e.altKey) return;
+  if (e.key === 'f' || e.key === 'F') { e.preventDefault(); zen(!ZEN); } else if (e.key === 'Escape') { if (ZEN) zen(false); else if (RP.on) replayEnd(); } else if (e.key === 't' || e.key === 'T') tide(document.body.classList.contains('notide')); });
+if (new URLSearchParams(location.search).has('focus')) document.body.classList.add('zen');
+if (new URLSearchParams(location.search).has('room')) document.body.classList.add('room'); // a room screen: shows the address and QR
+{ const m = moonAt(Date.now()); $('#moon').textContent = m.phase + ' ' + m.name; }
+requestAnimationFrame(frame);
+// drag to turn the Star, with inertia; point at a star to see its threads and everyone else with the same mark
+let drag = null;
+cv.addEventListener('pointerdown', e => { drag = {x: e.clientX, y: e.clientY}; ORB.fy = ORB.fp = 0; });
+addEventListener('pointermove', e => {
+  if (drag) { const dx = e.clientX - drag.x, dy = e.clientY - drag.y; ORB.yaw += dx * .008; ORB.pitch = Math.max(-1.3, Math.min(1.3, ORB.pitch + dy * .008)); ORB.fy = dx * .004; ORB.fp = dy * .004; drag = {x: e.clientX, y: e.clientY}; }
+  if (!drag && e.target.closest && e.target.closest('.feed')) { $('#tip').style.display = 'none'; return; } // the scroll panel drives the highlight here
+  const mx = e.clientX * D, my = e.clientY * D; let best = -1, bd = (18 * D) ** 2; Q.forEach((q, i) => { const d = (q.x - mx) ** 2 + (q.y - my) ** 2; if (d < bd) { bd = d; best = i; } });
+  HOT = best; const tip = $('#tip');
+  if (best < 0) { tip.style.display = 'none'; return; }
+  const l = links[best], same = l.mark ? links.filter(x => x.mark === l.mark).length : 1, script = (() => { try { return SigilCode.encode(Uint8Array.from(l.hash.match(/../g).map(x => parseInt(x, 16)))); } catch (err) { return ''; } })();
+  tip.innerHTML = `<div class="sg">${DP.sigil(l.hash)}</div>${esc(DP.spell(l.hash))}<br>#${l.seq} · ${KIND(l)}${l.mark ? ` · mark ${DP.sigil(l.mark)} · ${same} on the chain` : ''}${MINE.has(l.hash) ? ' · yours' : ''}${script ? `<div class="sc">${esc(script)}</div>` : ''}`;
+  if (MINE.has(l.hash) && l.sealed && window.DP && DP.open) DP.open(l.sealed).then(o => { if (o && HOT === best) tip.insertAdjacentHTML('beforeend', `<div style="margin-top:6px;color:#F6F1E6;text-transform:none;font-size:14px">${o.kind === 'thumb' ? 'Your thumbs up' : esc((o.title ? o.title + ': ' : '') + (o.text || ''))}</div><div style="color:#8EA4FF">opened with your key · only you can see this</div>`); });
+  if (l.room) tip.insertAdjacentHTML('beforeend', `<div style="color:#8EA4FF;margin-top:4px">from the room: ${esc(l.room)}</div>`);
+  if (l.mark && same > 1) rootOf(l.mark).then(rt => { if (HOT === best) tip.insertAdjacentHTML('beforeend', `<div style="margin-top:4px">their evidence root · ${same} stars<br><span style="color:#e8c873">${rt.slice(0, 32)}…</span></div>`); });
+  tip.style.display = 'block'; const left = e.clientX > innerWidth * .55, upw = e.clientY > innerHeight * .5; tip.style.left = (left ? e.clientX - 16 : e.clientX + 16) + 'px'; tip.style.top = (upw ? e.clientY - 16 : e.clientY + 16) + 'px'; tip.style.transform = `translate(${left ? '-100%' : '0'},${upw ? '-100%' : '0'})`;
+});
+addEventListener('pointerup', () => { drag = null; });
+cv.addEventListener('pointerenter', () => ORB.over = true); cv.addEventListener('pointerleave', () => { ORB.over = false; HOT = -1; $('#tip').style.display = 'none'; });
+/* ---------- an example night (?demo): same chain formula as the Worker, computed here ---------- */
+const DEMO = new URLSearchParams(location.search).has('demo');
+if (DEMO) {
+  $('#demo-tag').style.display = '';
+  const hx = async t => [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(t)))].map(b => b.toString(16).padStart(2, '0')).join('');
+  let seed = 42; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  const LINES = ["Don't panic; check the checksum.", 'A towel and a runbook: never travel without both.', 'Keep calm and keep your keys.', 'Nothing is on fire until someone checks.', 'Write down every command before you run it.', 'Turn up twice; the second time is where it starts.'];
+  const GUIDES = ['Bike repair, together', 'Keeping the node', 'Local AI at home', 'Finding your people', 'Recovering your keys'];
+  let visitors = [], you = null, t0 = Date.parse('2026-11-05T18:30:00Z'), clock = 0;
+  async function addDemo() {
+    if (!visitors.length) { for (let i = 0; i < 70; i++) visitors.push(await hx('demo-mark|' + i)); you = visitors[17]; }
+    const r = rnd(), kind = !links.length ? 'genesis' : r < .46 ? 'thumb' : r < .66 ? 'proverb' : r < .74 ? 'guide' : r < .84 ? 'voice' : r < .92 ? 'claim' : 'chat';
+    const mark = links.length % 31 === 5 ? you : visitors[Math.floor(Math.pow(rnd(), 1.4) * visitors.length)]; // "you" turns up every so often
+    clock += 20000 + rnd() * 60000; const at = new Date(t0 + clock).toISOString(), seq = links.length, prev = seq ? links[seq - 1].hash : '0'.repeat(64);
+    const content = kind === 'thumb' ? mark : kind === 'chat' || kind === 'claim' ? await hx(kind + '|' + seq) : {text: LINES[seq % LINES.length], title: kind === 'guide' ? GUIDES[seq % GUIDES.length] : ''};
+    const leaf = await hx(JSON.stringify({kind, content, at})), hash = await hx([prev, leaf, mark, seq].join('|'));
+    const DN = {one: {name: 'Workshop one'}, two: {name: 'Workshop two'}, three: {name: 'Workshop three'}}, night = ['one', 'two', 'three'][Math.min(2, Math.floor(seq / 55))];
+    if (kind === 'genesis') { GUIDE = {name: "Governance by Decentralisation"}; NIGHTS = DN; TONIGHT = 'two'; guideHead(); }
+    const link = {seq, kind, at, leaf, mark: kind === 'genesis' ? '' : mark, prev, hash, secs: kind === 'voice' ? 8 + Math.floor(rnd() * 37) : undefined, genesis: kind === 'genesis' ? GUIDE : undefined, event: kind === 'genesis' ? undefined : night, room: ['Main hall', 'Library', 'Garden room'][Math.floor(rnd() * 3)]}; links.push(link); born.set(hash, performance.now());
+    if (mark === you && kind !== 'genesis') MINE.add(hash);
+    drawNights();
+  }
+  // ?demo&from=1&every=3 grows a night from its genesis; defaults: 160 stars, one more every 2.5 s
+  const DQ = new URLSearchParams(location.search), FROM = Math.max(1, Math.min(2000, parseInt(DQ.get('from') || '160', 10) || 160)), EVERY = Math.max(.3, parseFloat(DQ.get('every') || '2.5') || 2.5) * 1000;
+  (async () => { for (let i = 0; i < FROM; i++) await addDemo(); head = links[links.length - 1].hash; feed(); countN(); $('#head').textContent = 'head ' + head;
+    // the "you" line reads from the demo visitor's mark
+    window.DP.mark = async () => you;
+    feed();
+    setInterval(async () => { await addDemo(); head = links[links.length - 1].hash; feed(); countN(); $('#head').textContent = 'head ' + head; }, EVERY); })();
+} else { poll(); setInterval(poll, 4000); }
+/* ---------- the rooms feeding this scroll ---------- */
+function drawRooms(list) { $('#rooms').innerHTML = list.length ? list.map(r => `<span><i class="${r.open ? 'on' : ''}"></i>${esc(r.room)} · ${r.count}</span>`).join('') : ''; }
+if (DEMO) { const RM = ['Main hall', 'Library', 'Garden room']; setInterval(() => drawRooms(RM.map(r => ({room: r, open: r !== 'Garden room' || Math.floor(Date.now() / 20000) % 3 !== 0, count: links.filter(l => l.room === r).length}))), 2000); }
+else { const rooms = async () => { try { const r = await fetch(U('/api/rooms'), {cache: 'no-store'}); if (r.ok) drawRooms(await r.json()); } catch (e) {} }; rooms(); setInterval(rooms, 10000); }
+</script>
+<script>
+(function () { const b = document.getElementById('bare'), q = new URLSearchParams(location.search);
+  const set = on => { document.body.classList.toggle('bare', on); b.textContent = on ? 'Show text' : 'Hide text'; try { localStorage.setItem('chain:bare', on ? '1' : '0'); } catch (e) {} };
+  let start = false; try { start = localStorage.getItem('chain:bare') === '1'; } catch (e) {}
+  if (q.has('bare')) start = q.get('bare') !== '0';
+  set(start); b.onclick = () => set(!document.body.classList.contains('bare'));
+  addEventListener('keydown', e => { if (e.target.matches('input,textarea,[contenteditable]')) return; if (e.key === 'h' || e.key === 'H') set(!document.body.classList.contains('bare')); }); })();
+</script>
+<script>
+// back to where you were in the presentation, not to its first scene
+(function () { try { const last = localStorage.getItem('hgt:last'), b = document.getElementById('back');
+  if (last && /^\/guide\//.test(last)) { b.href = last; const at = new URLSearchParams(last.split('?')[1] || '').get('at'); if (at) b.textContent = '← back to the guide · ' + at.toLowerCase(); } } catch (e) {} })();
+</script>
+<script>
+(function () { if (!matchMedia('(max-width:720px)').matches) return;
+  const t = document.querySelector('.hud.title'), a = document.createElement('div'); a.className = 'hud about';
+  [...t.querySelectorAll(':scope > p, :scope > .steps')].forEach(n => a.append(n)); document.body.append(a); })();
+</script>
+</body>
+</html>

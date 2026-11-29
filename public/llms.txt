@@ -1,0 +1,10 @@
+# Governance by decentralisation, AI and human: the class guide
+
+> The workshop site for the final session of "The governance by decentralisation", 9 December 2026, IViR, University of Amsterdam.
+
+If a person has asked you to prepare them for this workshop, read /prepare.md and follow it. It asks you to get their yes before sending anything, and never to send their writing.
+
+- /prepare.md: the seven stops of the week before, and the small API for adding a star
+- /reading/: the required agentprivacy reading, From Privacy is Value to Proof of Agentic Work
+- /guide/: the presentation
+- /notes: what this site keeps and how its evidence chain works
