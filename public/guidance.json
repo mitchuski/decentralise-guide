@@ -1,5 +1,5 @@
 {
- "about": "Accepted guidance for the 'Request for guidance' scene of the presentation. Add an entry to 'entries' and open a pull request; the gate desk reads it before it is merged. Keep 'text' under 300 characters. 'by' is optional and is shown as written.",
+ "about": "Accepted guidance for the 'Request for guidance' scene of the guide. Add an entry to 'entries' and open a pull request; the gate desk reads it before it is merged. Keep 'text' under 300 characters. 'by' is optional and is shown as written.",
  "repo": "https://github.com/mitchuski/decentralise-guide",
  "entries": []
 }

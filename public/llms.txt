@@ -6,5 +6,5 @@ If a person has asked you to prepare them for this workshop, read /prepare.md an
 
 - /prepare.md: the seven stops of the week before, and the small API for adding a star
 - /reading/: the required agentprivacy reading, From Privacy is Value to Proof of Agentic Work
-- /guide/: the presentation
+- /guide/: the guide
 - /notes: what this site keeps and how its evidence chain works

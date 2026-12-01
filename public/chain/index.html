@@ -432,7 +432,7 @@ else { const rooms = async () => { try { const r = await fetch(U('/api/rooms'), 
   addEventListener('keydown', e => { if (e.target.matches('input,textarea,[contenteditable]')) return; if (e.key === 'h' || e.key === 'H') set(!document.body.classList.contains('bare')); }); })();
 </script>
 <script>
-// back to where you were in the presentation, not to its first scene
+// back to where you were in the guide, not to its first scene
 (function () { try { const last = localStorage.getItem('hgt:last'), b = document.getElementById('back');
   if (last && /^\/guide\//.test(last)) { b.href = last; const at = new URLSearchParams(last.split('?')[1] || '').get('at'); if (at) b.textContent = '← back to the guide · ' + at.toLowerCase(); } } catch (e) {} })();
 </script>

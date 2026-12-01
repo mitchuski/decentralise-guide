@@ -22,7 +22,7 @@
 </head>
 <body>
 <div class="wrap">
-  <div class="top micro"><a href="../"><b>Governance by Decentralisation</b></a><span><a href="../guide/#the-tree">The presentation</a> · <a href="../chain/">The star</a> · <a href="../ceremony/">The ceremony</a></span></div>
+  <div class="top micro"><a href="../"><b>Governance by Decentralisation</b></a><span><a href="../guide/#the-tree">The guide</a> · <a href="../chain/">The star</a> · <a href="../ceremony/">The ceremony</a></span></div>
   <div class="kicker">The evidence · checked in your browser</div>
   <h1>One root for the class. A short <em>proof</em> for you.</h1>
   <p class="lede" style="margin-top:18px">Everything done on this guide is a leaf: a hash, never the content. All the leaves are hashed together into one root. This page fetches the list, works the root out again on your machine, and checks that each of your stars is under it.</p>
@@ -83,7 +83,7 @@ async function showProof(p) {
   const mineSeq = new Set(D.proofs.map(p => p.seq));
   if (D.hashes) { $('strip').innerHTML = D.hashes.map((_, i) => `<i class="${i === 0 ? 'gen' : mineSeq.has(i) ? 'me' : ''}" title="#${i} · ${esc((D.kinds || [])[i] || '')}"></i>`).join('');
     [...$('strip').children].forEach((e, i) => { if (mineSeq.has(i)) e.onclick = () => showProof(D.proofs.find(p => p.seq === i)); }); }
-  if (!D.proofs.length) { $('mine').innerHTML = '<p>No stars from this device yet. <a href="../ceremony/">Start with the ceremony</a>, or add a thumbs up from the presentation.</p>'; }
+  if (!D.proofs.length) { $('mine').innerHTML = '<p>No stars from this device yet. <a href="../ceremony/">Start with the ceremony</a>, or add a thumbs up from the guide.</p>'; }
   else { let h = ''; for (const p of D.proofs) { const ok = await Merkle.verify(p.hash, p.path, D.root);
       h += `<div class="star" data-seq="${p.seq}"><div><b>#${p.seq} · ${esc(KIND[p.kind] || p.kind)}</b> ${DP.sigil(p.hash)}<div class="hash" style="opacity:.7">${p.hash}</div></div><div class="micro ${ok ? 'ok' : 'bad'}">${ok ? '✓ under the root' : '✗ not under the root'} · ${p.path.length} hashes</div></div>`; }
     $('mine').innerHTML = h; document.querySelectorAll('.star').forEach(e => e.onclick = () => showProof(D.proofs.find(p => p.seq === +e.dataset.seq))); }

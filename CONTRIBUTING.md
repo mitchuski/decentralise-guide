@@ -11,7 +11,7 @@ submit for reading.
 
 ## By pull request
 
-For a change to the presentation, the reading, or the code:
+For a change to the guide, the reading, or the code:
 
 1. Fork the repository and make your change on a branch.
 2. Run it: `node serve.mjs`, then open `http://127.0.0.1:8788/`. No install step is needed.

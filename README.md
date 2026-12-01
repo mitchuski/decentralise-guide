@@ -17,7 +17,7 @@ own chain.
 | path | what |
 |---|---|
 | `/` | home: the live star, what happens to a contribution, the seven ways the thesis is told |
-| `/guide/` | the presentation. One scene at a time; arrows move, `R` opens "read more", `O` shows every scene, `F` goes fullscreen |
+| `/guide/` | the guide. One scene at a time; arrows move, `R` opens "read more", `O` shows every scene, `F` goes fullscreen |
 | `/reading/` | the required text: *From Privacy is Value to Proof of Agentic Work* |
 | `/prepare/`, `/prepare.md` | the week before: one line a person gives their own AI, and seven stops it walks them through |
 | `/ceremony/` | make a key on your own machine, sign one note, set your terms |
@@ -62,7 +62,7 @@ and a single node witnesses the order of the chain.
 
 ## Contributing
 
-See [CONTRIBUTING.md](CONTRIBUTING.md). The quickest way in is the "Request for guidance" scene of the presentation,
+See [CONTRIBUTING.md](CONTRIBUTING.md). The quickest way in is the "Request for guidance" scene of the guide,
 which is kept open for guidance on legal-tech and epistemic governance: add an entry to `public/guidance.json` and
 open a pull request.
 
@@ -70,7 +70,7 @@ open a pull request.
 
 - **The site** (the code: `src/`, `serve.mjs`, `pi/`, `e2e.mjs`, and the scripts and pages under `public/`) is under
   the [Apache License 2.0](LICENSE).
-- **The writing and drawings** (the presentation's text and pictures, the reading, the preparation guide and the work
+- **The writing and drawings** (the guide's text and pictures, the reading, the preparation guide and the work
   notes) are under [Creative Commons Attribution 4.0](LICENSE-CC-BY-4.0.txt). Credit "Decentralise, Mitchell Travers
   and contributors" and link to this repository.
 - **Third-party files keep their own licences:** the fonts in `public/fonts` (SIL Open Font License) and the QR
