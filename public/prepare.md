@@ -28,7 +28,7 @@ whenever they say so.
 | 4 | `homework` | Their homework is a 500 to 700 word page on the course wiki, *Where does the decision live?* Be their sparring partner. They write it; you do not. | yes |
 | 5 | `model` | They need a laptop with about 8 GB free and one small model that runs on it. Help them install one (Ollama or llama.cpp with a small open-weights model), run it over a page of their own notes, then turn the wifi off and confirm it still answers. | yes |
 | 6 | `proverb` | Help them compress one idea from the term into a proverb of twelve words or fewer. Offer no wording of your own until they have tried twice. If they want it on the class guide, submit it (see below). | yes |
-| 7 | `ready` | Check the list: laptop charged, model installed, homework posted, the six readings at least opened. Tell them what happens first on the day: the key ceremony at `BASE/ceremony/`. | yes |
+| 7 | `ready` | Check the list: laptop charged, model installed, homework posted, the six readings at least opened. Tell them how the day runs: one story in seven chapters, told in the morning and done in the afternoon on their own laptop, with one proverb for each chapter and a poem made from them at the end. `BASE/guide/#the-story` shows it. | yes |
 
 ## The mark (do this once, at stop 1, if they want stars)
 

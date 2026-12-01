@@ -44,6 +44,21 @@ const dropped = m.hashes.filter((_, i) => i !== m.proofs[0].seq); t('dropping a 
 const c = await get('/api/chain'); let ok = true, prev = '0'.repeat(64);
 for (const l of c.links) { if (l.prev !== prev || l.hash !== await hex([l.prev, l.leaf, l.mark, l.seq].join('|'))) ok = false; prev = l.hash; } t('chain links verify in order', ok, c.length + ' links');
 t('no content in the chain', !JSON.stringify(c.links).includes('my first note'));
+// 10b a vouch: a proverb with its chapter, given a thumbs up by someone else
+r = await post('/api/submit', { kind: 'proverb', text: 'Keep the discard pile, test ' + Math.random(), mark, chapter: 2 }); const pv = r.d.link; t('a proverb carries its chapter', r.status === 200 && pv.kind === 'proverb' && pv.chapter === 2);
+r = await post('/api/vouch', { mark: other, seq: pv.seq }); t('someone else can vouch with only a mark', r.status === 200 && r.d.link.kind === 'vouch' && r.d.link.of === pv.seq && r.d.signed === false);
+r = await post('/api/vouch', { mark: other, seq: pv.seq }); t('vouching twice for the same star adds nothing', r.d.already === true);
+r = await post('/api/vouch', { mark, seq: pv.seq }); t('nobody can vouch for their own proverb', r.status === 400, r.d.error);
+const third = await hex('mark|third-' + Math.random()), fourth = await hex('mark|fourth-' + Math.random());
+r = await post('/api/vouch', { mark: third, seq: pv.seq, pub, sig: await sign('vouch|' + pv.hash + '|' + third) }); t('a vouch signed with a ceremony key is checked and marked signed', r.status === 200 && r.d.signed === true);
+r = await post('/api/vouch', { mark: fourth, seq: pv.seq, pub, sig: await sign('vouch|' + pv.hash + '|' + third) }); t('a signature made for another mark is refused', r.status === 400);
+r = await post('/api/vouch', { mark: fourth, seq: 0 }); t('the genesis cannot be vouched for', r.status === 404);
+const evd = await get('/api/evidence?mark=' + mark); t("vouches show in the speaker's evidence", evd.links.filter(l => l.kind === 'vouch' && l.of === pv.seq && l.by === 'other').length === 2);
+const vq = await get('/api/vouch?seq=' + pv.seq); t('a star reports its vouches, without its text', vq.vouches === 2 && vq.signed === 1 && !JSON.stringify(vq).includes('discard'));
+// 10c the poem: made from proverbs, its star says which
+r = await post('/api/submit', { kind: 'poem', text: 'Keep the pile\nand keep the key', mark: third, uses: [pv.seq, 0, 999999, pv.seq] }); t('a poem records the proverb stars it used, and only real ones', r.status === 200 && JSON.stringify(r.d.link.uses) === JSON.stringify([pv.seq]));
+const evp = await get('/api/evidence?mark=' + mark); t("a poem built with someone's proverb shows in their evidence", evp.links.some(l => l.kind === 'poem' && (l.uses || []).includes(pv.seq)));
+const vq2 = await get('/api/vouch?seq=' + pv.seq); t('a proverb star reports the poems made with it', vq2.usedInPoems === 1);
 // 11 keeper needs the key
 r = await post('/api/keeper/state', {}); t('gate desk refuses without the key', r.status === 401);
 console.log(`\n${pass} passed, ${fail} failed`); process.exit(fail ? 1 : 0);

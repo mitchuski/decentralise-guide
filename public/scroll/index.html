@@ -31,7 +31,7 @@
 </div>
 <script>
 const esc = s => String(s).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c])), BLOCK = 42;
-const KIND = {prep: 'preparing', genesis: 'the guide begins', note: 'a signed first note', terms: 'terms set', 'terms-facilitators': "the facilitators' terms", thumb: 'a thumbs up', witness: 'witnessed in the room', proverb: 'a proverb', poem: 'a poem', guide: 'a guide', voice: 'a voice note', share: 'shared with the gate desk', claim: 'a claim', meet: 'a meeting'};
+const KIND = {prep: 'preparing', genesis: 'the guide begins', note: 'a signed first note', terms: 'terms set', 'terms-facilitators': "the facilitators' terms", thumb: 'a thumbs up', witness: 'witnessed in the room', proverb: 'a proverb', poem: 'a poem', guide: 'a guide', voice: 'a voice note', share: 'shared with the gate desk', claim: 'a claim', meet: 'a meeting', vouch: 'a thumbs up for a star'};
 (async () => {
   const out = []; let since = 0;
   try { for (let i = 0; i < 60; i++) { const d = await (await fetch(DP.u('/api/chain?since=' + since), {cache: 'no-store'})).json(); out.push(...d.links); since += d.links.length; if (!d.links.length || since >= d.length) break; } }

@@ -12,6 +12,7 @@ What we may do with anything you make on this site today:
 4. Publish. A proverb, poem or guide you submit is shown on the shared node only after one of us approves it at the gate desk. We publish it outside the class only if you turned "publish" on.
 5. Train. We do not use anything from this session to train or tune a model unless you turned "train on" on. Nothing is sent to a hosted model by this site at any point.
 6. Withdraw. You can change your terms at any time and the latest ones govern. Ask either of us to hide something you submitted and we will. What we cannot do: remove a hash from the chain. The hash shows that something was submitted; it does not show what it was.
+7. Vouch and poem. A thumbs up you give to someone else's proverb, and a poem you make from proverbs, are recorded like everything else: as hashes. A poem's entry also lists the numbers of the proverb entries it was made from. We show a poem on the shared node only after one of us approves it at the gate desk, like a proverb.
 
 What stays true whatever you choose:
 

@@ -143,6 +143,7 @@ function merkleProof(levels, i) { const path = []; for (let d = 0; d < levels.le
 const MERKLE_RULE = 'leaf = sha256("leaf|" + linkHash); node = sha256("node|" + left + "|" + right); a node with no partner moves up unchanged; leaves are the link hashes of the chain, in order';
 // the terms a participant sets before anything of theirs is recorded: every one is "no" until they choose otherwise
 const TERMS = ['record', 'retain', 'transcribe', 'publish', 'train'];
+const VOUCHABLE = ['proverb', 'poem', 'guide', 'voice', 'note']; // what a thumbs up from someone else can stand behind
 const PREP = ['arrive', 'reading', 'question', 'homework', 'model', 'proverb', 'ready']; // the seven stops of the week before (public/prepare.md)
 const termsOf = (chain, mark) => { for (let i = chain.length - 1; i >= 0; i--) if (chain[i].kind === 'terms' && chain[i].mark === mark && chain[i].terms) return chain[i].terms; return null; };
 const unb64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
@@ -209,10 +210,10 @@ async function api(req, env, path, body) {
   // one person's evidence: their stars (same mark) in order, chained into a root anyone can recompute
   if (path === '/api/evidence' && req.method === 'GET') {
     const mark = url.searchParams.get('mark'); if (!isMark(mark)) return json({ error: 'Give a mark.' }, 400);
-    const chain = await chainOf(env), mine = chain.filter(l => l.mark === mark || l.meet === mark);
+    const chain = await chainOf(env), mine = chain.filter(l => l.mark === mark || l.meet === mark || l.vouched === mark || (l.usedOf || []).includes(mark));
     let root = '0'.repeat(64); for (const l of mine) root = await hex(root + '|' + l.hash);
     return json({ guide: GUIDE(env).name, nights: [...new Set(mine.map(l => l.event).filter(Boolean))].map(e => (EV[e] || {}).name || e), mark, stars: mine.length, root, rule: 'root = sha256(root + "|" + hash), from 64 zeros, over these links in order',
-      links: mine.map(l => ({ seq: l.seq, kind: l.kind, at: l.at, hash: l.hash, event: l.event, room: l.room, did: l.did })), genesis: chain[0].hash, chainLength: chain.length, chainHead: chain[chain.length - 1].hash });
+      links: mine.map(l => ({ seq: l.seq, kind: l.kind, at: l.at, hash: l.hash, event: l.event, room: l.room, did: l.did, chapter: l.chapter, of: l.of, uses: l.uses, by: l.kind === 'vouch' ? (l.mark === mark ? 'me' : 'other') : undefined })), genesis: chain[0].hash, chainLength: chain.length, chainHead: chain[chain.length - 1].hash });
   }
 
   if (path === '/api/chain' && req.method === 'GET') {
@@ -224,7 +225,7 @@ async function api(req, env, path, body) {
   // and, for one mark, an inclusion proof for each of its stars
   if (path === '/api/merkle' && req.method === 'GET') {
     const chain = await chainOf(env), hashes = chain.map(l => l.hash), levels = await merkleLevels(hashes), mark = url.searchParams.get('mark');
-    const mine = isMark(mark) ? chain.filter(l => l.mark === mark || l.meet === mark) : [];
+    const mine = isMark(mark) ? chain.filter(l => l.mark === mark || l.meet === mark || l.vouched === mark || (l.usedOf || []).includes(mark)) : [];
     return json({ guide: GUIDE(env).name, rule: MERKLE_RULE, count: hashes.length, root: levels[levels.length - 1][0], depth: levels.length - 1, genesis: chain[0].hash, head: chain[chain.length - 1].hash,
       hashes: hashes.length <= 5000 ? hashes : undefined, kinds: hashes.length <= 5000 ? chain.map(l => l.kind) : undefined,
       proofs: mine.map(l => ({ seq: l.seq, kind: l.kind, at: l.at, hash: l.hash, path: merkleProof(levels, l.seq) })) });
@@ -290,6 +291,40 @@ async function api(req, env, path, body) {
     return link ? json({ ok: true, link, witnessed: !!seen, expired: !!body.w && !seen }) : json({ error: 'The chain is full tonight.' }, 503);
   }
 
+  // ---- a vouch: a thumbs up given to someone else's proverb, on its own star ----
+  // Like the first trust task, it needs nothing but a mark. Whoever vouches says: I heard this, and I stand behind it.
+  // If their device holds a key from the ceremony, the vouch is signed with it ("vouch|<the star's hash>|<their mark>")
+  // and the signature is checked; if they could see the room's screen, it is marked as given in the room.
+  // Nobody can vouch for their own star, and each mark can vouch for a given star once.
+  if (path === '/api/vouch' && req.method === 'POST') {
+    if (!isMark(body.mark)) return json({ error: 'Open the page again to make your mark.' }, 400);
+    if (await limited(env, req)) return json({ error: 'Slow down a moment, then try again.' }, 429);
+    const chain = await chainOf(env), seq = Number(body.seq), target = Number.isInteger(seq) ? chain[seq] : null;
+    if (!target || !VOUCHABLE.includes(target.kind)) return json({ error: 'That star is not something to vouch for. Check the number.' }, 404);
+    if (target.mark === body.mark) return json({ error: 'That one is yours: a vouch has to come from someone else.' }, 400);
+    const had = chain.find(l => l.kind === 'vouch' && l.mark === body.mark && l.ref === target.hash);
+    if (had) return json({ ok: true, already: true, link: had, of: target.seq });
+    const pub = body.pub || null, sig = String(body.sig || ''); let signed = null;
+    if (pub || sig) {
+      if (!pub || pub.kty !== 'EC' || pub.crv !== 'P-256' || !/^[A-Za-z0-9_-]{40,50}$/.test(String(pub.x || '')) || !/^[A-Za-z0-9_-]{40,50}$/.test(String(pub.y || '')) || !/^[A-Za-z0-9+/=]{80,100}$/.test(sig)) return json({ error: 'Send a P-256 public key and a signature, or neither.' }, 400);
+      let ok = false;
+      try { const k = await crypto.subtle.importKey('jwk', { kty: 'EC', crv: 'P-256', x: pub.x, y: pub.y }, { name: 'ECDSA', namedCurve: 'P-256' }, false, ['verify']);
+        ok = await crypto.subtle.verify({ name: 'ECDSA', hash: 'SHA-256' }, k, unb64(sig), new TextEncoder().encode('vouch|' + target.hash + '|' + body.mark)); } catch (e) {}
+      if (!ok) return json({ error: 'The signature does not match that star and your key.' }, 400);
+      signed = { key: await hex('key|' + pub.x + '|' + pub.y), pub: { x: pub.x, y: pub.y }, sig };
+    }
+    const seen = body.w && await witnessOk(env, target.event || ev, body.w), place = seen ? (events(env)[target.event || ev] || {}).place || '' : '';
+    const link = await addLink(env, target.event || ev, 'vouch', { ref: target.hash, ...(signed ? { key: signed.key } : {}) }, body.mark, null, { ref: target.hash, of: target.seq, vouched: target.mark, ...(signed || {}), ...(seen ? { place } : {}) });
+    return link ? json({ ok: true, link, of: target.seq, signed: !!signed, witnessed: !!seen }) : json({ error: 'The chain is full.' }, 503);
+  }
+  // one star, by number: its hash and chapter, and how many have vouched for it. Never its text.
+  if (path === '/api/vouch' && req.method === 'GET') {
+    const chain = await chainOf(env), seq = Number(url.searchParams.get('seq')), target = Number.isInteger(seq) ? chain[seq] : null;
+    if (!target || !VOUCHABLE.includes(target.kind)) return json({ error: 'That star is not something to vouch for. Check the number.' }, 404);
+    const v = chain.filter(l => l.kind === 'vouch' && l.ref === target.hash);
+    return json({ seq: target.seq, kind: target.kind, hash: target.hash, at: target.at, chapter: target.chapter || 0, mark: target.mark, vouches: v.length, usedInPoems: chain.filter(l => l.kind === 'poem' && (l.uses || []).includes(target.seq)).length, signed: v.filter(l => l.sig).length, inTheRoom: v.filter(l => l.place !== undefined).length });
+  }
+
   // ---- the Meet Rite: two phones, two yeses, one edge. A scan is a meeting; an edge needs both to agree. ----
   if (path === '/api/meet/open' && req.method === 'POST') {
     if (!isMark(body.mark)) return json({ error: 'Open the page again to make your mark.' }, 400);
@@ -332,7 +367,12 @@ async function api(req, env, path, body) {
     const place = kind === 'guide' ? clean(body.place, 60) : '', fm = !!body.fm;
     queue.push({ id: Date.now() * 100 + Math.floor(Math.random() * 100), kind, title: kind === 'proverb' ? '' : title, text, by, place, fm, event: ev, at: new Date().toISOString() });
     await save(env, Q, queue);
-    const link = await addLink(env, ev, kind, { title, text, by, place }, body.mark, body.sealed, fm ? { fm: true } : null);
+    const chapter = kind === 'proverb' && Number.isInteger(body.chapter) && body.chapter >= 1 && body.chapter <= 7 ? body.chapter : 0; // which chapter of the day it compresses
+    // a poem can say which proverb stars it was made from: its own author's, or other people's. Only real proverb stars are kept.
+    let uses = [], usedOf = [];
+    if (kind === 'poem' && body.uses) { const c0 = await chainOf(env), want = (Array.isArray(body.uses) ? body.uses : String(body.uses).split(/[^0-9]+/)).map(Number).filter(n => Number.isInteger(n) && n > 0);
+      uses = [...new Set(want)].filter(n => c0[n] && c0[n].kind === 'proverb').slice(0, 40); usedOf = [...new Set(uses.map(n => c0[n].mark).filter(m => m && m !== body.mark))]; }
+    const link = await addLink(env, ev, kind, { title, text, by, place }, body.mark, body.sealed, { ...(fm ? { fm: true } : {}), ...(chapter ? { chapter } : {}), ...(uses.length ? { uses, usedOf } : {}) });
     return json({ ok: true, held: true, link });
   }
 

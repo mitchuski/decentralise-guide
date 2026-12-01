@@ -34,7 +34,7 @@
 @media(max-width:980px){.ways{grid-template-columns:repeat(2,1fr)}}
 .prep{display:grid;grid-template-columns:1.3fr .7fr;gap:26px;align-items:center;margin-top:54px;border:1.5px solid var(--blue);border-radius:6px;padding:24px}
 .prep h2{font-size:clamp(30px,3.6vw,48px);margin:6px 0 8px}.prep p{margin:0 0 14px;font-size:18px;color:#D8D2C4}
-.cmdline{display:flex;gap:10px;flex-wrap:wrap}.cmdline code{flex:1;min-width:240px;font-family:var(--mono);font-size:15px;background:var(--cream);color:var(--ink);border-radius:5px;padding:11px 14px}
+.prep>*{min-width:0}.cmdline code{overflow-wrap:anywhere}.cmdline{display:flex;gap:10px;flex-wrap:wrap}.cmdline code{flex:1;min-width:240px;font-family:var(--mono);font-size:15px;background:var(--cream);color:var(--ink);border-radius:5px;padding:11px 14px}
 .pstops{display:flex;flex-wrap:wrap;gap:8px;text-decoration:none}.pstops span{font-family:var(--mono);font-size:13px;font-weight:700;text-transform:uppercase;border:1px solid var(--lineD);border-radius:20px;padding:7px 12px}.pstops b{flex-basis:100%;font-family:var(--mono);font-size:13px;text-transform:uppercase;color:var(--pale);margin-top:6px}
 @media(max-width:980px){.prep{grid-template-columns:1fr}}
 .doors{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:14px;margin-top:54px}
@@ -65,7 +65,7 @@
       <div class="kicker" style="font-family:var(--head);font-size:clamp(22px,3vw,34px);letter-spacing:.02em">Don't Panic</div>
       <h1 style="font-size:clamp(34px,5.1vw,76px);line-height:1;white-space:nowrap">Governance<br>by<br><em>decentralisation</em></h1>
       <div style="font-family:var(--head);text-transform:uppercase;font-size:clamp(20px,2.4vw,34px);color:var(--pale);margin-top:10px">AI and human</div>
-      <p class="lede" style="margin-top:18px">What changes when you can ask an AI about your own writing without sending that writing anywhere? Private AI, a node the class shares, and how small groups come to trust each other and their machines.</p>
+      <p class="lede" style="margin-top:18px">Who governs what a group knows, and what is that worth? One group, one notebook, a story in two acts: private AI, a computer the class shares, and how small groups come to trust each other and their machines.</p>
       <div class="row" style="margin-top:18px"><a class="btn" href="guide/"><span style="color:var(--pale)">▶</span> The presentation</a><a class="btn alt" href="ceremony/"><span style="color:var(--pale)">✦</span> Make your key</a></div>
       <div class="micro" id="gate" style="margin-top:22px;color:var(--soft)"></div>
     </div>
@@ -101,21 +101,21 @@
   </div>
 
   <div class="day">
-    <h2>One thesis, told <em>seven ways</em></h2>
-    <p style="font-size:clamp(18px,1.6vw,22px);line-height:1.45;max-width:980px;margin:0 0 20px;color:#D8D2C4">Govern at the size where people can know each other. Give every person, and every agent, their own keys, their own terms, and a record of what they did. <a href="guide/#the-thesis" style="color:var(--pale)">The thesis →</a></p>
+    <h2>One group, one <em>notebook</em>, a story in two acts</h2>
+    <p style="font-size:clamp(18px,1.6vw,22px);line-height:1.45;max-width:980px;margin:0 0 20px;color:#D8D2C4">The group is you. The notebook is the semester of pages you wrote. <b>Act one, the governance of knowledge:</b> who governs what a group knows? <b>Act two, privacy is value:</b> what is it worth, and what keeps it worth something? Under all seven chapters: where does the decision live? <a href="guide/#the-story" style="color:var(--pale)">The story →</a></p>
     <div class="ways">
-      <a class="stop" href="guide/#why-these-readings"><b>1</b><i>The readings</i>Six texts, and where each one bites today</a>
-      <a class="stop" href="guide/#what-leaves"><b>2</b><i>The standards</i>Private AI, Trust Over IP, MyTerms, zero knowledge</a>
-      <a class="stop" href="guide/#privacy-is-value"><b>3</b><i>The method</i>Privacy is value, and proof of agentic work</a>
-      <a class="stop hot" href="guide/#heart-of-gold"><b>4</b><i>The Heart of Gold</i>Build the local system: node, keys, wiki, model, terms, gate, rules</a>
-      <a class="stop" href="guide/#cast-forward"><b>5</b><i>Casting forward</i>Science fiction as a way to govern</a>
-      <a class="stop" href="guide/#a-network-forms"><b>6</b><i>Private knowledge networks</i>Knowledge stays home; proofs travel</a>
-      <a class="stop" href="guide/#compression"><b>7</b><i>The thread</i>Compression is understanding, and it is privacy</a>
+      <a class="stop" href="guide/#we-wrote-this-together"><b>1</b><i>Act one · We wrote this together</i>Whose is it?</a>
+      <a class="stop" href="guide/#we-asked-an-ai"><b>2</b><i>We asked an AI about it</i>What left the room, and what got left out?</a>
+      <a class="stop" href="guide/#we-brought-it-home"><b>3</b><i>We brought it home</i>Who looks after it now?</a>
+      <a class="stop hot" href="guide/#someone-new-wants-in"><b>4</b><i>Act two · Someone new wants in</i>Who are they, and what did they agree to?</a>
+      <a class="stop" href="guide/#a-machine-did-the-work"><b>5</b><i>A machine did some of the work</i>How do we check it?</a>
+      <a class="stop" href="guide/#we-wrote-our-rules"><b>6</b><i>We wrote our rules, then someone left</i>Do the rules hold?</a>
+      <a class="stop" href="guide/#the-group-next-door"><b>7</b><i>The group next door did the same</i>What do we share with them?</a>
     </div>
     <div class="track" style="margin-top:18px">
-      <div class="seg am"><div class="micro">Morning</div><p>Readings, standards, the method.</p></div>
+      <div class="seg am"><div class="micro">Morning</div><p>Both acts, told: seven chapters.</p></div>
       <div class="seg mid"><div class="micro">Midday</div><p>Schneider, in three modes.</p></div>
-      <div class="seg pm"><div class="micro">Afternoon</div><p>Build a Heart of Gold, cast forward, write seven rules, and govern what you made.</p></div>
+      <div class="seg pm"><div class="micro">Afternoon</div><p>The seven chapters again, done by you on your own laptop.</p></div>
       <div class="seg end"><div class="micro">Close</div><p>What you leave with.</p></div>
     </div>
   </div>

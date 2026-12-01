@@ -53,7 +53,7 @@ const API = (window.DP && DP.api) || '';
 const b64 = u => { let s = ''; for (let i = 0; i < u.length; i += 8192) s += String.fromCharCode(...u.subarray(i, i + 8192)); return btoa(s); };
 const hexOf = async u8 => [...new Uint8Array(await crypto.subtle.digest('SHA-256', u8))].map(x => x.toString(16).padStart(2, '0')).join('');
 document.addEventListener('click', e => { if (e.target.id !== 'adopt-go') return; const ok = DP.adopt(document.getElementById('adopt').value); document.getElementById('adopt-msg').textContent = ok ? 'Done. Reloading…' : 'That is not a 48-character secret.'; if (ok) setTimeout(() => location.reload(), 700); });
-const NAME = {prep: 'Preparation', note: 'Signed first note', terms: 'Terms set', thumb: 'Star', voice: 'Voice note', share: 'Shared with the keeper', claim: 'Claim', meet: 'Meeting', proverb: 'Proverb', guide: 'Guide', poem: 'Poem'};
+const NAME = {prep: 'Preparation', note: 'Signed first note', terms: 'Terms set', thumb: 'Star', voice: 'Voice note', share: 'Shared with the keeper', claim: 'Claim', meet: 'Meeting', vouch: 'Thumbs up for a star', proverb: 'Proverb', guide: 'Guide', poem: 'Poem'};
 let MARK = '', LINKS = [], ALL = [];
 
 async function loadChain() { const out = []; let since = 0;
@@ -74,6 +74,8 @@ function render() {
   $('#list').innerHTML = LINKS.slice().reverse().map(l => {
     const tags = [l.as, l.where].filter(Boolean).join(' · '), when = (l.at || '').slice(0, 16).replace('T', ' ');
     let acts = '';
+    if (l.kind === 'proverb') { const n = ALL.filter(x => x.kind === 'vouch' && x.ref === l.hash).length; acts = `<div class="acts"><span class="ok">${l.chapter ? 'chapter ' + l.chapter + ' · ' : ''}${n} thumbs up from others · used in ${ALL.filter(x => x.kind === 'poem' && (x.uses || []).includes(l.seq)).length} poems</span> <a href="../chain/?star=${l.seq}" style="color:inherit">open its star →</a></div>`; }
+    if (l.kind === 'vouch') acts = `<div class="acts"><a href="../chain/?star=${l.of}" style="color:inherit">for star #${l.of} →</a></div>`;
     if (l.kind === 'voice') acts = `<div class="acts"><button data-act="play" data-v="${l.voice}">▶ Play</button><button data-act="dl" data-v="${l.voice}" data-s="${l.seq}">⬇ Download</button>${shared(l.voice) ? '<span class="ok">⇪ shared with the keeper</span>' : `<button class="share" data-act="share" data-v="${l.voice}">⇪ Share with the keeper</button>`}</div><audio id="a${l.seq}" controls style="display:none"></audio>`;
     return `<div class="it k-${esc(l.kind)}"><div class="row"><span>${NAME[l.kind] || esc(l.kind)}${l.secs ? ' · ' + l.secs + ' s' : ''}${tags ? ' · ' + esc(tags) : ''}</span><span>#${l.seq} · ${DP.sigil(l.hash)}</span></div><div class="meta">${esc(l.event || '')} · ${when}</div>${acts}</div>`;
   }).join('') || '<div class="empty">Nothing from this phone yet. Give a thumbs up or record a voice note in the guide, and it appears here.</div>';
