@@ -44,6 +44,11 @@
 .seal{margin:6px 0 18px;padding:10px 14px;border:1px solid rgba(232,200,115,.45);border-radius:4px;color:#e8c873;font-family:var(--mono);font-size:12.5px;text-transform:uppercase;word-break:break-all}
 .open{margin:6px 0 18px;padding:10px 14px;border:1px dashed var(--lineD);border-radius:4px;color:var(--soft);font-family:var(--mono);font-size:12.5px;text-transform:uppercase}
 @media(max-width:640px){.ln{grid-template-columns:40px 1fr}.ln .sg{grid-column:2}.ln .w{grid-column:1/-1}.ln .t{grid-column:1/-1}}
+.tabs .sw{margin-left:auto;align-self:center;font-family:var(--mono);font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;background:none;border:1.5px solid var(--lineD);color:var(--pale);border-radius:20px;padding:6px 12px;cursor:pointer}.tabs .sw b{color:var(--cream)}
+.as-sig{font-size:15px;letter-spacing:.04em;text-transform:none}.as-hash{font-family:var(--mono);text-transform:none;word-break:break-all;display:none}
+body.hashes .as-sig{display:none}body.hashes .as-hash{display:inline}
+.ln .w small{display:none}body.hashes .ln .w small{display:block}body.hashes .ln .sg,body.hashes .ln .w .sp{display:none}
+body.hashes .ln{grid-template-columns:54px 1fr auto}
 </style>
 <script src="../mark.js"></script>
 <script src="../merkle.js"></script>
@@ -55,7 +60,7 @@
   <div class="kicker">The class record · it fills as you add to it</div>
   <h1>The <em>scroll</em></h1>
   <p class="lede" style="margin-top:16px;max-width:980px">The class record, read two ways. By week: what you made, and who stands behind it. In order: every star as it was made, hashes only. Endorse what you stand behind: that is how the connections between you are made.</p>
-  <div class="tabs"><button class="tab on" data-tab="weeks">By week</button><button class="tab" data-tab="order">In order</button></div>
+  <div class="tabs"><button class="tab on" data-tab="weeks">By week</button><button class="tab" data-tab="order">In order</button><button class="sw" id="sw" title="Name each star by its sigil or by its hash"></button></div>
   <div id="weeks">
   <p class="note" style="max-width:980px">Each author chose whether the words are shown. A dashed edge means the words are private: the star is real, and you can endorse it because you know who made it or heard it said aloud. Every endorsement is a link on the class record and adds a ring and a moon to that star. You cannot endorse your own, and an endorsement cannot be taken back.</p>
   <div class="sum"><span class="micro" id="count">Looking along the shore…</span><a class="btn small alt" href="../workspace/" style="margin-left:auto">Add to it from your workspace</a></div>
@@ -63,7 +68,7 @@
   <div id="shore"></div>
   </div>
   <div id="order" style="display:none">
-    <p class="note" style="margin-top:20px">Every star on the class chain, in the order it was made. Hashes only: what is behind a star stays with the one who made it. Every 42 links seal as a block. A gold dot marks your own.</p>
+    <p class="note" style="margin-top:20px">Every star on the class chain, in the order it was made. No words here: each star is named by its sigil, or by the hash the sigil is drawn from. Switch between them above. What is behind a star stays with the one who made it. Every 42 links seal as a block. A gold dot marks your own.</p>
     <div class="micro" id="sum" style="color:var(--soft)"></div>
     <div class="hash" id="root" style="margin:10px 0 22px;color:var(--pale)"></div>
     <div id="list"><p class="note">Reading the chain…</p></div>
@@ -90,7 +95,7 @@ function card(x, fresh, words) {
   const body = x.priv ? (x.own && words[x.seq] != null ? esc(words[x.seq]) : `<span class="hidden">A ${kind} whose words its author keeps private.</span>`)
     : (x.kind === 'poem' && x.title && !/^Week \d+$/.test(x.title) ? `<span class="t">${esc(x.title)}</span>` : '') + esc(x.text);
   const act = x.own ? '<span>yours</span>' : x.endorsedByMe ? '<span class="ring">you endorsed this</span>' : `<button class="en" data-en="${x.seq}">◎ Endorse</button>`;
-  return `<div class="${cls}"><p>${body}</p><div class="k"><span>${kind}</span><a href="../chain/?star=${x.seq}">star #${x.seq}</a>${x.priv ? `<span>🔒 words private${x.own ? ' · only you see them' : ''}</span>` : ''}${n ? `<span class="ring">◎ ${n} ${n === 1 ? 'endorsement' : 'endorsements'}</span>` : ''}${act}</div></div>`;
+  return `<div class="${cls}"><p>${body}</p><div class="k"><span>${kind}</span><a href="../chain/?star=${x.seq}">star #${x.seq}</a>${x.hash ? `<span class="as-sig" title="${x.hash}">${DP.sigil(x.hash)} ${esc(DP.spell(x.hash))}</span><span class="as-hash">${x.hash}</span>` : ''}${x.priv ? `<span>🔒 words private${x.own ? ' · only you see them' : ''}</span>` : ''}${n ? `<span class="ring">◎ ${n} ${n === 1 ? 'endorsement' : 'endorsements'}</span>` : ''}${act}</div></div>`;
 }
 
 function section(id, num, title, sub, items, thumbs, fresh, words) {
@@ -142,13 +147,15 @@ async function ledger() { if (ledgerDone) return; ledgerDone = true;
   document.getElementById('root').textContent = 'class root ' + root;
   let h = '', fold = '0'.repeat(64);
   for (let i = 0; i < out.length; i++) { const l = out[i], genesisOfSession = l.kind === 'genesis' && l.genesis && l.genesis.event; fold = await Merkle.hex(fold + '|' + l.hash);
-    h += `<div class="ln ${l.mark && l.mark === me ? 'me' : ''}"><span class="n">#${l.seq}</span><span class="sg">${DP.sigil(l.hash)}</span><span class="w">${esc(genesisOfSession ? 'the session opens' : KIND[l.kind] || l.kind)}${l.step ? ': ' + esc(l.step) : ''} · ${esc(DP.spell(l.hash))}<small>${l.hash}</small></span><span class="t">${esc(new Date(l.at).toLocaleString('en-GB', {day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit'}))}</span></div>`;
+    h += `<div class="ln ${l.mark && l.mark === me ? 'me' : ''}"><span class="n">#${l.seq}</span><span class="sg">${DP.sigil(l.hash)}</span><span class="w">${esc(genesisOfSession ? 'the session opens' : KIND[l.kind] || l.kind)}${l.step ? ': ' + esc(l.step) : ''}<span class="sp"> · ${esc(DP.spell(l.hash))}</span><small>${l.hash}</small></span><span class="t">${esc(new Date(l.at).toLocaleString('en-GB', {day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit'}))}</span></div>`;
     if ((i + 1) % BLOCK === 0) { h += `<div class="seal">Block ${(i + 1) / BLOCK} sealed · links #${i + 1 - BLOCK} to #${i} · root ${fold}</div>`; fold = '0'.repeat(64); } }
   const left = BLOCK - (out.length % BLOCK); if (out.length % BLOCK) h += `<div class="open">Open block · ${left} more link${left === 1 ? '' : 's'} until it seals</div>`;
   document.getElementById('list').innerHTML = h; }
 function tab(t) { document.querySelectorAll('.tab').forEach(x => x.classList.toggle('on', x.dataset.tab === t)); $('weeks').style.display = t === 'weeks' ? '' : 'none'; $('order').style.display = t === 'order' ? '' : 'none'; if (t === 'order') ledger().catch(() => { ledgerDone = false; }); }
 document.querySelector('.tabs').addEventListener('click', e => { const x = e.target.closest('[data-tab]'); if (x) { tab(x.dataset.tab); history.replaceState(null, '', x.dataset.tab === 'order' ? '#order' : '#'); } });
 if (location.hash === '#order') tab('order');
+const sw = on => { document.body.classList.toggle('hashes', on); $('sw').innerHTML = on ? 'sigils · <b>hashes</b>' : '<b>sigils</b> · hashes'; try { localStorage.setItem('scroll:hashes', on ? '1' : '0'); } catch (e) {} };
+sw((() => { try { return localStorage.getItem('scroll:hashes') === '1'; } catch (e) { return false; } })()); $('sw').onclick = () => sw(!document.body.classList.contains('hashes'));
 (async () => { try { WEEKS = (await (await fetch('../weeks.json', { cache: 'no-store' })).json()).weeks; } catch (e) {} const m = /^#w(\d+)$/.exec(location.hash); if (m) filter = 'w' + m[1]; await tick(); setInterval(tick, 6000); })();
 </script>
 </body>

@@ -222,7 +222,7 @@ async function api(req, env, path, body) {
   if (path === '/api/scroll' && req.method === 'GET') {
     const chain = await chainOf(env), list = (await load(env, 'approved')).filter(x => !x.hidden && x.kind !== 'guide' && x.seq != null), vouches = {}, thumbs = {}, me = url.searchParams.get('mark'), mineV = new Set();
     chain.forEach(l => { if (l.kind === 'vouch' && l.of != null) { vouches[l.of] = (vouches[l.of] || 0) + 1; if (l.mark === me) mineV.add(l.of); } else if (l.kind === 'thumb' && l.week) thumbs[l.week] = (thumbs[l.week] || 0) + 1; });
-    return json({ stars: Math.max(0, chain.length - 1), thumbs, entries: list.map(x => ({ kind: x.kind, title: x.priv ? '' : x.title || '', text: x.priv ? '' : x.text, priv: !!x.priv, seq: x.seq, at: x.at, week: x.week || 0, chapter: x.chapter || 0, endorsements: vouches[x.seq] || 0, own: isMark(me) && (chain[x.seq] || {}).mark === me, endorsedByMe: mineV.has(x.seq) })) });
+    return json({ stars: Math.max(0, chain.length - 1), thumbs, entries: list.map(x => ({ kind: x.kind, title: x.priv ? '' : x.title || '', text: x.priv ? '' : x.text, priv: !!x.priv, seq: x.seq, hash: x.hash || (chain[x.seq] || {}).hash || '', at: x.at, week: x.week || 0, chapter: x.chapter || 0, endorsements: vouches[x.seq] || 0, own: isMark(me) && (chain[x.seq] || {}).mark === me, endorsedByMe: mineV.has(x.seq) })) });
   }
 
   if (path === '/api/chain' && req.method === 'GET') {
