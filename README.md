@@ -19,7 +19,7 @@ own chain.
 | `/` | home: the live star, what happens to a contribution, the seven ways the thesis is told |
 | `/references/` | the guide set out as a paper: abstract, structure, every reference numbered, an index of authors |
 | `/guide/` | the guide. One scene at a time; arrows move, `R` opens "read more", `O` shows every scene, `F` goes fullscreen |
-| `/reading/` | the required text: *From Privacy is Value to Proof of Agentic Work* |
+| `/reading/` | an optional text: *From Privacy is Value to Proof of Agentic Work* (the one required reading is Freeman, linked from the guide) |
 | `/prepare/`, `/prepare.md` | the week before: one line a person gives their own AI, and seven stops it walks them through |
 | `/ceremony/` | make a key on your own machine, sign one note, set your terms |
 | `/chain/`, `/scroll/`, `/towel/` | the star, every star in order, and your own page |

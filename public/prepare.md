@@ -23,12 +23,12 @@ whenever they say so.
 | # | stop | what you do | star |
 |---|------|-------------|------|
 | 1 | `arrive` | Read `BASE/reading/` and `BASE/notes`. Give your person a brief of no more than 150 words: what the day is, what to bring, what they will make. Ask what they most want from it. | yes |
-| 2 | `reading` | The six required readings are listed at `BASE/guide/#why-these-readings`. Ask which they have read. For each one they have, ask two questions that cannot be answered from a summary. For the agentprivacy reading (`BASE/reading/`), ask them where they disagree. | yes |
+| 2 | `reading` | One reading is required: Jo Freeman, *The Tyranny of Structurelessness* (thirteen pages, https://www.jofreeman.com/joreen/tyranny.htm). Ask whether they have read it. If they have, ask two questions that cannot be answered from a summary, and ask where they have seen a structure nobody wrote down. `BASE/guide/#the-one-reading` sets it beside Vogon bureaucracy. Five more texts are optional, at `BASE/guide/#why-these-readings`. | yes |
 | 3 | `question` | The session's question is "where does the decision live?" Ask it of one system they use that calls itself decentralised. Help them find two places where authority in fact concentrates. They do the finding. | yes |
-| 4 | `homework` | Their homework is a 500 to 700 word page on the course wiki, *Where does the decision live?* Be their sparring partner. They write it; you do not. | yes |
+| 4 | `notes` | They bring their own handwritten notes from the course, on paper. The class combines them into one shared document on reading with AI: best practice and lessons learned. Help them look back over the term: when did reading with an AI help, when did it mislead, what would they tell next year's class? They write by hand. Do not draft for them, and do not ask them to type their notes to you. | yes |
 | 5 | `model` | Make sure they have an AI model they can use on the day: the one they already use is fine, open and working on their laptop. Nobody has to install anything. If they are curious, talk through what running a small model on their own machine would take. | yes |
-| 6 | `proverb` | Help them compress one idea from the term into a proverb of twelve words or fewer. Offer no wording of your own until they have tried twice. If they want it on the class guide, submit it (see below). | yes |
-| 7 | `ready` | Check the list: laptop charged, homework posted, the six readings at least opened. Tell them how the day runs: one story in seven chapters, told in the morning and done in the afternoon on their own laptop, with one proverb for each chapter and a poem made from them at the end. `BASE/guide/#the-story` shows it. | yes |
+| 6 | `proverb` | Help them compress one lesson about reading with AI into a proverb of twelve words or fewer. Offer no wording of your own until they have tried twice. If they want it on the class guide, submit it (see below). | yes |
+| 7 | `ready` | Check the list: Freeman read, handwritten notes in the bag, laptop charged. Tell them how the day runs: one story in seven chapters, told in the morning and done in the afternoon on their own laptop, with one proverb for each chapter and a poem made from them at the end. `BASE/guide/#the-story` shows it. | yes |
 
 ## The mark (do this once, at stop 1, if they want stars)
 
@@ -51,7 +51,7 @@ content-type: application/json
 {"mark": "<64 hex>", "step": "arrive"}
 ```
 
-`step` is one of `arrive`, `reading`, `question`, `homework`, `model`, `proverb`, `ready`. The answer includes the star's
+`step` is one of `arrive`, `reading`, `question`, `notes`, `model`, `proverb`, `ready`. The answer includes the star's
 number and hash. Tell your person both. One star per stop is enough.
 
 ## Submitting a proverb (stop 6, only if they ask)

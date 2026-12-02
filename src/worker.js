@@ -144,7 +144,7 @@ const MERKLE_RULE = 'leaf = sha256("leaf|" + linkHash); node = sha256("node|" + 
 // the terms a participant sets before anything of theirs is recorded: every one is "no" until they choose otherwise
 const TERMS = ['record', 'retain', 'transcribe', 'publish', 'train'];
 const VOUCHABLE = ['proverb', 'poem', 'guide', 'voice', 'note']; // what a thumbs up from someone else can stand behind
-const PREP = ['arrive', 'reading', 'question', 'homework', 'model', 'proverb', 'ready']; // the seven stops of the week before (public/prepare.md)
+const PREP = ['arrive', 'reading', 'question', 'notes', 'model', 'proverb', 'ready']; // the seven stops of the week before (public/prepare.md)
 const termsOf = (chain, mark) => { for (let i = chain.length - 1; i >= 0; i--) if (chain[i].kind === 'terms' && chain[i].mark === mark && chain[i].terms) return chain[i].terms; return null; };
 const unb64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
 const aProverb = approved => { const pool = approved.filter(x => x.kind === 'proverb' && !x.hidden).map(x => x.text), p = pool.length ? pool : DEFAULT_PROVERBS; return p[Math.floor(Math.random() * p.length)]; };
