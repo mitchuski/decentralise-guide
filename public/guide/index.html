@@ -81,6 +81,7 @@ body.reader .tl{grid-template-columns:1fr;gap:16px}body.reader .tl::before{displ
 .strip{display:grid;grid-template-columns:1fr 1.2fr 1fr;gap:14px;margin-top:16px}.strip .card{padding:12px 16px}.stage .strip .card p{font-size:17.5px;line-height:1.38;margin:0}
 .chip{display:inline-block;font-family:var(--mono);font-size:12.5px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;line-height:1.2;border:1.5px solid var(--blue);color:var(--blue);border-radius:30px;padding:5px 11px;margin:5px 6px 0 0;cursor:pointer;text-decoration:none}
 .night .chip{color:var(--pale)}.chip:hover{background:rgba(31,75,255,.14)}.stage .card p.chips{margin:0;line-height:1.2}
+.foot kbd{font-family:var(--mono);font-size:11px;opacity:.6;margin-left:4px}body.reader .scene:last-of-type{padding-bottom:70px}
 .num a.back{color:inherit;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
 body.reader .num{flex-wrap:wrap}body.reader .num .tag{white-space:normal}body.reader .split{min-height:0 !important}body.reader .actline b{display:block}body.reader .strip{grid-template-columns:1fr}body.reader .ask{font-size:28px}
 canvas[data-star]{display:block;width:100%;aspect-ratio:1;cursor:grab}
@@ -100,7 +101,7 @@ body.reader #tu{position:fixed !important;top:auto !important;bottom:14px !impor
 <script src="../merkle.js"></script>
 <script src="../star-mini.js"></script>
 <script src="../prompt.js" defer></script>
-<script src="../thumb.js" defer></script>
+<script src="/hotbar.js" defer></script>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
@@ -152,7 +153,7 @@ body.reader #tu{position:fixed !important;top:auto !important;bottom:14px !impor
     </div>
     <p class="big" style="font-size:40px;margin-top:16px">Under all seven: <em>where does the decision live?</em></p>
   </div>
-  <aside class="notes">The two acts come from the two bodies of work behind this workshop. Act one is the Hitchhikers' question, from a community that wrote a guide together and lost it. Act two is agentprivacy's answer, a model of what privacy is worth. Act one is a governance question: the group's knowledge has to live somewhere, and wherever it lives someone decides what happens to it. Act two starts once the group holds its own knowledge, and asks what that is worth and what would make it worth nothing. Every chapter has the same four parts: a question the group runs into, one idea that answers it, one reading from the list, and one thing you do today. Morning: the seven chapters, told. Midday: the group reading exercise, on Schneider, in the usual three modes. Afternoon: the seven chapters again, done by you. Each chapter has longer material on the Going deeper shelf at the end. Touch a card to jump to it.</aside>
+  <aside class="notes">The two acts come from the two bodies of work behind this workshop. Act one is the Hitchhikers' question, from a community that wrote a guide together and lost it. Act two is agentprivacy's answer, a model of what privacy is worth. Act one is a governance question: the group's knowledge has to live somewhere, and wherever it lives someone decides what happens to it. Act two starts once the group holds its own knowledge, and asks what that is worth and what would make it worth nothing. Every chapter has the same four parts: a question the group runs into, one idea that answers it, one reading from the list, and one thing you do today. Morning: the seven chapters, told. Midday: the group reading exercise, on Schneider, in the usual three modes. Afternoon: the seven chapters again, done by you. Each chapter has longer material on the Deep Thought shelf at the end. Touch a card to jump to it.</aside>
 </section>
 <!-- ============ THE STORY: seven chapters, two scenes each ============ -->
 
@@ -208,7 +209,7 @@ body.reader #tu{position:fixed !important;top:auto !important;bottom:14px !impor
     <div class="strip">
       <div class="card"><div class="micro">The reading</div><p><b>Schneider</b>, <i>Governable Spaces</i>, ch 1. He calls the first picture "implicit feudalism": the default for online spaces is one administrator who can do anything.</p></div>
       <div class="card" style="border-color:var(--blue)"><div class="micro">Today you</div><p>Host a wiki on your own machine and copy the course concept map into it. Then write down what each arrangement lets you do, and what it stops you doing.</p><p class="pv">Then one proverb for this chapter, twelve words or fewer. <a href="../?ch=1#start" target="_blank" rel="noopener">Leave it as a star →</a></p></div>
-      <div class="card"><div class="micro">Going deeper</div><p class="chips"><a class="chip go" data-go="The Hitchhikers">A guide that was lost</a><a class="chip go" data-go="What has been tried">Three ways it has been tried</a><a class="chip go" data-go="Why these readings">The six readings</a></p></div>
+      <div class="card"><div class="micro">Deep Thought</div><p class="chips"><a class="chip go" data-go="The Hitchhikers">A guide that was lost</a><a class="chip go" data-go="What has been tried">Three ways it has been tried</a><a class="chip go" data-go="Why these readings">The six readings</a></p></div>
     </div>
   </div>
   <aside class="notes">Nothing is wrong with the first picture; someone has to keep a shared place running. The point is to notice it. You have done a semester of work inside that arrangement without naming it. wiki.ivir.nl runs MediaWiki, which keeps one canonical page and does not fork, so for the afternoon the concept map is exported and mirrored on the class's shared computer. The second picture is a federated wiki. It has its own costs, and the chapter does not claim it is better.</aside>
@@ -280,7 +281,7 @@ body.reader #tu{position:fixed !important;top:auto !important;bottom:14px !impor
     <div class="strip">
       <div class="card"><div class="micro">The reading</div><p><b>Chiang</b>, "ChatGPT Is a Blurry JPEG of the Web". A model keeps the gist and loses the exact, and the result still looks sharp.</p></div>
       <div class="card" style="border-color:var(--blue)"><div class="micro">Today you</div><p>Ask an AI model you already use one question about your own pages. Write down what it now knows about you, and one thing its answer dropped.</p><p class="pv">Then one proverb for this chapter, twelve words or fewer. <a href="../?ch=2#start" target="_blank" rel="noopener">Leave it as a star →</a></p></div>
-      <div class="card"><div class="micro">Going deeper</div><p class="chips"><a class="chip go" data-go="Compression">Compression: understanding, and privacy</a></p></div>
+      <div class="card"><div class="micro">Deep Thought</div><p class="chips"><a class="chip go" data-go="Compression">Compression: understanding, and privacy</a></p></div>
     </div>
   </div>
   <aside class="notes">Compression is the one word this session keeps using: making a shorter account of something while deciding what to keep and what to drop. It is how you show you understood something, because you can only shorten what you have understood. It is also a form of privacy, because what you never send cannot be intercepted or kept. Both come back in chapters 5 and 7. Where an exercise today asks an AI model a question, it is one you already use, and you choose what you send it.</aside>
@@ -329,7 +330,7 @@ body.reader #tu{position:fixed !important;top:auto !important;bottom:14px !impor
     <div class="strip">
       <div class="card"><div class="micro">The reading</div><p><b>Walch</b>, "Deconstructing 'Decentralization'". The centre rarely vanishes. Look for where it went, and who is standing there.</p></div>
       <div class="card" style="border-color:var(--blue)"><div class="micro">Today you</div><p>For the computer the class shares, answer the four questions: who pays, who hosts, who patches, who decides. Then say what it would take for you to run a model at home, and whether you would.</p><p class="pv">Then one proverb for this chapter, twelve words or fewer. <a href="../?ch=3#start" target="_blank" rel="noopener">Leave it as a star →</a></p></div>
-      <div class="card"><div class="micro">Going deeper</div><p class="chips"><a class="chip go" data-go="Heart of Gold">A community's own computer, part by part</a></p></div>
+      <div class="card"><div class="micro">Deep Thought</div><p class="chips"><a class="chip go" data-go="Heart of Gold">A community's own computer, part by part</a></p></div>
     </div>
   </div>
   <aside class="notes">The shared computer is a Raspberry Pi. It is cheap enough to own, physical enough to unplug, weak enough to force honest design, and nobody patches it for you. Its code is public and can be read before the session. An argument for running your own that leaves out the cost is propaganda: count the speed, the quality, the install, and the upkeep you owe it next month. The point is not that local always wins. Who looks after the computer after December comes back in chapter 6.</aside>
@@ -397,10 +398,10 @@ body.reader #tu{position:fixed !important;top:auto !important;bottom:14px !impor
     <div class="strip">
       <div class="card"><div class="micro">The reading</div><p><b>Freeman</b>, "The Tyranny of Structurelessness". A group with no stated way in still has one. It is only that nobody wrote it down.</p></div>
       <div class="card" style="border-color:var(--blue)"><div class="micro">Today you</div><p>Make your key and sign one note. Set your five switches. Then agree terms with one other person, and both sign. <span style="display:block;margin-top:8px"><a class="btn small" href="../ceremony/" target="_blank" rel="noopener">Make your key</a> <a class="btn small alt" href="../ceremony/#terms" target="_blank" rel="noopener">Set your terms</a></span></p><p class="pv">Then one proverb for this chapter, twelve words or fewer. <a href="../?ch=4#start" target="_blank" rel="noopener">Leave it as a star →</a></p></div>
-      <div class="card"><div class="micro">Going deeper</div><p class="chips"><a class="chip go" data-go="Keys">A key never issued to you</a><a class="chip go" data-go="MyTerms">MyTerms</a><a class="chip go" data-go="A network forms">Trust forms by doing</a><a class="chip go" data-go="Trust Over IP">Where authority re-enters</a><a class="chip go" data-go="Verify first">Verify first</a></p></div>
+      <div class="card"><div class="micro">Deep Thought</div><p class="chips"><a class="chip go" data-go="Keys">A key never issued to you</a><a class="chip go" data-go="MyTerms">MyTerms</a><a class="chip go" data-go="A network forms">Trust forms by doing</a><a class="chip go" data-go="Trust Over IP">Where authority re-enters</a><a class="chip go" data-go="Verify first">Verify first</a></p></div>
     </div>
   </div>
-  <aside class="notes">Your key is made in your browser, and the private half cannot be copied out by this site or anyone else. What reaches the shared computer is a fingerprint of your note, never the note. The five switches say what may be recorded, kept, transcribed, published or used for training. All five are off until you turn one on, and the facilitators' terms sit beside yours. On this site each thing you add becomes a star: one mark on the class record. A star is not a credential; a group reading your record still decides for itself. The standards behind this chapter, IEEE 7012 "MyTerms" and Trust Over IP, are on the Going deeper shelf.</aside>
+  <aside class="notes">Your key is made in your browser, and the private half cannot be copied out by this site or anyone else. What reaches the shared computer is a fingerprint of your note, never the note. The five switches say what may be recorded, kept, transcribed, published or used for training. All five are off until you turn one on, and the facilitators' terms sit beside yours. On this site each thing you add becomes a star: one mark on the class record. A star is not a credential; a group reading your record still decides for itself. The standards behind this chapter, IEEE 7012 "MyTerms" and Trust Over IP, are on the Deep Thought shelf.</aside>
 </section>
 
 <section class="scene night" data-part="5 Checking" data-sec="A machine did the work">
@@ -444,7 +445,7 @@ body.reader #tu{position:fixed !important;top:auto !important;bottom:14px !impor
     <div class="strip">
       <div class="card"><div class="micro">The reading</div><p><b>Travers</b>, "From Privacy is Value to Proof of Agentic Work". Fifteen minutes. The one required text you can fork. <a href="../reading/" target="_blank" rel="noopener" style="color:var(--blue);font-weight:700">Open it →</a></p></div>
       <div class="card" style="border-color:var(--blue)"><div class="micro">Today you</div><p>Write one strand of the semester five ways, and note what each version drops. Ask an AI model you already use for the same five, and for what it left out. Compare its discard pile with yours.</p><p class="pv">Then one proverb for this chapter, twelve words or fewer. <a href="../?ch=5#start" target="_blank" rel="noopener">Leave it as a star →</a></p></div>
-      <div class="card"><div class="micro">Going deeper</div><p class="chips"><a class="chip go" data-go="Autoresearch">Autoresearch</a><a class="chip go" data-go="The tree">Touch a leaf</a><a class="chip go" data-go="Practised here">Your work as the leaves</a><a class="chip go" data-go="Four goals">Four goals</a><a class="chip go" data-go="From value to evidence">Where the method came from</a></p></div>
+      <div class="card"><div class="micro">Deep Thought</div><p class="chips"><a class="chip go" data-go="Autoresearch">Autoresearch</a><a class="chip go" data-go="The tree">Touch a leaf</a><a class="chip go" data-go="Practised here">Your work as the leaves</a><a class="chip go" data-go="Four goals">Four goals</a><a class="chip go" data-go="From value to evidence">Where the method came from</a></p></div>
     </div>
   </div>
   <aside class="notes">This is compression again, from chapter 2. The note of what was dropped is where the decision shows, so the record is built to keep it. The class site works the same way: each thing you add is recorded as a fingerprint, not as the content; the site ties those fingerprints into one seal for the class; and your browser can check that your part is in it. Be clear about the limit. A sealed record shows what was done and in what order. It does not show that the work was good, and a step nobody wrote down leaves no trace. The method has a name, proof of agentic work, and the longer account is on the shelf.</aside>
@@ -545,7 +546,7 @@ body.reader #tu{position:fixed !important;top:auto !important;bottom:14px !impor
     <div class="strip">
       <div class="card"><div class="micro">The reading</div><p><b>Ostrom</b>, <i>Governing the Commons</i>. Shared things last when the people who use them make the rules, watch them, and can settle disputes cheaply.</p></div>
       <div class="card" style="border-color:var(--blue)"><div class="micro">Today you</div><p>Draft your seven in your group. Run the five disruptions against them. Then cast one rule forward to 2042, and write what had to be true for it to hold.</p><p class="pv">Then one proverb for this chapter, twelve words or fewer. <a href="../?ch=6#start" target="_blank" rel="noopener">Leave it as a star →</a></p></div>
-      <div class="card"><div class="micro">Going deeper</div><p class="chips"><a class="chip go" data-go="Contribute">How a contribution gets in</a></p></div>
+      <div class="card"><div class="micro">Deep Thought</div><p class="chips"><a class="chip go" data-go="Contribute">How a contribution gets in</a></p></div>
     </div>
   </div>
   <aside class="notes">Ostrom's design principles and Schneider's patterns on the table; Freeman as the counterweight. Deciding how to adopt one set of rules is part of the exercise.</aside>
@@ -612,7 +613,7 @@ body.reader #tu{position:fixed !important;top:auto !important;bottom:14px !impor
     <div class="strip">
       <div class="card"><div class="micro">The reading</div><p><b>Your own homework page</b>, <i>Where does the decision live?</i> You have already done this to one system that calls itself decentralised.</p></div>
       <div class="card" style="border-color:var(--blue)"><div class="micro">Today you</div><p>Hand one of your five versions to a group that did not work your strand. See what they can rebuild from it, and what they could not.</p><p class="pv">Then one proverb for this chapter, twelve words or fewer. <a href="../?ch=7#start" target="_blank" rel="noopener">Leave it as a star →</a></p></div>
-      <div class="card"><div class="micro">Going deeper</div><p class="chips"><a class="chip go" data-go="Zero knowledge">Prove it without showing it</a><a class="chip go" data-go="Deep Thought">A bigger model, on your terms</a><a class="chip go" data-go="Hack on it">Four ways to hack on it</a></p></div>
+      <div class="card"><div class="micro">Deep Thought</div><p class="chips"><a class="chip go" data-go="Zero knowledge">Prove it without showing it</a><a class="chip go" data-go="Deep Thought">A bigger model, on your terms</a><a class="chip go" data-go="Hack on it">Four ways to hack on it</a></p></div>
     </div>
   </div>
   <aside class="notes">Compression for the third time: what crosses the boundary is the shortest thing that still proves something. Three small groups run this way today: this guide's computer, the Hitchhikers (the community that wrote, and lost, the original h2g2 guide) and Mages City, a trust community people can ask to join. Passing proofs between groups automatically is a direction, not something built. The chapter ends on the objection because the objection is fair: a network of small centres has not got rid of the centre, it has made each one small enough to see, to check, and to leave.</aside>
@@ -785,16 +786,16 @@ body.reader #tu{position:fixed !important;top:auto !important;bottom:14px !impor
 </section>
 <!-- ============ GOING DEEPER: the earlier scenes, kept whole ============ -->
 
-<section class="scene night" data-part="Going deeper" data-sec="The shelf">
+<section class="scene night" data-part="Deep Thought" data-sec="The shelf">
   <div class="in">
-    <div class="num">Going deeper</div>
-    <h2>The <em>shelf</em>: the longer version of each chapter</h2>
+    <div class="num">Deep Thought</div>
+    <h2><em>Deep Thought</em>: the longer answer to each chapter</h2>
     <p class="lede" style="max-width:1300px">The story is complete without these. Each scene here is the full account of something a chapter said in one sentence: the standards, the method, the working parts of the site. Each one links back to its chapter.</p>
     <div class="grid g4" style="gap:14px"><div class="card"><div class="micro">Chapter 1</div><h3 style="font-size:22px">We wrote this together</h3><p class="chips"><a class="chip go" data-go="The Hitchhikers">A guide that was lost</a><a class="chip go" data-go="What has been tried">Three ways it has been tried</a></p></div><div class="card"><div class="micro">Chapter 2</div><h3 style="font-size:22px">We asked an AI about it</h3><p class="chips"><a class="chip go" data-go="Compression">Compression: understanding, and privacy</a></p></div><div class="card"><div class="micro">Chapter 3</div><h3 style="font-size:22px">We brought it home</h3><p class="chips"><a class="chip go" data-go="Heart of Gold">A community's own computer</a></p></div><div class="card"><div class="micro">Chapter 4</div><h3 style="font-size:22px">Someone new wants in</h3><p class="chips"><a class="chip go" data-go="Keys">A key never issued to you</a><a class="chip go" data-go="MyTerms">MyTerms</a><a class="chip go" data-go="A network forms">Trust forms by doing</a><a class="chip go" data-go="Trust Over IP">Where authority re-enters</a><a class="chip go" data-go="Verify first">Verify first</a></p></div><div class="card"><div class="micro">Chapter 5</div><h3 style="font-size:22px">A machine did some of the work</h3><p class="chips"><a class="chip go" data-go="The tree">Touch a leaf</a><a class="chip go" data-go="Practised here">Your work as the leaves</a><a class="chip go" data-go="Four goals">Four goals</a><a class="chip go" data-go="From value to evidence">Where the method came from</a></p></div><div class="card"><div class="micro">Chapter 6</div><h3 style="font-size:22px">We wrote our rules</h3><p class="chips"><a class="chip go" data-go="Contribute">How a contribution gets in</a></p></div><div class="card"><div class="micro">Chapter 7</div><h3 style="font-size:22px">The group next door</h3><p class="chips"><a class="chip go" data-go="Zero knowledge">Prove it without showing it</a><a class="chip go" data-go="Deep Thought">A bigger model, on your terms</a><a class="chip go" data-go="Hack on it">Four ways to hack on it</a></p></div><div class="card"><div class="micro">For all seven</div><h3 style="font-size:22px">Every chapter</h3><p class="chips"><a class="chip go" data-go="Why these readings">The six readings</a></p></div></div>
   </div>
-  <aside class="notes">Some names appear here that the story left out on purpose. Trust Over IP and IEEE 7012 "MyTerms" are the standards behind chapter 4. Proof of agentic work is the method behind chapter 5, and the scene on where it came from shows how it grew out of the Privacy is Value model that opens act two. The Heart of Gold and Deep Thought are the Hitchhikers' names for a community's own computer and for the bridge from it to a larger model. None of them is needed to follow the day.</aside>
+  <aside class="notes">This part is named after the Hitchhikers' great computer, which gave the answer and sent everyone back to find the question. The story asks the questions; the longer answers are kept here. Some names appear here that the story left out on purpose. Trust Over IP and IEEE 7012 "MyTerms" are the standards behind chapter 4. Proof of agentic work is the method behind chapter 5, and the scene on where it came from shows how it grew out of the Privacy is Value model that opens act two. The Heart of Gold and Deep Thought are the Hitchhikers' names for a community's own computer and for the bridge from it to a larger model. None of them is needed to follow the day.</aside>
 </section>
-<section class="scene paper" data-part="Going deeper" data-ch="0" data-sec="Why these readings">
+<section class="scene paper" data-part="Deep Thought" data-ch="0" data-sec="Why these readings">
   <div class="in">
     <div class="num">The readings</div>
     <h2>Six texts, and where each one <em>bites</em> today</h2>
@@ -813,7 +814,7 @@ body.reader #tu{position:fixed !important;top:auto !important;bottom:14px !impor
   </div>
   <aside class="notes">Fifty-seven further items are published as a context pack on the session's wiki page, sized as a corpus for a local model as much as for reading. Start with the six. Read Chiang against the claim that compression protects you, and decide whether the two are compatible.</aside>
 </section>
-<section class="scene night" data-part="Going deeper" data-ch="1" data-sec="The Hitchhikers">
+<section class="scene night" data-part="Deep Thought" data-ch="1" data-sec="The Hitchhikers">
   <div class="in">
     <div class="num">Where this comes from</div>
     <h2>A community that built a guide, lost it, and <em>asked again</em></h2>
@@ -841,7 +842,7 @@ body.reader #tu{position:fixed !important;top:auto !important;bottom:14px !impor
   </div>
   <aside class="notes">The words were theirs; the servers, the rules and the off switch were someone else's. What they ask for now is small enough to know who looks after it, and free enough to leave. They run a live federated wiki at hitchhikers.earth, and a guide to trust that ran at three gatherings in November 2026. The vocabulary of this guide is theirs: the Guide, the towel, don't panic. They disagree with the authors of this workshop about several things, which is a reason to read them first.</aside>
 </section>
-<section class="scene paper" data-part="Going deeper" data-ch="1" data-sec="What has been tried">
+<section class="scene paper" data-part="Deep Thought" data-ch="1" data-sec="What has been tried">
   <div class="in">
     <div class="num">Why this is different</div>
     <h2>Three ways it has been tried, and where the decision <em>ended up</em></h2>
@@ -857,7 +858,7 @@ body.reader #tu{position:fixed !important;top:auto !important;bottom:14px !impor
   </div>
   <aside class="notes">Federation: email, the fediverse, wikis. No single owner, but an administrator on each server; Schneider calls the pattern implicit feudalism. Chains and DAOs: no administrator, but everything is public to all, and Walch argues the word "decentralised" is doing work it has not earned. Forking: Freeman's point applies, that a group with no stated structure still has one. This is unfair to all three on purpose. Each has real achievements; what matters here is the pattern the readings find in them.</aside>
 </section>
-<section class="scene night" data-part="Going deeper" data-ch="2" data-sec="Compression">
+<section class="scene night" data-part="Deep Thought" data-ch="2" data-sec="Compression">
   <div class="in">
     <div class="num">One word we will keep using</div>
     <h2>Compression is <em>understanding</em>. It is also <em>privacy</em>.</h2>
@@ -882,7 +883,7 @@ body.reader #tu{position:fixed !important;top:auto !important;bottom:14px !impor
   </div>
   <aside class="notes">Four claims to test. Compression loses in a direction: what survives is what the compressor was built to keep. It is a defence: every word not sent cannot be intercepted. It is a ladder, from experience to a proverb, each rung holding less that can be recovered. And the last rung only opens for people who share the context. The objection to hold on to: an archive that only opens for insiders shuts people out. Whose knowledge does not survive, and would they know?</aside>
 </section>
-<section class="scene night" data-part="Going deeper" data-ch="3" data-sec="Heart of Gold">
+<section class="scene night" data-part="Deep Thought" data-ch="3" data-sec="Heart of Gold">
   <div class="in">
     <div class="num">The Heart of Gold <span class="tag exp">a kit, named from the Guide</span></div>
     <h2>The Heart of Gold: a community's own <em>ship</em></h2>
@@ -911,7 +912,7 @@ body.reader #tu{position:fixed !important;top:auto !important;bottom:14px !impor
   </div>
   <aside class="notes">The node is a small board that once cost £42 and now costs about $95, because memory prices rose as AI data centres compete for the same chips. It is cheap enough to own, physical enough to unplug, weak enough to force honest design, and nobody patches it for you. Who looks after it afterwards comes back in the seven rules. The Heart of Gold is the Hitchhikers' name for the kit that puts a community's knowledge, model, keys and agreements on a small computer it owns. A workshop builds one in miniature. Real today: keys, the node, the wiki, the terms. Marvin as a trust agent and Babblefish as software are directions; in the room they are your own local model and your own five versions.</aside>
 </section>
-<section class="scene night" data-part="Going deeper" data-ch="4" data-sec="Keys">
+<section class="scene night" data-part="Deep Thought" data-ch="4" data-sec="Keys">
   <div class="in">
     <div class="num">Afternoon · 1 <span class="tag live">do it now</span></div>
     <h2>A key that was never <em>issued</em> to you</h2>
@@ -936,7 +937,7 @@ body.reader #tu{position:fixed !important;top:auto !important;bottom:14px !impor
   </div>
   <aside class="notes">The script that makes the key is short and published on this site. Read it before you press the button. A group that accepts a node's configuration without looking has already lost the argument it is about to have.</aside>
 </section>
-<section class="scene paper" data-part="Going deeper" data-ch="4" data-sec="MyTerms">
+<section class="scene paper" data-part="Deep Thought" data-ch="4" data-sec="MyTerms">
   <div class="in">
     <div class="num">The standards <span class="tag live">IEEE 7012</span></div>
     <h2>MyTerms: your terms come <em>first</em></h2>
@@ -964,7 +965,7 @@ body.reader #tu{position:fixed !important;top:auto !important;bottom:14px !impor
   </div>
   <aside class="notes">MyTerms is the short name for IEEE 7012, a standard for machine-readable personal privacy terms. Honest status: Star Key carries MyTerms in the browser today, where a community offers it. An agreements family for Trust Tasks is in review and not yet in the specification. The class site's five switches are not the standard's agreements; they are the same move, made small enough to do in a room.</aside>
 </section>
-<section class="scene night" data-part="Going deeper" data-ch="4" data-sec="A network forms">
+<section class="scene night" data-part="Deep Thought" data-ch="4" data-sec="A network forms">
   <div class="in">
     <div class="num">Private knowledge networks <span class="tag live">ran at IIW 43, Newspeak House, the Internet Archive</span></div>
     <h2>Trust forms by <em>doing</em>, and the doing is recorded</h2>
@@ -988,7 +989,7 @@ body.reader #tu{position:fixed !important;top:auto !important;bottom:14px !impor
   </div>
   <aside class="notes">This is the pathway from The Hitchhiker's Guide to Trust, which ran at IIW 43, Newspeak House and the Internet Archive in November. Honest status: stars are records on a guide, witnessed by its node and claimable later. They are not credentials and they are not yet held in a trust agent. A community reading them still decides for itself.</aside>
 </section>
-<section class="scene night" data-part="Going deeper" data-ch="4" data-sec="Trust Over IP">
+<section class="scene night" data-part="Deep Thought" data-ch="4" data-sec="Trust Over IP">
   <div class="in">
     <div class="num">Morning · argument 3 of 4</div>
     <h2>Where authority <em>re-enters</em> a system built to have no centre</h2>
@@ -1013,7 +1014,7 @@ body.reader #tu{position:fixed !important;top:auto !important;bottom:14px !impor
   </div>
   <aside class="notes">The hourglass: as IP is the spanning layer of the internet, the Trust Spanning Protocol is the single narrow waist of this stack. Layer 3 trust registries are the point at which authority walks back in. Is a registry a centre? Does it matter whether there are five of them or five hundred?</aside>
 </section>
-<section class="scene paper" data-part="Going deeper" data-ch="4" data-sec="Verify first">
+<section class="scene paper" data-part="Deep Thought" data-ch="4" data-sec="Verify first">
   <div class="in">
     <div class="num">Morning · argument 3, our own work <span class="tag live">running</span> <span class="tag dir">and still moving</span></div>
     <h2>Verify first, <em>then</em> connect</h2>
@@ -1041,7 +1042,7 @@ body.reader #tu{position:fixed !important;top:auto !important;bottom:14px !impor
   </div>
   <aside class="notes">The architecture described here comes from Mitchell Travers's work, and much of the protocol write-up and the federation it lives on from David Bovill's. Two people who came to this together are one argument, so read the Hitchhikers and the sceptical readings beside it. OpenVTC is an open-source lab project at Linux Foundation Decentralized Trust implementing the Trust Over IP community specifications.</aside>
 </section>
-<section class="scene paper" data-part="Going deeper" data-ch="5" data-sec="The tree">
+<section class="scene paper" data-part="Deep Thought" data-ch="5" data-sec="The tree">
   <div class="in">
     <div class="num">The agentprivacy reading · 4 of 6 <span class="tag live">computed in your browser</span></div>
     <h2>One hash for everything: touch a <em>leaf</em></h2>
@@ -1057,7 +1058,7 @@ body.reader #tu{position:fixed !important;top:auto !important;bottom:14px !impor
   </div>
   <aside class="notes">Two things to notice. A proof is short: to check one leaf among eight you need three hashes, not the other seven leaves; among a thousand, ten. So one page can be disclosed and checked while the rest stay withheld. And if a failed attempt is dropped, the root changes, so anyone holding the published root can see the record is no longer the one that was sealed.</aside>
 </section>
-<section class="scene night" data-part="Going deeper" data-ch="5" data-sec="Practised here">
+<section class="scene night" data-part="Deep Thought" data-ch="5" data-sec="Practised here">
   <div class="in">
     <div class="num">The agentprivacy reading · 5 of 6 <span class="tag live">this site, today</span></div>
     <h2>The same construction, with <em>your</em> work as the leaves</h2>
@@ -1077,7 +1078,7 @@ body.reader #tu{position:fixed !important;top:auto !important;bottom:14px !impor
   </div>
   <aside class="notes">Inputs are hashed where they are made; the chain and its root are the evidence of what went in; the approved pages are the knowledge base on a node the class runs; and the evidence is what a member brings when they ask a community to let them in. Mages City currently admits by invitation, by membership credential, or by review; evidence from this chain is read at review. It does not yet count automatically.</aside>
 </section>
-<section class="scene night" data-part="Going deeper" data-ch="5" data-sec="Four goals">
+<section class="scene night" data-part="Deep Thought" data-ch="5" data-sec="Four goals">
   <div class="in">
     <div class="num">The agentprivacy reading · 3 of 6</div>
     <h2>Proof of agentic work: <em>four goals</em>, and what each does not give</h2>
@@ -1091,7 +1092,7 @@ body.reader #tu{position:fixed !important;top:auto !important;bottom:14px !impor
   </div>
   <aside class="notes">P3 is the discard pile, made impossible to throw away. P2 is the gate desk: tests set by someone other than the author. P4 is commitment before disclosure: Arrow's paradox says you cannot value information without having it, and once you have it you need not pay. A root lets you show that work exists at a date without giving it away. In the paper that value is a hypothesis with a test, not a measurement.</aside>
 </section>
-<section class="scene paper" data-part="Going deeper" data-ch="5" data-sec="From value to evidence">
+<section class="scene paper" data-part="Deep Thought" data-ch="5" data-sec="From value to evidence">
   <div class="in">
     <div class="num">The method</div>
     <h2>From <em>privacy is value</em> to proof of agentic work</h2>
@@ -1114,7 +1115,7 @@ body.reader #tu{position:fixed !important;top:auto !important;bottom:14px !impor
   </div>
   <aside class="notes">The papers were themselves drafted with a pipeline of AI agents, which turned the course's question on the work itself: when a machine hands you a result, what are you holding? Usually a number and a story. The number arrives without the attempts that failed; the story is a transcript that can be edited afterwards. And an agent that proposes a change and then tests it writes the test its change was built to pass. Version 5 (April) separated two agents and added a rule of forgetting at each boundary; version 6 (June) added time, so a guarantee has a shelf life that can be worked out. The three rules for the agent pipeline: every claim traces to a source, no agent approves its own proposal, and a human reads the whole text last. Proof of Agentic Work was written last and comes first: the earlier papers are now sealed under it. Honest line: the papers written between June and October predate PoAW and their dates stand. What is claimed is narrower: each paper, its literature review and its machine checks are sealed under one root. Turning the model into papers narrowed it: across the reviews no novelty claim survived intact, each was narrowed or found already covered, none was strengthened. "Claims only ever get narrower."</aside>
 </section>
-<section class="scene paper" data-part="Going deeper" data-ch="6" data-sec="Contribute">
+<section class="scene paper" data-part="Deep Thought" data-ch="6" data-sec="Contribute">
   <div class="in">
     <div class="num">What this guide is <span class="tag live">open today</span></div>
     <h2>A guide to decentralising, built from what each workshop <em>contributes</em></h2>
@@ -1136,7 +1137,7 @@ body.reader #tu{position:fixed !important;top:auto !important;bottom:14px !impor
   </div>
   <aside class="notes">Nothing lands on the shared node because you uploaded it. Each contribution passes a desk two people run in person, under rules published a week ahead so they can be objected to first. The desk decides what the node shows, not what happened: a contribution it declines is still a leaf in the record. This guide is one person's hosted copy, kept at Mages City. The IViR class in Amsterdam is its first workshop, and later workshops add to the same guide. The acceptance step is a small trust registry: two named people deciding what is authorised under rules they published first. A contribution they decline still stands in the record.</aside>
 </section>
-<section class="scene night" data-part="Going deeper" data-ch="7" data-sec="Zero knowledge">
+<section class="scene night" data-part="Deep Thought" data-ch="7" data-sec="Zero knowledge">
   <div class="in">
     <div class="num">Morning · argument 4 of 4</div>
     <h2>Checking everything, all the time, is <em>surveillance</em> in a new costume</h2>
@@ -1156,7 +1157,7 @@ body.reader #tu{position:fixed !important;top:auto !important;bottom:14px !impor
   </div>
   <aside class="notes">The European Digital Identity Wallet: will unlinkability be required, or only allowed? Read against the value equation: strong verifiability with zero unlinkability does not score most of the value; the product collapses. And zero-knowledge in the protocol is not zero-knowledge in the room: timing, ordering and the fact a proof was asked for all tell the verifier something.</aside>
 </section>
-<section class="scene night" data-part="Going deeper" data-ch="7" data-sec="Deep Thought">
+<section class="scene night" data-part="Deep Thought" data-ch="7" data-sec="Deep Thought">
   <div class="in">
     <div class="num">Private networks <span class="tag dir">in development</span></div>
     <h2>Deep Thought: ask anything, and <em>keep the question</em></h2>
@@ -1180,7 +1181,7 @@ body.reader #tu{position:fixed !important;top:auto !important;bottom:14px !impor
   </div>
   <aside class="notes">This is the third option between the two this workshop compares, a model you run and a model you rent. Deep Thought is the Hitchhikers' name for the bridge between a community's own machine and a larger model. It ties the day together: local first (the Heart of Gold), terms the community sets (MyTerms), the least possible sent (compression), and a receipt that can be checked (the method). It is being built now and is not something to sign up for yet. In the story, the great computer gives the answer; it is the fleet, with people in it, that has to find the question.</aside>
 </section>
-<section class="scene paper" data-part="Going deeper" data-ch="7" data-sec="Hack on it">
+<section class="scene paper" data-part="Deep Thought" data-ch="7" data-sec="Hack on it">
   <div class="in">
     <div class="num">A proposal for this group <span class="tag exp">yours to take or leave</span></div>
     <h2>Hack on <em>Deep Thought</em>: four ways in</h2>
@@ -1202,7 +1203,7 @@ body.reader #tu{position:fixed !important;top:auto !important;bottom:14px !impor
 <div id="ov"></div>
 <div class="foot"><span id="where"></span><span id="timer" title="Time since you left the cover. Click to pause.">00:00</span><span class="sp"></span>
   <a class="star" id="starlink" href="../chain/" target="_blank" rel="noopener">✦ the star</a><a href="../record/" target="_blank" rel="noopener" style="color:#E0705F;border-color:#E0705F">● record</a>
-  <button id="b-notes" title="Read more about this scene (R)">Read more</button><button id="b-ov" title="All scenes (O)">Overview</button><button id="b-fs" title="Fullscreen (F)">⛶</button><button id="b-prev" title="Back (←)">←</button><button id="b-next" title="Next (→)">→</button></div>
+  <button id="b-notes" title="Read more about this scene (R)">Read more <kbd>R</kbd></button><button id="b-ov" title="All scenes (O)">Overview <kbd>O</kbd></button><button id="b-fs" title="Fullscreen (F)">⛶ <kbd>F</kbd></button><button id="b-prev" title="Back (←)">←</button><button id="b-next" title="Next (→)">→</button></div>
 </div>
 <script>
 (function () {
@@ -1222,7 +1223,7 @@ body.reader #tu{position:fixed !important;top:auto !important;bottom:14px !impor
   // a shelf scene says which chapter it belongs to, and links back to that chapter's idea
   const CH = {1: 'Who runs the place', 2: 'What leaves', 3: 'The upkeep is yours', 4: 'Keys, terms, a record', 5: 'Keep the failures', 6: 'Seven rules', 7: 'Notes stay home'};
   scenes.forEach(x => { const ch = x.dataset.ch, num = x.querySelector('.num'); if (ch == null || !num) return; const tags = [...num.querySelectorAll('.tag')], a = document.createElement('a'); a.className = 'go back';
-    a.dataset.go = +ch ? CH[ch] : 'The shelf'; a.textContent = +ch ? '← back to chapter ' + ch : '← the shelf'; num.textContent = 'Going deeper · '; num.append(a); tags.forEach(t => num.append(t)); });
+    a.dataset.go = +ch ? CH[ch] : 'The shelf'; a.textContent = +ch ? '← back to chapter ' + ch : '← the shelf'; num.textContent = 'Deep Thought · '; num.append(a); tags.forEach(t => num.append(t)); });
   document.querySelectorAll('.go').forEach(c => c.onclick = e => { e.preventDefault(); const i = scenes.findIndex(x => x.dataset.sec === c.dataset.go); if (i < 0) return; if (READER) scenes[i].scrollIntoView({behavior: 'smooth'}); else go(i); });
   document.querySelectorAll('.tab').forEach(b => b.onclick = () => { const i = scenes.findIndex(s => s.dataset.part === b.dataset.p); if (READER) scenes[i].scrollIntoView({behavior: 'smooth'}); else go(i); });
   document.querySelectorAll('.ovc').forEach(o => o.onclick = () => go(+o.dataset.i));

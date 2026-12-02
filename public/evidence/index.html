@@ -19,6 +19,7 @@
 </style>
 <script src="../mark.js"></script>
 <script src="../merkle.js"></script>
+<script src="/hotbar.js" defer></script>
 </head>
 <body>
 <div class="wrap">
@@ -60,7 +61,7 @@
 </div>
 <script>
 const $ = id => document.getElementById(id), esc = s => String(s).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
-const KIND = {prep: 'a preparation stop', note: 'a signed first note', terms: 'terms set', thumb: 'a thumbs up', witness: 'witnessed in the room', proverb: 'a proverb', poem: 'a poem', guide: 'a guide', voice: 'a voice note', share: 'a note shared with the gate desk', claim: 'a claim', meet: 'a meeting', vouch: 'a thumbs up for a star'};
+const KIND = {prep: 'a preparation stop', note: 'a signed first note', terms: 'terms set', thumb: 'a thumbs up', witness: 'witnessed in the room', proverb: 'a proverb', poem: 'a poem', guide: 'a guide', voice: 'a voice note', share: 'a note shared with the gate desk', claim: 'a claim', meet: 'a meeting', vouch: 'a thumbs up for a star', promise: 'a promise'};
 let D = null;
 async function showProof(p) {
   document.querySelectorAll('.star').forEach(e => e.classList.toggle('sel', +e.dataset.seq === p.seq));

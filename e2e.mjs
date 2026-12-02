@@ -59,6 +59,10 @@ const vq = await get('/api/vouch?seq=' + pv.seq); t('a star reports its vouches,
 r = await post('/api/submit', { kind: 'poem', text: 'Keep the pile\nand keep the key', mark: third, uses: [pv.seq, 0, 999999, pv.seq] }); t('a poem records the proverb stars it used, and only real ones', r.status === 200 && JSON.stringify(r.d.link.uses) === JSON.stringify([pv.seq]));
 const evp = await get('/api/evidence?mark=' + mark); t("a poem built with someone's proverb shows in their evidence", evp.links.some(l => l.kind === 'poem' && (l.uses || []).includes(pv.seq)));
 const vq2 = await get('/api/vouch?seq=' + pv.seq); t('a proverb star reports the poems made with it', vq2.usedInPoems === 1);
+// 10d a promise: only its hash
+r = await post('/api/promise', { mark, promise: await hex('promise|I will keep the node patched') }); t('a promise joins the chain as a hash', r.status === 200 && r.d.link.kind === 'promise');
+r = await post('/api/promise', { mark, promise: 'I will keep the node patched' }); t('a promise sent as words is refused', r.status === 400);
+const c2 = await get('/api/chain'); t('no promise words in the chain', !JSON.stringify(c2.links).includes('patched'));
 // 11 keeper needs the key
 r = await post('/api/keeper/state', {}); t('gate desk refuses without the key', r.status === 401);
 console.log(`\n${pass} passed, ${fail} failed`); process.exit(fail ? 1 : 0);

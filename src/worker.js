@@ -281,6 +281,16 @@ async function api(req, env, path, body) {
     return json({ stops: PREP, steps, people: new Set(chain.filter(l => l.kind === 'prep').map(l => l.mark)).size, mine: isMark(mark) ? chain.filter(l => l.kind === 'prep' && l.mark === mark).map(l => l.step) : [] });
   }
 
+  // a promise: something a person says they will do, or not do. Only its hash comes here (sha256("promise|" + the words)),
+  // with the words sealed by the device's own key in the star's box. Nothing is queued for the gate desk and nothing is shown.
+  if (path === '/api/promise' && req.method === 'POST') {
+    if (!isMark(body.mark)) return json({ error: 'Open the page again to make your mark.' }, 400);
+    const promise = String(body.promise || ''); if (!/^[0-9a-f]{64}$/.test(promise)) return json({ error: 'Send the hash of the promise.' }, 400);
+    if (await limited(env, req)) return json({ error: 'Slow down a moment, then try again.' }, 429);
+    const link = await addLink(env, ev, 'promise', promise, body.mark, body.sealed, { promise });
+    return link ? json({ ok: true, link }) : json({ error: 'The chain is full.' }, 503);
+  }
+
   // a thumbs up: the first trust task. Joins the chain with nothing but your mark.
   if (path === '/api/thumb' && req.method === 'POST') {
     if (!isMark(body.mark)) return json({ error: 'Open the page again to make your mark.' }, 400);
