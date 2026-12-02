@@ -83,6 +83,7 @@ body.reader .tl{grid-template-columns:1fr;gap:16px}body.reader .tl::before{displ
 .night .chip{color:var(--pale)}.chip:hover{background:rgba(31,75,255,.14)}.stage .card p.chips{margin:0;line-height:1.2}
 .foot kbd{font-family:var(--mono);font-size:11px;opacity:.6;margin-left:4px}body.reader .scene:last-of-type{padding-bottom:70px}
 .bar{gap:3px}.bar .brand{margin-right:14px}.tab{font-size:11px;letter-spacing:.04em;padding:8px 7px;white-space:nowrap}
+.paper .gslot{border-color:var(--line)}.paper .gslot p{color:inherit}.paper .gslot .micro{color:var(--blue)}.paper .gslot .by{color:var(--muted)}.gslot:empty{display:none}
 .num a.back{color:inherit;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
 body.reader .num{flex-wrap:wrap}body.reader .num .tag{white-space:normal}body.reader .split{min-height:0 !important}body.reader .actline b{display:block}body.reader .strip{grid-template-columns:1fr}body.reader .ask{font-size:28px}
 canvas[data-star]{display:block;width:100%;aspect-ratio:1;cursor:grab}
@@ -764,9 +765,20 @@ body.reader #tu{position:fixed !important;top:auto !important;bottom:14px !impor
   </div>
 </section>
 <!-- ============ REQUEST FOR GUIDANCE ============ -->
-<section class="scene night" data-part="Request for guidance" data-sec="Legal-tech">
+
+<section class="scene night" data-part="Request for guidance" data-sec="Guidance wanted">
   <div class="in">
     <div class="num">Request for guidance <span class="tag exp">held open</span></div>
+    <h2>This guide is unfinished on purpose. Guidance is wanted in <em>six places</em>.</h2>
+    <p class="lede" style="max-width:1300px;margin-bottom:16px">Each place has a question the guide cannot answer alone. Offer an answer, a rule, a counter-example or a better question. Two named people read it, and what is accepted is shown here with its author.</p>
+    <div class="grid g3" style="gap:12px"><div class="card go" data-go="Legal-tech"><div class="micro">Legal-tech, and what counts as knowing · <span data-gcount="legal">open</span></div><p>When a tool decides what a lawyer, a court or a regulator gets to see, who governs the tool?</p><div data-guidance="legal" data-max="1" data-slots="0" style="margin-top:8px"></div></div><div class="card go" data-go="Who runs the place"><div class="micro">Governing what a group knows · <span data-gcount="knowledge">open</span></div><p>What would you want written down before your group's notes went onto a shared machine?</p><div data-guidance="knowledge" data-max="1" data-slots="0" style="margin-top:8px"></div></div><div class="card go" data-go="The claim"><div class="micro">What a record is worth · <span data-gcount="value">open</span></div><p>When would proof of what you contributed be worth something to you, and to whom?</p><div data-guidance="value" data-max="1" data-slots="0" style="margin-top:8px"></div></div><div class="card go" data-go="Autoresearch"><div class="micro">Checking the machine · <span data-gcount="machines">open</span></div><p>Who should be answerable for a finding that nobody watched being made?</p><div data-guidance="machines" data-max="1" data-slots="0" style="margin-top:8px"></div></div><div class="card go" data-go="The Guide to Trust"><div class="micro">How trust forms · <span data-gcount="trust">open</span></div><p>What should a newcomer have to show before a group lets them in, and what should they never be asked for?</p><div data-guidance="trust" data-max="1" data-slots="0" style="margin-top:8px"></div></div><div class="card go" data-go="The upkeep is yours"><div class="micro">Keeping it running · <span data-gcount="upkeep">open</span></div><p>Who patches the small computer in February, and what do they get for it?</p><div data-guidance="upkeep" data-max="1" data-slots="0" style="margin-top:8px"></div></div></div>
+    <div class="row" style="margin-top:14px"><a class="btn small" href="../#start" target="_blank" rel="noopener">Offer guidance on the guide</a><a class="btn small alt guidance-pr" href="#" target="_blank" rel="noopener" style="display:none">Or open a pull request</a><span class="note" style="color:var(--soft)">Say which of the six it is for. A proverb counts.</span></div>
+  </div>
+  <aside class="notes">A request, kept open after the workshop as well as during it. The six places follow the story: who governs what a group knows, what a record of contribution is worth, how a machine's work is checked, how trust forms, who keeps the thing running, and the legal-tech questions the course is best placed to answer. Guidance offered here is read by the gate desk like any other contribution. It can be offered on the guide itself, or as a change to the guide's public source, where each accepted piece is one small entry in one file. Touch a place to go to the scene it belongs to.</aside>
+</section>
+<section class="scene night" data-part="Request for guidance" data-sec="Legal-tech">
+  <div class="in">
+    <div class="num">Request for guidance · legal-tech <span class="tag exp">held open</span></div>
     <h2>Legal-tech, and who governs what counts as <em>knowing</em></h2>
     <div class="split">
       <div>
@@ -778,12 +790,38 @@ body.reader #tu{position:fixed !important;top:auto !important;bottom:14px !impor
         </div>
       </div>
       <div>
-        <div id="guidance" class="grid" style="gap:12px"></div>
-        <div class="row" style="margin-top:14px"><a class="btn small" href="../#start" target="_blank" rel="noopener">Offer guidance on the guide</a><a class="btn small alt" id="guidance-pr" href="#" target="_blank" rel="noopener" style="display:none">Or open a pull request</a></div>
+        <div data-guidance="legal" data-max="3" class="grid" style="gap:12px"></div>
+        <div class="row" style="margin-top:14px"><a class="btn small" href="../#start" target="_blank" rel="noopener">Offer guidance on the guide</a><a class="btn small alt guidance-pr" href="#" target="_blank" rel="noopener" style="display:none">Or open a pull request</a></div>
       </div>
     </div>
   </div>
   <aside class="notes">A request, kept open. The three questions are only prompts to start from. Guidance offered here is read by the gate desk like any other contribution, and what is accepted is added to this scene. It can be offered on the guide itself or as a change to the guide's source.</aside>
+</section>
+
+<section class="scene paper" data-part="Request for guidance" data-sec="The Guide to Trust">
+  <div class="in">
+    <div class="num">Request for guidance · where this guide comes from <span class="tag live">ran in November 2026</span></div>
+    <h2>Take guidance from <em>The Hitchhiker's Guide to Trust</em>, and send some back</h2>
+    <div class="split wide">
+      <svg class="art" viewBox="0 0 620 420">
+        <rect class="fo" x="40" y="60" width="210" height="280" rx="12"/><path class="i" d="M70 60 V340"/>
+        <text x="160" y="170" text-anchor="middle" style="font-family:Anton,Impact,sans-serif;font-size:34px">GUIDE</text><text x="160" y="212" text-anchor="middle" style="font-family:Anton,Impact,sans-serif;font-size:34px;fill:#1F4BFF">TO TRUST</text><text class="s" x="160" y="250" text-anchor="middle">the hitchhikers</text>
+        <path class="b" d="M262 170 C320 150 340 150 392 170" marker-end="url(#ah)"/><text class="m" x="276" y="134">forked</text>
+        <path class="b d" d="M392 250 C340 272 320 272 262 250" marker-end="url(#ah)"/><text class="m" x="326" y="312" text-anchor="middle">guidance</text><text class="m" x="326" y="338" text-anchor="middle">back</text>
+        <rect class="fo" x="402" y="60" width="190" height="280" rx="12" style="stroke:var(--blue)"/><path class="b" d="M430 60 V340"/>
+        <text x="510" y="190" text-anchor="middle" style="font-family:Anton,Impact,sans-serif;font-size:22px">DECENTRALISE</text><text class="s" x="510" y="226" text-anchor="middle">this guide</text>
+        <text class="m" x="60" y="392">one guide forks another. that is the method.</text>
+      </svg>
+      <div class="grid" style="gap:12px">
+        <div class="card"><h3>This guide is a fork of it</h3><p>The star, the chain behind it, the towel, the gate desk and the thumbs up as a first act of trust all come from the Guide to Trust. The notebook story, the vouch and the poem were added here.</p></div>
+        <div class="card"><h3>What it answers that this one only touches</h3><p>How a stranger becomes someone a group can vouch for: a thumbs up, a key of your own, your terms, a contribution, your evidence, and then the people inside decide.</p></div>
+        <div class="card" style="border-color:var(--blue)"><h3>The request</h3><p>Read it, and say where the two guides disagree. Guidance that holds in both is worth more than guidance that holds in one.</p>
+          <p style="margin-top:10px"><a class="btn small" href="https://trust.hitchhikers.earth/" target="_blank" rel="noopener">Open the Guide to Trust</a> <a class="chip go" data-go="A network forms">Trust forms by doing</a> <a class="chip go" data-go="The Hitchhikers">The guide that was lost</a></p></div>
+        <div data-guidance="trust" data-max="2" data-slots="1" class="grid" style="gap:10px"></div>
+      </div>
+    </div>
+  </div>
+  <aside class="notes">The Hitchhiker's Guide to Trust is the guide this one was copied from and changed. It ran at three gatherings in November 2026: IIW 43, Newspeak House and the Internet Archive. Its source is public, as this guide's is, so the fork can be read in both directions. The Hitchhikers disagree with the authors of this workshop about several things, which is a reason to read them first and a reason to send guidance back. That one guide can fork another, keep its own record, and still exchange what it learns is the arrangement chapter 7 describes, in practice.</aside>
 </section>
 <!-- ============ GOING DEEPER: the earlier scenes, kept whole ============ -->
 
@@ -1247,15 +1285,18 @@ body.reader #tu{position:fixed !important;top:auto !important;bottom:14px !impor
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => fitScene(scenes[cur]));
   StarMini.onLinks(l => { const n = l.filter(x => x.kind !== 'genesis').length, t = n + ' star' + (n === 1 ? '' : 's'); $('#starlink').textContent = '✦ the star · ' + t; const c = $('#cv-n'); if (c) c.textContent = 'the class star · ' + t; });
 
-  // request for guidance: accepted contributions come from guidance.json, so adding one is a small change to one file
-  (async () => { const box = document.getElementById('guidance'); if (!box) return; const esc = t => String(t == null ? '' : t).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
+  // request for guidance: accepted contributions come from guidance.json, each with the place it is for, so adding one
+  // is a small change to one file. An entry with no place counts as legal-tech, as before.
+  (async () => { const esc = t => String(t == null ? '' : t).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
     let d = {entries: []}; try { d = await (await fetch('../guidance.json', {cache: 'no-store'})).json(); } catch (e) {}
-    const list = (d.entries || []).slice(0, 3), n = (d.entries || []).length;
-    box.innerHTML = list.map(g => `<div class="gslot filled"><h3>${esc(g.title)}</h3><p>${esc(g.text)}</p>${g.by ? `<div class="by">${esc(g.by)}</div>` : ''}</div>`).join('')
-      + Array.from({length: Math.max(0, 3 - list.length)}, () => '<div class="gslot"><div class="micro">Open</div><p>Guidance wanted here.</p></div>').join('')
-      + (n > 3 ? `<p class="note">${n - 3} more in the guide's source.</p>` : '');
-    if (d.repo) { const a = document.getElementById('guidance-pr'); a.href = d.repo; a.style.display = ''; }
-    const on = document.querySelector('.scene.on'); if (on && on.dataset.sec === 'Legal-tech') fitScene(on); })();
+    const E = d.entries || [], of = a => E.filter(g => (g.area || 'legal') === a);
+    document.querySelectorAll('[data-guidance]').forEach(box => { const all = of(box.dataset.guidance), max = +box.dataset.max || 3, slots = box.dataset.slots == null ? max : +box.dataset.slots, list = all.slice(0, max);
+      box.innerHTML = list.map(g => '<div class="gslot filled"><h3>' + esc(g.title) + '</h3><p>' + esc(g.text) + '</p>' + (g.by ? '<div class="by">' + esc(g.by) + '</div>' : '') + '</div>').join('')
+        + Array.from({length: Math.max(0, slots - list.length)}, () => '<div class="gslot"><div class="micro">Open</div><p>Guidance wanted here.</p></div>').join('')
+        + (all.length > max ? '<p class="note">' + (all.length - max) + ' more in the guide\'s source.</p>' : ''); });
+    document.querySelectorAll('[data-gcount]').forEach(el => { const n = of(el.dataset.gcount).length; el.textContent = n ? n + ' accepted' : 'open'; });
+    if (d.repo) document.querySelectorAll('.guidance-pr').forEach(a => { a.href = d.repo; a.style.display = ''; });
+    const on = document.querySelector('.scene.on'); if (on && on.dataset.part === 'Request for guidance') fitScene(on); })();
   // the value product: five of the model's terms for the room; any zero collapses it
   const T = ['Privacy strength', 'Verifiability', 'Data quality', 'Relationship history', 'Network position'], box = document.getElementById('terms');
   box.innerHTML = T.map((t, i) => `<label class="term"><span>${t}</span><input type="range" min="0" max="100" value="${[80, 70, 90, 60, 75][i]}"><b>0</b></label>`).join('');

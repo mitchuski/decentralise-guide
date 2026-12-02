@@ -18,16 +18,18 @@ For a change to the guide, the reading, or the code:
 3. Run the checks against your local copy: `node e2e.mjs http://127.0.0.1:8788`.
 4. Open a pull request that says what you changed and why.
 
-### Guidance for the "Request for guidance" scene
+### Guidance for the "Request for guidance" part
 
-That scene is kept open for guidance on legal-tech and epistemic governance. To offer some, add an entry to
-`public/guidance.json`:
+That part of the guide is kept open for guidance in six places: `legal` (legal-tech, and what counts as knowing),
+`knowledge` (governing what a group knows), `value` (what a record is worth), `machines` (checking the machine),
+`trust` (how trust forms) and `upkeep` (keeping it running). To offer some, add an entry to `public/guidance.json`:
 
 ```json
-{ "title": "A short title", "text": "The guidance, in under 300 characters.", "by": "optional: how you want to be named" }
+{ "area": "trust", "title": "A short title", "text": "The guidance, in under 300 characters.", "by": "optional: how you want to be named" }
 ```
 
-The first three accepted entries show on the scene.
+Accepted entries show in the place they are for. Guidance on how trust forms is also worth offering to
+[The Hitchhiker's Guide to Trust](https://trust.hitchhikers.earth/), which this guide was forked from.
 
 ## What will not be merged
 
