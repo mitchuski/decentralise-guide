@@ -38,16 +38,16 @@
 </head>
 <body>
 <div class="wrap">
-  <div class="top micro"><a href="../"><b>Governance by Decentralisation</b></a><span><a href="../beach/">the beach</a> · <a href="../chain/">the star</a> · <a href="../guide/">the guide</a></span></div>
+  <div class="top micro"><a href="../"><b>Governance by Decentralisation</b></a><span><a href="../scroll/">the scroll</a> · <a href="../chain/">the star</a> · <a href="../guide/">the guide</a></span></div>
   <div class="kicker">Yours · kept in this browser</div>
   <h1>Your <em>workspace</em></h1>
   <p class="lede" style="margin-top:16px;max-width:980px">Rebuild the course from your own notes, one week at a time. For each week, write what you now understand, compress it into a proverb or a poem, or give it a thumbs up. Then choose, entry by entry, what stays private and what becomes a public star on the class guide.</p>
-  <p class="note" style="max-width:980px">Everything on this page is kept in this browser and nowhere else until you choose. Each proverb or poem can go on the beach in two ways: with its words, or as a star whose words stay here, where only a salted hash of them is sent. Either way other people can endorse it, and each endorsement adds a ring and a moon to its star. Your rebuilt notes are never sent.</p>
+  <p class="note" style="max-width:980px">Everything on this page is kept in this browser and nowhere else until you choose. Each proverb or poem can go on the scroll in two ways: with its words, or as a star whose words stay here, where only a salted hash of them is sent. Either way other people can endorse it, and each endorsement adds a ring and a moon to its star. Your rebuilt notes are never sent.</p>
 
   <div class="sum">
     <div class="dots" id="dots"></div>
     <span class="micro" id="tally" style="color:var(--pale)"></span>
-    <a class="mini" href="../beach/" style="margin-left:auto;text-decoration:none">See the beach: what the class made public</a><button class="mini quiet" id="export">Download my workspace</button>
+    <a class="mini" href="../scroll/" style="margin-left:auto;text-decoration:none">See the scroll: what the class has made</a><button class="mini quiet" id="export">Download my workspace</button>
   </div>
 
   <div id="weeks"></div>
@@ -72,14 +72,14 @@ const prompt = w => `I am rebuilding my notes from week ${w.n} of a course on th
 const sha = async t => [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(t)))].map(b => b.toString(16).padStart(2, '0')).join('');
 const post = async (p, body) => { const r = await fetch(DP.u(p), { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) }), d = await r.json().catch(() => ({})); if (!r.ok) throw new Error(d.error || 'That did not go through.'); return d; };
 
-// three places an entry can be: only here; on the beach as a star with its words kept here; on the beach with its words
+// three places an entry can be: only here; on the scroll as a star with its words kept here; on the scroll with its words
 async function publish(n, it, btn, wordsToo) {
   btn.disabled = true;
   try {
     const mark = await DP.mark();
     if (it.pub && it.salt) { // its star is already there: show the words that match it
       await post('/api/reveal', { mark, seq: it.pub.seq, salt: it.salt, text: it.text, title: it.kind === 'poem' ? 'Week ' + n : '' });
-      delete it.salt; save(); draw(n); return say('⭐ The words of star #' + it.pub.seq + ' are now on the beach.', 6000);
+      delete it.salt; save(); draw(n); return say('⭐ The words of star #' + it.pub.seq + ' are now on the scroll.', 6000);
     }
     let link, salt = null;
     if (it.kind === 'thumb') link = (await post('/api/thumb', { mark, week: n, sealed: await DP.seal({ kind: 'thumb', at: it.at, week: n }), claim: await DP.claimHash() })).link;
@@ -87,19 +87,19 @@ async function publish(n, it, btn, wordsToo) {
     else { salt = [...crypto.getRandomValues(new Uint8Array(16))].map(b => b.toString(16).padStart(2, '0')).join('');
       link = (await post('/api/submit', { kind: it.kind, private: true, commit: await sha('entry|' + salt + '|' + it.text), week: n, mark, sealed: await DP.seal({ kind: it.kind, text: it.text, week: n }) })).link; }
     it.pub = { seq: link.seq, hash: link.hash, at: new Date().toISOString() }; if (salt) it.salt = salt; DP.remember(link.hash); save(); draw(n);
-    say(salt ? '🔒 Star #' + link.seq + ' is on the beach. Its words stay here; others can still endorse it.' : '⭐ ' + NAME[it.kind] + ' for week ' + n + ' is star #' + link.seq + ' on the beach.', 6000);
+    say(salt ? '🔒 Star #' + link.seq + ' is on the scroll. Its words stay here; others can still endorse it.' : '⭐ ' + NAME[it.kind] + ' for week ' + n + ' is star #' + link.seq + ' on the scroll.', 6000);
   } catch (e) { btn.disabled = false; say(e.message || 'No connection. It is still here. Try again in a moment.', 6000); }
 }
 
 function add(n, kind, text) {
   const it = { id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), kind, text: text || '', at: new Date().toISOString(), pub: null };
-  wk(n).items.push(it); save(); draw(n); say('Kept for week ' + n + ', in this browser only. Choose below how it goes on the beach.');
+  wk(n).items.push(it); save(); draw(n); say('Kept for week ' + n + ', in this browser only. Choose below how it goes on the scroll.');
 }
 
 function itemHtml(it) {
   const hid = it.pub && it.salt, state = !it.pub ? '· only here' : hid ? '🔒 star #' + it.pub.seq + ' · words private' : '⭐ public star #' + it.pub.seq;
-  const acts = !it.pub ? (it.kind === 'thumb' ? '<button class="mini gold" data-pub>Add its star ⭐</button>' : '<button class="mini gold" data-pub>On the beach, with its words ⭐</button><button class="mini" data-priv>On the beach, words private 🔒</button>') + '<button class="mini quiet" data-del>Remove</button>'
-    : `<a class="mini gold" href="../chain/?star=${it.pub.seq}">Open its star</a><a class="mini quiet" href="../beach/" style="text-decoration:none">On the beach</a>${hid ? '<button class="mini" data-pub>Show its words ⭐</button>' : ''}`;
+  const acts = !it.pub ? (it.kind === 'thumb' ? '<button class="mini gold" data-pub>Add its star ⭐</button>' : '<button class="mini gold" data-pub>On the scroll, with its words ⭐</button><button class="mini" data-priv>On the scroll, words private 🔒</button>') + '<button class="mini quiet" data-del>Remove</button>'
+    : `<a class="mini gold" href="../chain/?star=${it.pub.seq}">Open its star</a><a class="mini quiet" href="../scroll/" style="text-decoration:none">On the scroll</a>${hid ? '<button class="mini" data-pub>Show its words ⭐</button>' : ''}`;
   return `<div class="it${it.pub ? ' pub' : ''}" data-id="${it.id}"><div class="k">${state} · ${NAME[it.kind]}</div>${it.kind === 'thumb' ? '<p>👍 This week mattered to me.</p>' : '<p>' + esc(it.text) + '</p>'}<div class="acts">${acts}</div></div>`;
 }
 
@@ -130,8 +130,8 @@ function tallies() {
   WEEKS.forEach(w => { const d = wk(w.n), n = d.items.length, p = d.items.filter(i => i.pub).length, has = n || d.notes.trim();
     if (has) some++; pub += p; total += n;
     const dot = document.querySelector(`#dots a[data-n="${w.n}"]`); if (dot) dot.className = p ? 'pub' : has ? 'some' : '';
-    const t = document.querySelector(`#w${w.n} [data-tally]`); if (t) t.textContent = n ? n + (n === 1 ? ' entry' : ' entries') + (p ? ' · ' + p + ' on the beach' : ' · only here') : d.notes.trim() ? 'notes begun' : ''; });
-  $('tally').textContent = some ? some + ' of ' + WEEKS.length + ' weeks begun · ' + total + (total === 1 ? ' entry' : ' entries') + ' · ' + pub + ' on the beach' : 'Nothing here yet. Open a week to begin.';
+    const t = document.querySelector(`#w${w.n} [data-tally]`); if (t) t.textContent = n ? n + (n === 1 ? ' entry' : ' entries') + (p ? ' · ' + p + ' on the scroll' : ' · only here') : d.notes.trim() ? 'notes begun' : ''; });
+  $('tally').textContent = some ? some + ' of ' + WEEKS.length + ' weeks begun · ' + total + (total === 1 ? ' entry' : ' entries') + ' · ' + pub + ' on the scroll' : 'Nothing here yet. Open a week to begin.';
 }
 
 function draw(n) { const box = document.querySelector(`#w${n} [data-items]`); if (box) box.innerHTML = wk(n).items.map(itemHtml).join(''); tallies(); }
