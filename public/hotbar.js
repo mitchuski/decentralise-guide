@@ -12,7 +12,7 @@
   const boot = fn => { if (window.DP) return fn(); const s = document.createElement('script'); s.src = '/mark.js'; s.onload = fn; document.head.append(s); };
   boot(function () {
     const deck = !!document.getElementById('stage'), MAX_SECS = 45;
-    const CH = ['We wrote this together', 'We asked an AI about it', 'We brought it home', 'Someone new wants in', 'A machine did some of the work', 'We wrote our rules', 'The group next door'];
+    const CH = ['You wrote a guide together', 'You asked an AI about it', 'You brought it home', 'Someone new wants to add to it', 'A machine wrote some of it', 'You wrote its rules', 'There is a guide next door'];
     const css = document.createElement('style');
     css.textContent = `#tu{display:none !important}
 .hb{position:fixed;left:50%;bottom:8px;transform:translateX(-50%);z-index:60;display:flex;flex-direction:column;align-items:center;gap:8px;max-width:calc(100vw - 12px);font-family:"Space Grotesk",system-ui,sans-serif;color:#F6F1E6}
