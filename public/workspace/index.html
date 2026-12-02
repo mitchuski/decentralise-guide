@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="/star.svg" type="image/svg+xml">
+<title>Your workspace · Governance by Decentralisation</title>
+<meta name="description" content="Your own workspace, in your own browser: rebuild the course week by week from your notes, compress each week into a proverb or a poem, and choose what becomes a public star.">
+<link rel="stylesheet" href="../site.css">
+<style>
+.sum{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:22px 0 6px}
+.dots{display:flex;gap:6px;flex-wrap:wrap}.dots a{width:34px;height:34px;border-radius:50%;border:1.5px solid var(--lineD);display:grid;place-items:center;font-family:var(--mono);font-size:13px;font-weight:700;color:var(--soft);text-decoration:none}
+.dots a.some{border-color:var(--blue);color:var(--pale)}.dots a.pub{border-color:#e8c873;color:#e8c873}
+.wk{border:1px solid var(--lineD);border-radius:6px;margin-top:14px;scroll-margin-top:14px}
+.wk>summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:54px 1fr auto;gap:14px;align-items:center;padding:14px 16px}
+.wk>summary::-webkit-details-marker{display:none}
+.wk>summary b{font-family:var(--head);font-weight:400;font-size:38px;line-height:1;color:var(--blue)}
+.wk>summary h3{margin:0;font-size:21px;line-height:1.2}.wk>summary .micro{color:var(--soft)}
+.wk>summary .tally{font-family:var(--mono);font-size:12.5px;color:var(--pale);white-space:nowrap}
+.wk[open]{border-color:var(--blue)}.wk .body{padding:2px 16px 18px;display:grid;grid-template-columns:1.1fr .9fr;gap:22px}
+.wk label{display:block;font-family:var(--mono);font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--pale);margin:12px 0 6px}
+.wk textarea,.wk input[type=text]{width:100%;box-sizing:border-box;padding:10px 12px;font:inherit;font-size:16.5px;line-height:1.45;color:var(--cream);background:transparent;border:1.5px solid rgba(246,241,230,.35);border-radius:5px}
+.wk textarea.notes{min-height:170px;resize:vertical}.wk textarea.poem{min-height:96px;resize:vertical}
+.hint{font-size:14px;line-height:1.45;color:var(--soft);margin:6px 0 0}
+.acts{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:8px}
+.mini{font-family:var(--mono);font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;background:none;border:1.5px solid var(--blue);color:var(--pale);border-radius:20px;padding:7px 13px;cursor:pointer}
+.mini:hover{background:rgba(31,75,255,.2);color:var(--cream)}.mini.gold{border-color:#e8c873;color:#e8c873}.mini.quiet{border-color:var(--lineD);color:var(--soft)}.mini[disabled]{opacity:.5;cursor:wait}
+.cnt{font-family:var(--mono);font-size:12px;color:var(--soft)}.cnt.over{color:#E0705F}
+.items{display:grid;gap:8px;margin-top:10px}
+.it{border:1px solid var(--lineD);border-radius:5px;padding:10px 12px}.it.pub{border-color:#e8c873}
+.it .k{font-family:var(--mono);font-size:11.5px;text-transform:uppercase;letter-spacing:.05em;color:var(--pale)}.it.pub .k{color:#e8c873}
+.it p{margin:4px 0 8px;font-size:17px;line-height:1.4;white-space:pre-wrap;overflow-wrap:anywhere}
+.msg{position:fixed;left:50%;top:14px;transform:translateX(-50%);z-index:70;background:var(--blue);color:#fff;border-radius:999px;padding:9px 16px;font-size:14.5px;max-width:calc(100vw - 24px);text-align:center;display:none}
+@media(max-width:900px){.wk .body{grid-template-columns:1fr}.wk>summary{grid-template-columns:40px 1fr}.wk>summary .tally{grid-column:2}.wk>summary b{font-size:30px}}
+</style>
+<script src="../mark.js"></script>
+<script src="/hotbar.js" defer></script>
+</head>
+<body>
+<div class="wrap">
+  <div class="top micro"><a href="../"><b>Governance by Decentralisation</b></a><span><a href="../guide/">the guide</a> · <a href="../chain/">the star</a> · <a href="../towel/">my towel</a></span></div>
+  <div class="kicker">Yours · kept in this browser</div>
+  <h1>Your <em>workspace</em></h1>
+  <p class="lede" style="margin-top:16px;max-width:980px">Rebuild the course from your own notes, one week at a time. For each week, write what you now understand, compress it into a proverb or a poem, or give it a thumbs up. Then choose, entry by entry, what stays private and what becomes a public star on the class guide.</p>
+  <p class="note" style="max-width:980px">Everything on this page is kept in this browser and nowhere else. Nothing is sent until you press "Make it public" on an entry. A public proverb or poem becomes a star on the class record and is read by the two facilitators before the guide shows it. Your rebuilt notes are never sent.</p>
+
+  <div class="sum">
+    <div class="dots" id="dots"></div>
+    <span class="micro" id="tally" style="color:var(--pale)"></span>
+    <button class="mini quiet" id="export" style="margin-left:auto">Download my workspace</button>
+  </div>
+
+  <div id="weeks"></div>
+
+  <div class="foot micro" style="margin-top:40px">Blue: you have something for that week. Gold: something of yours for that week is a public star. <a href="../notes">How this works</a></div>
+</div>
+<div class="msg" id="msg"></div>
+<script>
+const KEY = 'dc-ws', $ = id => document.getElementById(id);
+const esc = t => String(t == null ? '' : t).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
+const load = () => { try { return JSON.parse(localStorage.getItem(KEY) || '{}'); } catch (e) { return {}; } };
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(ws)); } catch (e) { say('This browser would not save that.'); } };
+const words = t => (String(t).trim().match(/\S+/g) || []).length;
+let ws = load(), WEEKS = [], msgT = null;
+const wk = n => (ws[n] = ws[n] || { notes: '', items: [] });
+const say = (t, ms) => { const m = $('msg'); m.textContent = t; m.style.display = 'block'; clearTimeout(msgT); msgT = setTimeout(() => { m.style.display = 'none'; }, ms || 4200); };
+const NAME = { proverb: 'Proverb', poem: 'Poem', thumb: 'Thumbs up' };
+
+// what you would paste to your own AI: it questions you, it does not write for you, and you choose what you send it
+const prompt = w => `I am rebuilding my notes from week ${w.n} of a course on the governance of technology. The week's topic was "${w.title}". Do not summarise anything for me and do not write my conclusions. Ask me three questions about what I understood, one at a time, and push back where I am vague. Then ask me to say the one thing I took from the week in twelve words or fewer. I write the words; you only question them.`;
+
+async function publish(n, it, btn) {
+  btn.disabled = true;
+  try {
+    const mark = await DP.mark(), post = async (p, body) => { const r = await fetch(DP.u(p), { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) }), d = await r.json().catch(() => ({})); if (!r.ok) throw new Error(d.error || 'That did not go through.'); return d; };
+    const link = it.kind === 'thumb'
+      ? (await post('/api/thumb', { mark, week: n, sealed: await DP.seal({ kind: 'thumb', at: it.at, week: n }), claim: await DP.claimHash() })).link
+      : (await post('/api/submit', { kind: it.kind, title: it.kind === 'poem' ? 'Week ' + n : '', text: it.text, by: '', week: n, mark, sealed: await DP.seal({ kind: it.kind, text: it.text, week: n }) })).link;
+    it.pub = { seq: link.seq, hash: link.hash, at: new Date().toISOString() }; DP.remember(link.hash); save(); draw(n);
+    say('⭐ ' + NAME[it.kind] + ' for week ' + n + ' is star #' + link.seq + ' on the class record.', 6000);
+  } catch (e) { btn.disabled = false; say(e.message || 'No connection. It is still here, private. Try again in a moment.', 6000); }
+}
+
+function add(n, kind, text) {
+  const it = { id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), kind, text: text || '', at: new Date().toISOString(), pub: null };
+  wk(n).items.push(it); save(); draw(n); say('🔒 Kept for week ' + n + ', private, in this browser.');
+}
+
+function itemHtml(it) {
+  return `<div class="it${it.pub ? ' pub' : ''}" data-id="${it.id}"><div class="k">${it.pub ? '⭐ public star #' + it.pub.seq : '🔒 private'} · ${NAME[it.kind]}</div>${it.kind === 'thumb' ? '<p>👍 This week mattered to me.</p>' : '<p>' + esc(it.text) + '</p>'}
+    <div class="acts">${it.pub ? `<a class="mini gold" href="../chain/?star=${it.pub.seq}">Open its star</a>` : '<button class="mini gold" data-pub>Make it public ⭐</button><button class="mini quiet" data-del>Remove</button>'}</div></div>`;
+}
+
+function weekHtml(w) {
+  const d = wk(w.n);
+  return `<summary><b>${w.n}</b><div><div class="micro">${esc(w.date)}</div><h3>${esc(w.title)}</h3></div><span class="tally" data-tally></span></summary>
+  <div class="body">
+    <div>
+      <label for="n${w.n}">What I understand now, rebuilt from my notes</label>
+      <textarea class="notes" id="n${w.n}" data-notes placeholder="Start from your handwritten notes. What was the argument? What would you tell someone who missed the week?">${esc(d.notes)}</textarea>
+      <p class="hint">Stays in this browser. It is never sent, whatever else you make public.</p>
+      <div class="acts"><button class="mini" data-ai>Copy a prompt for my own AI</button><span class="hint" style="margin:0">It asks you questions. You decide what you paste into it.</span></div>
+    </div>
+    <div>
+      <label for="p${w.n}">Compress it: a proverb, twelve words or fewer</label>
+      <input type="text" id="p${w.n}" data-prov maxlength="160" placeholder="The week in one line you could say aloud">
+      <div class="acts"><button class="mini" data-addprov>Keep this proverb</button><span class="cnt" data-cnt>0 / 12 words</span></div>
+      <label for="q${w.n}">Or a poem</label>
+      <textarea class="poem" id="q${w.n}" data-poem maxlength="1500" placeholder="As many lines as the week needs"></textarea>
+      <div class="acts"><button class="mini" data-addpoem>Keep this poem</button><button class="mini quiet" data-thumb>👍 This week mattered</button></div>
+      <div class="items" data-items>${d.items.map(itemHtml).join('')}</div>
+    </div>
+  </div>`;
+}
+
+function tallies() {
+  let some = 0, pub = 0, total = 0;
+  WEEKS.forEach(w => { const d = wk(w.n), n = d.items.length, p = d.items.filter(i => i.pub).length, has = n || d.notes.trim();
+    if (has) some++; pub += p; total += n;
+    const dot = document.querySelector(`#dots a[data-n="${w.n}"]`); if (dot) dot.className = p ? 'pub' : has ? 'some' : '';
+    const t = document.querySelector(`#w${w.n} [data-tally]`); if (t) t.textContent = n ? n + (n === 1 ? ' entry' : ' entries') + (p ? ' · ' + p + ' public' : ' · private') : d.notes.trim() ? 'notes begun' : ''; });
+  $('tally').textContent = some ? some + ' of ' + WEEKS.length + ' weeks begun · ' + total + (total === 1 ? ' entry' : ' entries') + ' · ' + pub + ' public' : 'Nothing here yet. Open a week to begin.';
+}
+
+function draw(n) { const box = document.querySelector(`#w${n} [data-items]`); if (box) box.innerHTML = wk(n).items.map(itemHtml).join(''); tallies(); }
+
+function wire(el, w) {
+  const n = w.n, q = s => el.querySelector(s);
+  q('[data-notes]').addEventListener('input', e => { wk(n).notes = e.target.value; save(); tallies(); });
+  const prov = q('[data-prov]'), cnt = q('[data-cnt]');
+  prov.addEventListener('input', () => { const c = words(prov.value); cnt.textContent = c + ' / 12 words'; cnt.className = 'cnt' + (c > 12 ? ' over' : ''); });
+  q('[data-addprov]').onclick = () => { const t = prov.value.trim(); if (t.length < 3) return say('Write the proverb first.'); if (words(t) > 12) return say('Twelve words or fewer. Cut something: that is the exercise.'); add(n, 'proverb', t); prov.value = ''; cnt.textContent = '0 / 12 words'; };
+  q('[data-addpoem]').onclick = () => { const p = q('[data-poem]'), t = p.value.trim(); if (t.length < 3) return say('Write the poem first.'); add(n, 'poem', t); p.value = ''; };
+  q('[data-thumb]').onclick = () => { if (wk(n).items.some(i => i.kind === 'thumb')) return say('You have already given week ' + n + ' a thumbs up.'); add(n, 'thumb'); };
+  q('[data-ai]').onclick = async e => { try { await navigator.clipboard.writeText(prompt(w)); e.target.textContent = 'Copied. Paste it into your AI'; setTimeout(() => { e.target.textContent = 'Copy a prompt for my own AI'; }, 2600); } catch (err) { say('Copying was blocked. The prompt: ' + prompt(w), 12000); } };
+  q('[data-items]').addEventListener('click', e => { const card = e.target.closest('.it'); if (!card) return; const it = wk(n).items.find(i => i.id === card.dataset.id); if (!it) return;
+    if (e.target.matches('[data-pub]')) publish(n, it, e.target);
+    if (e.target.matches('[data-del]')) { wk(n).items = wk(n).items.filter(i => i !== it); save(); draw(n); } });
+}
+
+function exportAll() {
+  const out = ['# My workspace: the governance of technology, week by week', ''];
+  WEEKS.forEach(w => { const d = wk(w.n); if (!d.notes.trim() && !d.items.length) return;
+    out.push('## Week ' + w.n + ' · ' + w.title, ''); if (d.notes.trim()) out.push(d.notes.trim(), '');
+    d.items.forEach(i => out.push('- ' + NAME[i.kind] + (i.pub ? ' (public star #' + i.pub.seq + ')' : ' (private)') + (i.kind === 'thumb' ? '' : ': ' + i.text.replace(/\n/g, ' / ')))); out.push(''); });
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([out.join('\n')], { type: 'text/markdown' })); a.download = 'my-workspace.md'; a.click();
+}
+
+(async () => {
+  try { WEEKS = (await (await fetch('../weeks.json', { cache: 'no-store' })).json()).weeks; } catch (e) { $('weeks').innerHTML = '<p class="note">The list of weeks did not load. Reload the page.</p>'; return; }
+  $('dots').innerHTML = WEEKS.map(w => `<a href="#w${w.n}" data-n="${w.n}" title="${esc(w.title)}">${w.n}</a>`).join('');
+  const open = +(location.hash.match(/^#w(\d+)$/) || [])[1] || 0;
+  WEEKS.forEach(w => { const el = document.createElement('details'); el.className = 'wk'; el.id = 'w' + w.n; el.open = w.n === open; el.innerHTML = weekHtml(w); $('weeks').append(el); wire(el, w); });
+  $('dots').addEventListener('click', e => { const a = e.target.closest('a'); if (a) { const el = $('w' + a.dataset.n); if (el) el.open = true; } });
+  $('export').onclick = exportAll; tallies();
+})();
+</script>
+</body>
+</html>

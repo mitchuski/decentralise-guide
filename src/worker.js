@@ -144,6 +144,7 @@ const MERKLE_RULE = 'leaf = sha256("leaf|" + linkHash); node = sha256("node|" + 
 // the terms a participant sets before anything of theirs is recorded: every one is "no" until they choose otherwise
 const TERMS = ['record', 'retain', 'transcribe', 'publish', 'train'];
 const VOUCHABLE = ['proverb', 'poem', 'guide', 'voice', 'note']; // what a thumbs up from someone else can stand behind
+const weekOf = w => Number.isInteger(w) && w >= 1 && w <= 20 ? w : 0;
 const PREP = ['arrive', 'reading', 'question', 'notes', 'model', 'proverb', 'ready']; // the seven stops of the week before (public/prepare.md)
 const termsOf = (chain, mark) => { for (let i = chain.length - 1; i >= 0; i--) if (chain[i].kind === 'terms' && chain[i].mark === mark && chain[i].terms) return chain[i].terms; return null; };
 const unb64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
@@ -213,7 +214,7 @@ async function api(req, env, path, body) {
     const chain = await chainOf(env), mine = chain.filter(l => l.mark === mark || l.meet === mark || l.vouched === mark || (l.usedOf || []).includes(mark));
     let root = '0'.repeat(64); for (const l of mine) root = await hex(root + '|' + l.hash);
     return json({ guide: GUIDE(env).name, nights: [...new Set(mine.map(l => l.event).filter(Boolean))].map(e => (EV[e] || {}).name || e), mark, stars: mine.length, root, rule: 'root = sha256(root + "|" + hash), from 64 zeros, over these links in order',
-      links: mine.map(l => ({ seq: l.seq, kind: l.kind, at: l.at, hash: l.hash, event: l.event, room: l.room, did: l.did, chapter: l.chapter, of: l.of, uses: l.uses, by: l.kind === 'vouch' ? (l.mark === mark ? 'me' : 'other') : undefined })), genesis: chain[0].hash, chainLength: chain.length, chainHead: chain[chain.length - 1].hash });
+      links: mine.map(l => ({ seq: l.seq, kind: l.kind, at: l.at, hash: l.hash, event: l.event, room: l.room, did: l.did, chapter: l.chapter, week: l.week, of: l.of, uses: l.uses, by: l.kind === 'vouch' ? (l.mark === mark ? 'me' : 'other') : undefined })), genesis: chain[0].hash, chainLength: chain.length, chainHead: chain[chain.length - 1].hash });
   }
 
   if (path === '/api/chain' && req.method === 'GET') {
@@ -297,7 +298,8 @@ async function api(req, env, path, body) {
     if (await limited(env, req)) return json({ error: 'Slow down a moment, then try again.' }, 429);
     const claim = /^[0-9a-f]{64}$/.test(String(body.claim || '')) ? body.claim : null;
     const seen = body.w && await witnessOk(env, ev, body.w), place = seen ? (events(env)[ev] || {}).place || '' : '';
-    const link = await addLink(env, ev, seen ? 'witness' : 'thumb', seen ? { mark: body.mark, place } : body.mark, body.mark, body.sealed, { ...(claim ? { claim } : {}), ...(seen ? { place } : {}) });
+    const tweek = weekOf(body.week); // a thumbs up given from the workspace says which week of the course it is for
+    const link = await addLink(env, ev, seen ? 'witness' : 'thumb', seen ? { mark: body.mark, place } : tweek ? { mark: body.mark, week: tweek } : body.mark, body.mark, body.sealed, { ...(claim ? { claim } : {}), ...(seen ? { place } : {}), ...(tweek ? { week: tweek } : {}) });
     return link ? json({ ok: true, link, witnessed: !!seen, expired: !!body.w && !seen }) : json({ error: 'The chain is full tonight.' }, 503);
   }
 
@@ -377,12 +379,13 @@ async function api(req, env, path, body) {
     const place = kind === 'guide' ? clean(body.place, 60) : '', fm = !!body.fm;
     queue.push({ id: Date.now() * 100 + Math.floor(Math.random() * 100), kind, title: kind === 'proverb' ? '' : title, text, by, place, fm, event: ev, at: new Date().toISOString() });
     await save(env, Q, queue);
+    const week = kind === 'guide' ? 0 : weekOf(body.week); // from the workspace: which week of the course it compresses
     const chapter = kind === 'proverb' && Number.isInteger(body.chapter) && body.chapter >= 1 && body.chapter <= 7 ? body.chapter : 0; // which chapter of the day it compresses
     // a poem can say which proverb stars it was made from: its own author's, or other people's. Only real proverb stars are kept.
     let uses = [], usedOf = [];
     if (kind === 'poem' && body.uses) { const c0 = await chainOf(env), want = (Array.isArray(body.uses) ? body.uses : String(body.uses).split(/[^0-9]+/)).map(Number).filter(n => Number.isInteger(n) && n > 0);
       uses = [...new Set(want)].filter(n => c0[n] && c0[n].kind === 'proverb').slice(0, 40); usedOf = [...new Set(uses.map(n => c0[n].mark).filter(m => m && m !== body.mark))]; }
-    const link = await addLink(env, ev, kind, { title, text, by, place }, body.mark, body.sealed, { ...(fm ? { fm: true } : {}), ...(chapter ? { chapter } : {}), ...(uses.length ? { uses, usedOf } : {}) });
+    const link = await addLink(env, ev, kind, { title, text, by, place }, body.mark, body.sealed, { ...(fm ? { fm: true } : {}), ...(chapter ? { chapter } : {}), ...(week ? { week } : {}), ...(uses.length ? { uses, usedOf } : {}) });
     return json({ ok: true, held: true, link });
   }
 
