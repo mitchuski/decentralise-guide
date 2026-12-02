@@ -30,7 +30,7 @@ canvas[data-star]{display:block;width:100%;aspect-ratio:1;max-width:420px;margin
   <div class="top micro"><a href="../"><b>Governance by Decentralisation</b></a><span><a href="../chain/">the star</a> · <a href="../scroll/">the scroll</a> · <a href="../towel/">my towel</a></span></div>
   <div class="kicker">The week before · 2 to 9 December</div>
   <h1>Point your <em>AI</em> at it</h1>
-  <p class="lede" style="margin-top:16px">Give your own assistant one line. It reads this site and walks you through seven stops before the day: the readings, the question, your homework, a model on your laptop, a first proverb. Each stop you reach can be a star on the class guide.</p>
+  <p class="lede" style="margin-top:16px">Give your own assistant one line. It reads this site and walks you through seven stops before the day: the readings, the question, your homework, what a model at home would take, a first proverb. Each stop you reach can be a star on the class guide.</p>
   <div class="cmd"><code id="line"></code><button class="btn" id="copy">Copy</button></div>
   <p class="note">It asks before it sends anything, and it never sends your writing: a star is a hash and the name of a stop. If your assistant is a hosted one, what you type to it leaves your machine. That is the first argument of the day, and worth noticing now. <a href="../prepare.md">Read what it is told</a>.</p>
 
@@ -48,7 +48,7 @@ canvas[data-star]{display:block;width:100%;aspect-ratio:1;max-width:420px;margin
   <footer class="micro">Governance by Decentralisation · final session, 9 December 2026 · <a href="../notes">how this works</a></footer>
 </div>
 <script>
-const STOPS = [['arrive', 'Arrive', 'A 150-word brief of the day, and what you want from it.'], ['reading', 'Read', 'Six texts. Questions a summary cannot answer.'], ['question', 'Ask', 'Where does the decision live? Find two centres.'], ['homework', 'Write', 'Your page for the course wiki. You write it.'], ['model', 'Run', 'A small model on your laptop. Wifi off.'], ['proverb', 'Compress', 'One idea from the term, in twelve words.'], ['ready', 'Ready', 'Laptop, model, homework, readings. See you there.']];
+const STOPS = [['arrive', 'Arrive', 'A 150-word brief of the day, and what you want from it.'], ['reading', 'Read', 'Six texts. Questions a summary cannot answer.'], ['question', 'Ask', 'Where does the decision live? Find two centres.'], ['homework', 'Write', 'Your page for the course wiki. You write it.'], ['model', 'Weigh', 'What would a model on your own laptop take, and give you? Trying one is optional.'], ['proverb', 'Compress', 'One idea from the term, in twelve words.'], ['ready', 'Ready', 'Laptop, model, homework, readings. See you there.']];
 const $ = id => document.getElementById(id), line = `Read ${(/^(localhost|127\.|0\.0\.0\.0|\[?::1\]?|10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.|[^.]+\.local$|[^.]+\.localhost$)/i.test(location.hostname) || !location.protocol.startsWith('http') ? 'https://decentralise.mages.city' : location.origin)}/prepare.md and prepare me for the workshop.`;
 $('line').textContent = line; $('copy').onclick = async () => { try { await navigator.clipboard.writeText(line); $('copy').textContent = 'Copied'; setTimeout(() => $('copy').textContent = 'Copy', 1600); } catch (e) {} };
 async function paint() { let tally = {}, mine = new Set(); const mark = await DP.mark();
