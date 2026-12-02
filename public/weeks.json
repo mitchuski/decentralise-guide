@@ -1,19 +1,75 @@
 {
-  "note": "The weeks of the course, as the workspace lists them. Edit a title here and every workspace shows it.",
+  "note": "The weeks of the course, numbered and named as in the course schedule (week 8 was the autumn break). Edit a title here and every workspace shows it.",
   "weeks": [
-    { "n": 1, "date": "2 September", "title": "Introduction" },
-    { "n": 2, "date": "9 September", "title": "The governance by history and path dependencies" },
-    { "n": 3, "date": "16 September", "title": "The governance by corporate form" },
-    { "n": 4, "date": "23 September", "title": "The governance by institutions" },
-    { "n": 5, "date": "30 September", "title": "The governance by sovereignty" },
-    { "n": 6, "date": "7 October", "title": "The governance by markets" },
-    { "n": 7, "date": "14 October", "title": "The governance by protocols" },
-    { "n": 8, "date": "28 October", "title": "The governance by discourse, narratives and hegemony" },
-    { "n": 9, "date": "4 November", "title": "The governance by decision" },
-    { "n": 10, "date": "11 November", "title": "The governance of and by openness" },
-    { "n": 11, "date": "18 November", "title": "The governance by infrastructures and value chains" },
-    { "n": 12, "date": "25 November", "title": "Governance by automation" },
-    { "n": 13, "date": "2 December", "title": "The governance by agents" },
-    { "n": 14, "date": "9 December", "title": "The governance by decentralisation: this workshop" }
+    {
+      "n": 1,
+      "date": "2 September",
+      "title": "Intro"
+    },
+    {
+      "n": 2,
+      "date": "9 September",
+      "title": "The governance by history / path dependencies"
+    },
+    {
+      "n": 3,
+      "date": "16 September",
+      "title": "The governance by corporate form"
+    },
+    {
+      "n": 4,
+      "date": "23 September",
+      "title": "The governance by institutions"
+    },
+    {
+      "n": 5,
+      "date": "30 September",
+      "title": "The governance by sovereignty"
+    },
+    {
+      "n": 6,
+      "date": "7 October",
+      "title": "The governance by markets"
+    },
+    {
+      "n": 7,
+      "date": "14 October",
+      "title": "The governance by protocols"
+    },
+    {
+      "n": 9,
+      "date": "28 October",
+      "title": "The governance by discourse / narratives / hegemony"
+    },
+    {
+      "n": 10,
+      "date": "4 November",
+      "title": "The governance by decision"
+    },
+    {
+      "n": 11,
+      "date": "11 November",
+      "title": "The governance of / by openness"
+    },
+    {
+      "n": 12,
+      "date": "18 November",
+      "title": "The governance by infrastructures / value chains"
+    },
+    {
+      "n": 13,
+      "date": "25 November",
+      "title": "Governance by automation"
+    },
+    {
+      "n": 14,
+      "date": "2 December",
+      "title": "The governance by agents"
+    },
+    {
+      "n": 15,
+      "date": "9 December",
+      "title": "The governance by decentralisation: this workshop"
+    }
   ]
 }

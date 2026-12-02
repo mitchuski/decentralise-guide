@@ -2,7 +2,7 @@
 
 **A guide to decentralising, built from what each workshop contributes.**
 
-Live at [decentralise.mages.city](https://decentralise.mages.city). Its first workshop is *Governance by
+Live at [decentralise.mages.city](https://decentralise.mages.city). Its workshop is *Governance by
 decentralisation, AI and human*, the final session of a course at IViR, University of Amsterdam, on 9 December 2026
 (Mitchell Travers and David Bovill).
 

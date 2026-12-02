@@ -10,7 +10,7 @@
 // /api/* call is handed to that node instead. The pages stay up here; when the node is unplugged, the gate is
 // closed and nothing can be submitted. Hosting the graph is what lets people in.
 
-const LIMIT = { title: 40, text: 160, poem: 1500, by: 40 }, PER_MINUTE = 120, QUEUE_MAX = 500, GATE_TIMEOUT_MS = 4000, CHAIN_MAX = 20000;
+const LIMIT = { title: 40, text: 160, poem: 1500, by: 40 }, PER_MINUTE = 120, QUEUE_MAX = 500, SHOWN_MAX = 5000, GATE_TIMEOUT_MS = 4000, CHAIN_MAX = 20000;
 const VOICE_AS = ['proverb', 'poem', 'pledge', 'question', '42'], VOICE_WHERE = ['personal', 'table', 'palava']; // the public words a voice note can carry: what it is, and which ceremony
 const VOICE_MAX_B64 = 480000, VOICES_MAX = 400, VOICES_PER_MARK = 3; // ~45 s of opus per note, sealed; a few hundred notes per event
 const CORS = { 'access-control-allow-origin': '*', 'access-control-allow-headers': 'content-type, authorization', 'access-control-allow-methods': 'GET, POST, OPTIONS' };
@@ -41,7 +41,7 @@ function isKeeper(env, req) {
   return d === 0;
 }
 
-const shown = list => list.filter(x => !x.hidden).map(({ id, kind, title, text, by, event, place }) => ({ id, kind, title, text, by, event, place }));
+const shown = list => list.filter(x => !x.hidden).map(({ id, kind, title, text, by, event, place, seq, endorsed }) => ({ id, kind, title, text, by, event, place, seq, endorsed: endorsed != null ? true : undefined }));
 
 // Approved guides and proverbs as Federated Wiki pages, ready for a community node's wiki to import.
 function wikiPages(list, name) {
@@ -374,11 +374,7 @@ async function api(req, env, path, body) {
     if (kind === 'guide' && title.length < 3) return json({ error: 'Give your guide a name.' }, 400);
     if (text.length < 3) return json({ error: kind === 'guide' ? 'Write its first line.' : kind === 'poem' ? 'Write your poem first.' : 'Write a proverb first.' }, 400);
     if (await limited(env, req)) return json({ error: 'Slow down a moment, then try again.' }, 429);
-    const queue = await load(env, Q);
-    if (queue.length >= QUEUE_MAX) return json({ error: 'The keeper is catching up. Try again later.' }, 503);
     const place = kind === 'guide' ? clean(body.place, 60) : '', fm = !!body.fm;
-    queue.push({ id: Date.now() * 100 + Math.floor(Math.random() * 100), kind, title: kind === 'proverb' ? '' : title, text, by, place, fm, event: ev, at: new Date().toISOString() });
-    await save(env, Q, queue);
     const week = kind === 'guide' ? 0 : weekOf(body.week); // from the workspace: which week of the course it compresses
     const chapter = kind === 'proverb' && Number.isInteger(body.chapter) && body.chapter >= 1 && body.chapter <= 7 ? body.chapter : 0; // which chapter of the day it compresses
     // a poem can say which proverb stars it was made from: its own author's, or other people's. Only real proverb stars are kept.
@@ -386,7 +382,13 @@ async function api(req, env, path, body) {
     if (kind === 'poem' && body.uses) { const c0 = await chainOf(env), want = (Array.isArray(body.uses) ? body.uses : String(body.uses).split(/[^0-9]+/)).map(Number).filter(n => Number.isInteger(n) && n > 0);
       uses = [...new Set(want)].filter(n => c0[n] && c0[n].kind === 'proverb').slice(0, 40); usedOf = [...new Set(uses.map(n => c0[n].mark).filter(m => m && m !== body.mark))]; }
     const link = await addLink(env, ev, kind, { title, text, by, place }, body.mark, body.sealed, { ...(fm ? { fm: true } : {}), ...(chapter ? { chapter } : {}), ...(week ? { week } : {}), ...(uses.length ? { uses, usedOf } : {}) });
-    return json({ ok: true, held: true, link });
+    if (!link) return json({ error: 'The chain is full.' }, 503);
+    // shown at once: nobody approves an entry first. The gate desk curates afterwards: it can endorse an entry, which
+    // puts a ring and a moon on its star, or hide its text. Neither removes the star from the chain.
+    const live = await load(env, A);
+    live.push({ id: Date.now() * 100 + Math.floor(Math.random() * 100), kind, title: kind === 'proverb' ? '' : title, text, by, place, fm, event: ev, at: link.at, seq: link.seq, hash: link.hash, ...(week ? { week } : {}), ...(chapter ? { chapter } : {}) });
+    await save(env, A, live.slice(-SHOWN_MAX));
+    return json({ ok: true, held: false, link });
   }
 
   // a voice note: recorded and sealed on the phone; stored here only as the sealed box, under its own hash.
@@ -498,6 +500,15 @@ async function api(req, env, path, body) {
       if (body.text) x.text = x.kind === 'poem' ? cleanLines(body.text, LIMIT.poem) : clean(body.text, LIMIT.text); if (x.kind === 'poem' ? body.title !== undefined : body.title && x.kind === 'guide') x.title = clean(body.title, LIMIT.title);
       approved.push(x); await save(env, A, approved); await save(env, Q, queue);
       return json({ ok: true });
+    }
+    // an endorsement: the gate desk stands behind an entry. It is itself a link on the chain, pointing at the star it is for.
+    if (action === 'endorse') {
+      const x = approved.find(y => y.id === id); if (!x) return json({ error: 'Not found.' }, 404);
+      if (x.endorsed != null) return json({ ok: true, already: true, seq: x.endorsed });
+      if (x.hash == null) return json({ error: 'This entry has no star to endorse.' }, 400);
+      const link = await addLink(env, ev, 'endorse', { of: x.seq, ref: x.hash }, undefined, null, { of: x.seq, ref: x.hash });
+      if (!link) return json({ error: 'The chain is full.' }, 503);
+      x.endorsed = link.seq; await save(env, A, approved); return json({ ok: true, link });
     }
     if (action === 'reject') { await save(env, Q, queue.filter(x => x.id !== id)); return json({ ok: true }); }
     if (action === 'hide' || action === 'show') {

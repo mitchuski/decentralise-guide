@@ -3,7 +3,7 @@
 // In the guide the keys that move it are buttons here too. The idea and the shape come from the trust-task hotbar on
 // agentprivacy.ai: a row of round buttons, a card that opens just above it, and a fold to a small pill.
 //
-//   ⭐ public star   its hash joins the class star; a proverb or poem's text also goes to the gate desk to be read
+//   ⭐ public star   its hash joins the class star; a proverb or poem's text is shown on the guide
 //   🔒 private star  it stays in this browser and nothing is sent; you can make it public later
 //
 // What is sent is sealed with this device's own key first. A promise is only ever sent as its hash.
@@ -121,7 +121,7 @@ body.hb-deck #starlink,body.hb-deck .foot a[href$="record/"]{display:none}
           <div class="hb-row"><button class="hb-go">Make it a star</button><button class="hb-x" data-x>cancel</button><a class="hb-x" href="/towel/">my proverbs and their numbers →</a></div>` + foot();
       if (sheet === 'voice') return head('🎙 A voice note') + `<p>Up to ${MAX_SECS} seconds. It is sealed on this device and stays on it; only you can play it back, on your towel. As a public star, only its proof is sent, and only once your terms allow recording.</p>
           <div class="hb-row">${rec.on ? `<button class="hb-go hb-stop">■ stop · ${rec.secs} s</button>` : '<button class="hb-go hb-rec">● record</button>'}<button class="hb-x" data-x>cancel</button><a class="hb-x" href="/ceremony/#terms">my terms →</a></div>` + foot();
-      if (sheet === 'ask') return head('Public or private?') + `<p><b>⭐ A public star.</b> Its hash joins the class star, so you can later show it was yours and others can vouch for it. A proverb or poem's text also goes to the gate desk to be read.</p><p><b>🔒 A private star.</b> It stays in this browser. Nothing is sent, and you can make it public later.</p>
+      if (sheet === 'ask') return head('Public or private?') + `<p><b>⭐ A public star.</b> Its hash joins the class star, so you can later show it was yours and others can vouch for it. A proverb or poem's text is shown on the guide.</p><p><b>🔒 A private star.</b> It stays in this browser. Nothing is sent, and you can make it public later.</p>
           <div class="hb-row"><button class="hb-go" data-pick="public">⭐ Public</button><button class="hb-go alt" data-pick="private">🔒 Private</button></div><p class="hb-foot">You can flip this at any time with the switch on the bar.</p>`;
       if (sheet === 'keys') { const h = held();
         return head('Yours to drive') + `<div class="hb-keys">
