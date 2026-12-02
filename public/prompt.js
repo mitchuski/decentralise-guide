@@ -123,7 +123,7 @@
   const shelves = document.querySelectorAll('[data-approved]');
   if (shelves.length) {
     const draw = list => shelves.forEach(s => { s.className = 'dp-approved'; const n = +(s.dataset.approved || 6);
-      s.innerHTML = list.slice(-n).reverse().map(x => x.kind === 'poem' ? `<div class="dp-item dp-poem"><small>a poem</small>${x.title ? `<b>${esc(x.title)}</b>` : ''}${esc(x.text)}${x.by ? `<small>${esc(x.by)}</small>` : ''}</div>` : x.kind === 'guide' ? `<div class="dp-item"><small>new guide${x.place ? ' · ' + esc(x.place) : ''}</small><b>${esc(x.title)}</b>: ${esc(x.text)}</div>` : `<div class="dp-item">${esc(x.text)}${x.by ? `<small>${esc(x.by)}</small>` : ''}${x.endorsed ? '<small>◎ endorsed</small>' : ''}</div>`).join(''); });
+      s.innerHTML = list.slice(-n).reverse().map(x => x.kind === 'poem' ? `<div class="dp-item dp-poem"><small>a poem</small>${x.title ? `<b>${esc(x.title)}</b>` : ''}${esc(x.text)}${x.by ? `<small>${esc(x.by)}</small>` : ''}</div>` : x.kind === 'guide' ? `<div class="dp-item"><small>new guide${x.place ? ' · ' + esc(x.place) : ''}</small><b>${esc(x.title)}</b>: ${esc(x.text)}</div>` : `<div class="dp-item">${esc(x.text)}${x.by ? `<small>${esc(x.by)}</small>` : ''}</div>`).join(''); });
     const poll = async () => { try { const r = await fetch(U('/api/approved'), { cache: 'no-store' }); if (r.ok) draw(await r.json()); } catch (e) {} };
     poll(); setInterval(poll, 15000);
   }

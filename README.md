@@ -19,6 +19,7 @@ own chain.
 | `/` | home: the live star, what happens to a contribution, the seven ways the thesis is told |
 | `/references/` | the guide set out as a paper: abstract, structure, every reference numbered, an index of authors |
 | `/guide/` | the guide. One scene at a time; arrows move, `R` opens "read more", `O` shows every scene, `F` goes fullscreen |
+| `/beach/` | everything the class has made public, in words, week by week; a reader also sees their own private entries, on their device only |
 | `/workspace/` | each student's own workspace, kept in their browser: the course week by week, a proverb, poem or thumbs up for each, public or private |
 | `/reading/` | a further text: *From Privacy is Value to Proof of Agentic Work* (the focused reading is Freeman, linked from the guide) |
 | `/prepare/`, `/prepare.md` | the week before: one line a person gives their own AI, and seven stops it walks them through |

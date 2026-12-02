@@ -41,7 +41,7 @@ function isKeeper(env, req) {
   return d === 0;
 }
 
-const shown = list => list.filter(x => !x.hidden).map(({ id, kind, title, text, by, event, place, seq, endorsed }) => ({ id, kind, title, text, by, event, place, seq, endorsed: endorsed != null ? true : undefined }));
+const shown = list => list.filter(x => !x.hidden && !x.priv).map(({ id, kind, title, text, by, event, place, seq, endorsed }) => ({ id, kind, title, text, by, event, place, seq, endorsed: endorsed != null ? true : undefined }));
 
 // Approved guides and proverbs as Federated Wiki pages, ready for a community node's wiki to import.
 function wikiPages(list, name) {
@@ -148,7 +148,7 @@ const weekOf = w => Number.isInteger(w) && w >= 1 && w <= 20 ? w : 0;
 const PREP = ['arrive', 'reading', 'question', 'notes', 'model', 'proverb', 'ready']; // the seven stops of the week before (public/prepare.md)
 const termsOf = (chain, mark) => { for (let i = chain.length - 1; i >= 0; i--) if (chain[i].kind === 'terms' && chain[i].mark === mark && chain[i].terms) return chain[i].terms; return null; };
 const unb64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
-const aProverb = approved => { const pool = approved.filter(x => x.kind === 'proverb' && !x.hidden).map(x => x.text), p = pool.length ? pool : DEFAULT_PROVERBS; return p[Math.floor(Math.random() * p.length)]; };
+const aProverb = approved => { const pool = approved.filter(x => x.kind === 'proverb' && !x.hidden && !x.priv).map(x => x.text), p = pool.length ? pool : DEFAULT_PROVERBS; return p[Math.floor(Math.random() * p.length)]; };
 
 // Hand an /api/* call to the community node. Unreachable node = closed gate.
 async function viaGate(req, env, path) {
@@ -215,6 +215,14 @@ async function api(req, env, path, body) {
     let root = '0'.repeat(64); for (const l of mine) root = await hex(root + '|' + l.hash);
     return json({ guide: GUIDE(env).name, nights: [...new Set(mine.map(l => l.event).filter(Boolean))].map(e => (EV[e] || {}).name || e), mark, stars: mine.length, root, rule: 'root = sha256(root + "|" + hash), from 64 zeros, over these links in order',
       links: mine.map(l => ({ seq: l.seq, kind: l.kind, at: l.at, hash: l.hash, event: l.event, room: l.room, did: l.did, chapter: l.chapter, week: l.week, of: l.of, uses: l.uses, by: l.kind === 'vouch' ? (l.mark === mark ? 'me' : 'other') : undefined })), genesis: chain[0].hash, chainLength: chain.length, chainHead: chain[chain.length - 1].hash });
+  }
+
+  // the beach: everything the class has made public, in words, with the week or chapter it is for, how many thumbs up
+  // it has, and whether the gate desk endorsed it. Hidden entries are left out. Private entries never reach the node.
+  if (path === '/api/beach' && req.method === 'GET') {
+    const chain = await chainOf(env), list = (await load(env, 'approved')).filter(x => !x.hidden && x.kind !== 'guide' && x.seq != null), vouches = {}, thumbs = {}, me = url.searchParams.get('mark'), mineV = new Set();
+    chain.forEach(l => { if (l.kind === 'vouch' && l.of != null) { vouches[l.of] = (vouches[l.of] || 0) + 1; if (l.mark === me) mineV.add(l.of); } else if (l.kind === 'thumb' && l.week) thumbs[l.week] = (thumbs[l.week] || 0) + 1; });
+    return json({ stars: Math.max(0, chain.length - 1), thumbs, entries: list.map(x => ({ kind: x.kind, title: x.priv ? '' : x.title || '', text: x.priv ? '' : x.text, priv: !!x.priv, seq: x.seq, at: x.at, week: x.week || 0, chapter: x.chapter || 0, endorsements: vouches[x.seq] || 0, own: isMark(me) && (chain[x.seq] || {}).mark === me, endorsedByMe: mineV.has(x.seq) })) });
   }
 
   if (path === '/api/chain' && req.method === 'GET') {
@@ -313,7 +321,7 @@ async function api(req, env, path, body) {
     if (await limited(env, req)) return json({ error: 'Slow down a moment, then try again.' }, 429);
     const chain = await chainOf(env), seq = Number(body.seq), target = Number.isInteger(seq) ? chain[seq] : null;
     if (!target || !VOUCHABLE.includes(target.kind)) return json({ error: 'That star is not something to vouch for. Check the number.' }, 404);
-    if (target.mark === body.mark) return json({ error: 'That one is yours: a vouch has to come from someone else.' }, 400);
+    if (target.mark === body.mark) return json({ error: 'That one is yours: an endorsement has to come from someone else.' }, 400);
     const had = chain.find(l => l.kind === 'vouch' && l.mark === body.mark && l.ref === target.hash);
     if (had) return json({ ok: true, already: true, link: had, of: target.seq });
     const pub = body.pub || null, sig = String(body.sig || ''); let signed = null;
@@ -370,9 +378,13 @@ async function api(req, env, path, body) {
 
   if (path === '/api/submit' && req.method === 'POST') {
     const kind = body.kind === 'guide' ? 'guide' : body.kind === 'poem' ? 'poem' : 'proverb';
-    const title = clean(body.title, LIMIT.title), text = kind === 'poem' ? cleanLines(body.text, LIMIT.poem) : clean(body.text, LIMIT.text), by = clean(body.by, LIMIT.by);
+    // words private: only a salted hash of the words is sent ("commit"). The star is real and can be endorsed; the words
+    // stay with their author, who can show them later by sending the salt and the words that match the hash.
+    const priv = kind !== 'guide' && body.private === true && /^[0-9a-f]{64}$/.test(String(body.commit || ''));
+    if (priv && !isMark(body.mark)) return json({ error: 'Open the page again to make your mark.' }, 400);
+    const title = priv ? '' : clean(body.title, LIMIT.title), text = priv ? '' : kind === 'poem' ? cleanLines(body.text, LIMIT.poem) : clean(body.text, LIMIT.text), by = priv ? '' : clean(body.by, LIMIT.by);
     if (kind === 'guide' && title.length < 3) return json({ error: 'Give your guide a name.' }, 400);
-    if (text.length < 3) return json({ error: kind === 'guide' ? 'Write its first line.' : kind === 'poem' ? 'Write your poem first.' : 'Write a proverb first.' }, 400);
+    if (!priv && text.length < 3) return json({ error: kind === 'guide' ? 'Write its first line.' : kind === 'poem' ? 'Write your poem first.' : 'Write a proverb first.' }, 400);
     if (await limited(env, req)) return json({ error: 'Slow down a moment, then try again.' }, 429);
     const place = kind === 'guide' ? clean(body.place, 60) : '', fm = !!body.fm;
     const week = kind === 'guide' ? 0 : weekOf(body.week); // from the workspace: which week of the course it compresses
@@ -381,14 +393,27 @@ async function api(req, env, path, body) {
     let uses = [], usedOf = [];
     if (kind === 'poem' && body.uses) { const c0 = await chainOf(env), want = (Array.isArray(body.uses) ? body.uses : String(body.uses).split(/[^0-9]+/)).map(Number).filter(n => Number.isInteger(n) && n > 0);
       uses = [...new Set(want)].filter(n => c0[n] && c0[n].kind === 'proverb').slice(0, 40); usedOf = [...new Set(uses.map(n => c0[n].mark).filter(m => m && m !== body.mark))]; }
-    const link = await addLink(env, ev, kind, { title, text, by, place }, body.mark, body.sealed, { ...(fm ? { fm: true } : {}), ...(chapter ? { chapter } : {}), ...(week ? { week } : {}), ...(uses.length ? { uses, usedOf } : {}) });
+    const link = await addLink(env, ev, kind, priv ? { commit: body.commit } : { title, text, by, place }, body.mark, body.sealed, { ...(priv ? { priv: true } : {}), ...(fm ? { fm: true } : {}), ...(chapter ? { chapter } : {}), ...(week ? { week } : {}), ...(uses.length ? { uses, usedOf } : {}) });
     if (!link) return json({ error: 'The chain is full.' }, 503);
-    // shown at once: nobody approves an entry first. The gate desk curates afterwards: it can endorse an entry, which
-    // puts a ring and a moon on its star, or hide its text. Neither removes the star from the chain.
+    // on the star at once: nobody approves an entry first. The class endorses each other's stars (a vouch: a ring and a
+    // moon on the star). The gate desk can only hide an entry's words; it cannot remove the star from the chain.
     const live = await load(env, A);
-    live.push({ id: Date.now() * 100 + Math.floor(Math.random() * 100), kind, title: kind === 'proverb' ? '' : title, text, by, place, fm, event: ev, at: link.at, seq: link.seq, hash: link.hash, ...(week ? { week } : {}), ...(chapter ? { chapter } : {}) });
+    live.push({ id: Date.now() * 100 + Math.floor(Math.random() * 100), kind, title: kind === 'proverb' ? '' : title, text, by, place, fm, event: ev, at: link.at, seq: link.seq, hash: link.hash, ...(week ? { week } : {}), ...(chapter ? { chapter } : {}), ...(priv ? { priv: true, commit: body.commit } : {}) });
     await save(env, A, live.slice(-SHOWN_MAX));
     return json({ ok: true, held: false, link });
+  }
+
+  // show the words of a private entry: its author sends the salt and the words; they must match the hash its star was made from
+  if (path === '/api/reveal' && req.method === 'POST') {
+    if (!isMark(body.mark)) return json({ error: 'Open the page again to make your mark.' }, 400);
+    if (await limited(env, req)) return json({ error: 'Slow down a moment, then try again.' }, 429);
+    const chain = await chainOf(env), seq = Number(body.seq), target = Number.isInteger(seq) ? chain[seq] : null, live = await load(env, A), x = live.find(y => y.seq === seq);
+    if (!target || !x || !x.priv) return json({ error: 'That star has no private words to show.' }, 404);
+    if (target.mark !== body.mark) return json({ error: 'Only the one who made that star can show its words.' }, 403);
+    const raw = String(body.text || ''), salt = String(body.salt || '');
+    if (await hex('entry|' + salt + '|' + raw) !== x.commit) return json({ error: 'Those words do not match the star.' }, 400);
+    x.text = x.kind === 'poem' ? cleanLines(raw, LIMIT.poem) : clean(raw, LIMIT.text); x.title = x.kind === 'poem' ? clean(body.title, LIMIT.title) : ''; x.priv = false; x.shownAt = new Date().toISOString();
+    await save(env, A, live); return json({ ok: true, seq });
   }
 
   // a voice note: recorded and sealed on the phone; stored here only as the sealed box, under its own hash.
@@ -471,7 +496,7 @@ async function api(req, env, path, body) {
     const queue = await load(env, Q), approved = await load(env, A);
     const action = path.slice('/api/keeper/'.length), id = Number(body.id);
     if (action === 'state') return json({ guide: GUIDE(env).name, nights: Object.fromEntries(Object.entries(EV).map(([k, v]) => [k, v.name])), queue, approved, host: env.NODE_NAME || 'worker' });
-    if (action === 'export') return json(wikiPages(approved, GUIDE(env).name));
+    if (action === 'export') return json(wikiPages(approved.filter(x => !x.priv), GUIDE(env).name));
     if (action === 'screen') return json({ key: await witnessKey(env), nights: Object.keys(EV) });
     if (action === 'fm') return json({ proverbs: queue.concat(approved).filter(x => x.fm && !x.hidden), voices: await load(env, 'fmq') });
     if (action === 'kshares') return json({ shares: await load(env, 'kshareq') });
@@ -500,15 +525,6 @@ async function api(req, env, path, body) {
       if (body.text) x.text = x.kind === 'poem' ? cleanLines(body.text, LIMIT.poem) : clean(body.text, LIMIT.text); if (x.kind === 'poem' ? body.title !== undefined : body.title && x.kind === 'guide') x.title = clean(body.title, LIMIT.title);
       approved.push(x); await save(env, A, approved); await save(env, Q, queue);
       return json({ ok: true });
-    }
-    // an endorsement: the gate desk stands behind an entry. It is itself a link on the chain, pointing at the star it is for.
-    if (action === 'endorse') {
-      const x = approved.find(y => y.id === id); if (!x) return json({ error: 'Not found.' }, 404);
-      if (x.endorsed != null) return json({ ok: true, already: true, seq: x.endorsed });
-      if (x.hash == null) return json({ error: 'This entry has no star to endorse.' }, 400);
-      const link = await addLink(env, ev, 'endorse', { of: x.seq, ref: x.hash }, undefined, null, { of: x.seq, ref: x.hash });
-      if (!link) return json({ error: 'The chain is full.' }, 503);
-      x.endorsed = link.seq; await save(env, A, approved); return json({ ok: true, link });
     }
     if (action === 'reject') { await save(env, Q, queue.filter(x => x.id !== id)); return json({ ok: true }); }
     if (action === 'hide' || action === 'show') {
