@@ -26,6 +26,7 @@ h1{font:400 clamp(44px,9vw,84px)/.92 var(--head);text-transform:uppercase;margin
 .it.k-voice{border-left-color:var(--red)}.it.k-thumb{border-left-color:var(--cobalt)}.it.k-share{border-left-color:var(--green)}
 .row{display:flex;justify-content:space-between;gap:8px;font:700 11px var(--mono);text-transform:uppercase;letter-spacing:.05em}.meta{font:12px var(--mono);color:var(--muted)}
 .acts{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.txt{font-size:16px;line-height:1.4;margin-top:6px;white-space:pre-line}.txt:empty{display:none}.held{border-left-color:var(--cobalt)}
 .acts button,.acts a,.btn{font:700 12px var(--mono);text-transform:uppercase;border:1.5px solid var(--cobalt);background:var(--off);color:var(--cobalt);border-radius:20px;padding:6px 11px;cursor:pointer;text-decoration:none}
 .acts .share{border-color:var(--green);color:var(--green)}.ok{font:700 12px var(--mono);color:var(--green)}
 audio{width:100%;margin-top:8px}
@@ -55,7 +56,7 @@ const b64 = u => { let s = ''; for (let i = 0; i < u.length; i += 8192) s += Str
 const hexOf = async u8 => [...new Uint8Array(await crypto.subtle.digest('SHA-256', u8))].map(x => x.toString(16).padStart(2, '0')).join('');
 document.addEventListener('click', e => { if (e.target.id !== 'adopt-go') return; const ok = DP.adopt(document.getElementById('adopt').value); document.getElementById('adopt-msg').textContent = ok ? 'Done. Reloading…' : 'That is not a 48-character secret.'; if (ok) setTimeout(() => location.reload(), 700); });
 const NAME = {prep: 'Preparation', note: 'Signed first note', terms: 'Terms set', thumb: 'Star', voice: 'Voice note', share: 'Shared with the keeper', claim: 'Claim', meet: 'Meeting', vouch: 'Thumbs up for a star', promise: 'Promise', proverb: 'Proverb', guide: 'Guide', poem: 'Poem'};
-let MARK = '', LINKS = [], ALL = [];
+let MARK = '', LINKS = [], ALL = []; const NLS = String.fromCharCode(10);
 
 async function loadChain() { const out = []; let since = 0;
   for (let i = 0; i < 20; i++) { const d = await (await fetch(API + '/api/chain?since=' + since, {cache: 'no-store'})).json(); out.push(...d.links); since += d.links.length; if (!d.links.length || since >= d.length) break; }
@@ -78,9 +79,14 @@ function render() {
     if (l.kind === 'proverb') { const n = ALL.filter(x => x.kind === 'vouch' && x.ref === l.hash).length; acts = `<div class="acts"><span class="ok">${l.chapter ? 'chapter ' + l.chapter + ' · ' : ''}${n} thumbs up from others · used in ${ALL.filter(x => x.kind === 'poem' && (x.uses || []).includes(l.seq)).length} poems</span> <a href="../chain/?star=${l.seq}" style="color:inherit">open its star →</a></div>`; }
     if (l.kind === 'vouch') acts = `<div class="acts"><a href="../chain/?star=${l.of}" style="color:inherit">for star #${l.of} →</a></div>`;
     if (l.kind === 'voice') acts = `<div class="acts"><button data-act="play" data-v="${l.voice}">▶ Play</button><button data-act="dl" data-v="${l.voice}" data-s="${l.seq}">⬇ Download</button>${shared(l.voice) ? '<span class="ok">⇪ shared with the keeper</span>' : `<button class="share" data-act="share" data-v="${l.voice}">⇪ Share with the keeper</button>`}</div><audio id="a${l.seq}" controls style="display:none"></audio>`;
-    return `<div class="it k-${esc(l.kind)}"><div class="row"><span>${NAME[l.kind] || esc(l.kind)}${l.secs ? ' · ' + l.secs + ' s' : ''}${tags ? ' · ' + esc(tags) : ''}</span><span>#${l.seq} · ${DP.sigil(l.hash)}</span></div><div class="meta">${esc(l.event || '')} · ${when}</div>${acts}</div>`;
+    return `<div class="it k-${esc(l.kind)}"><div class="row"><span>${NAME[l.kind] || esc(l.kind)}${l.secs ? ' · ' + l.secs + ' s' : ''}${tags ? ' · ' + esc(tags) : ''}</span><span>#${l.seq} · ${DP.sigil(l.hash)}</span></div><div class="meta">${esc(l.event || '')} · ${when}</div><div class="txt" id="t${l.seq}"></div>${acts}</div>`;
   }).join('') || '<div class="empty">Nothing from this phone yet. Give a thumbs up or record a voice note in the guide, and it appears here.</div>';
   document.querySelectorAll('[data-act]').forEach(b => b.onclick = () => act(b));
+  // your own words: each entry's text is sealed with this device's key, so only this browser can show it
+  LINKS.forEach(async l => { if (!l.sealed || !DP.open) return; const o = await DP.open(l.sealed), el = document.getElementById('t' + l.seq); if (o && el && (o.text || o.title)) el.textContent = (o.title ? o.title + NLS : '') + (o.text || ''); });
+  // private stars: made with the hotbar's switch on private, kept in this browser and nowhere else
+  let held = []; try { held = JSON.parse(localStorage.getItem('dc-held') || '[]'); } catch (e) {}
+  if (held.length) $('#list').insertAdjacentHTML('afterbegin', held.slice().reverse().map(h => '<div class="it held"><div class="row"><span>' + esc(NAME[h.kind] || h.kind) + (h.chapter ? ' · chapter ' + h.chapter : '') + ' · private</span><span>kept here only</span></div><div class="meta">' + esc((h.at || '').slice(0, 16).replace('T', ' ')) + '</div><div class="txt">' + esc(h.text || (h.kind === 'voice' ? 'A voice note, ' + (h.secs || 0) + ' s' : '')) + '</div></div>').join(''));
 }
 
 async function unlock(voice) { const box = await DP.voiceBox(voice, API), all = box && await DP.openBytes(box); if (!all) return null;
