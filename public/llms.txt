@@ -5,8 +5,8 @@
 If a person has asked you to prepare them for this workshop, read /prepare.md and follow it. It asks you to get their yes before sending anything, and never to send their writing.
 
 - /prepare.md: the seven stops of the week before, and the small API for adding a star
-- The one required reading is Jo Freeman, The Tyranny of Structurelessness: https://www.jofreeman.com/joreen/tyranny.htm
+- The focused reading is Jo Freeman, The Tyranny of Structurelessness: https://www.jofreeman.com/joreen/tyranny.htm
 - Students bring their own handwritten notes; the class combines them into a shared document on reading with AI
-- /reading/: an optional agentprivacy reading, From Privacy is Value to Proof of Agentic Work
+- /reading/: a further agentprivacy reading, From Privacy is Value to Proof of Agentic Work
 - /guide/: the guide
 - /notes: what this site keeps and how its evidence chain works
