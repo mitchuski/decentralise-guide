@@ -444,7 +444,7 @@ body.reader #tu{position:fixed !important;top:auto !important;bottom:14px !impor
     <div class="strip">
       <div class="card"><div class="micro">The reading</div><p><b>Travers</b>, "From Privacy is Value to Proof of Agentic Work". Fifteen minutes. The one required text you can fork. <a href="../reading/" target="_blank" rel="noopener" style="color:var(--blue);font-weight:700">Open it →</a></p></div>
       <div class="card" style="border-color:var(--blue)"><div class="micro">Today you</div><p>Write one strand of the semester five ways, and note what each version drops. Ask an AI model you already use for the same five, and for what it left out. Compare its discard pile with yours.</p><p class="pv">Then one proverb for this chapter, twelve words or fewer. <a href="../?ch=5#start" target="_blank" rel="noopener">Leave it as a star →</a></p></div>
-      <div class="card"><div class="micro">Going deeper</div><p class="chips"><a class="chip go" data-go="The tree">Touch a leaf</a><a class="chip go" data-go="Practised here">Your work as the leaves</a><a class="chip go" data-go="Four goals">Four goals</a><a class="chip go" data-go="From value to evidence">Where the method came from</a></p></div>
+      <div class="card"><div class="micro">Going deeper</div><p class="chips"><a class="chip go" data-go="Autoresearch">Autoresearch</a><a class="chip go" data-go="The tree">Touch a leaf</a><a class="chip go" data-go="Practised here">Your work as the leaves</a><a class="chip go" data-go="Four goals">Four goals</a><a class="chip go" data-go="From value to evidence">Where the method came from</a></p></div>
     </div>
   </div>
   <aside class="notes">This is compression again, from chapter 2. The note of what was dropped is where the decision shows, so the record is built to keep it. The class site works the same way: each thing you add is recorded as a fingerprint, not as the content; the site ties those fingerprints into one seal for the class; and your browser can check that your part is in it. Be clear about the limit. A sealed record shows what was done and in what order. It does not show that the work was good, and a step nobody wrote down leaves no trace. The method has a name, proof of agentic work, and the longer account is on the shelf.</aside>
@@ -474,6 +474,35 @@ body.reader #tu{position:fixed !important;top:auto !important;bottom:14px !impor
     </div>
   </div>
   <aside class="notes">Set the model's terms yourself: what it may read, whether it may act without asking, whether it must show its working, whether its output may go out under your name. A machine's answer is fluent and comes with no discard pile unless the record is built to keep one. Proverbs are written on the site and held for the gate desk. The other four versions are done on paper or on your own wiki today. Then set every proverb in the room side by side: do they converge? That is a hypothesis and it may fail.</aside>
+</section>
+
+<section class="scene night" data-part="5 Checking" data-sec="Autoresearch">
+  <div class="in">
+    <div class="num">Chapter 5 · autoresearch</div>
+    <h2>Autoresearch: the machine sets its own <em>next step</em></h2>
+    <div class="split wide">
+      <svg class="art" viewBox="0 0 620 440">
+        <ellipse class="t d" cx="250" cy="220" rx="170" ry="140"/>
+        <g><circle class="fo" cx="250" cy="80" r="46"/><text x="250" y="86" text-anchor="middle">propose</text></g>
+        <g><circle class="fo" cx="420" cy="220" r="46"/><text x="420" y="226" text-anchor="middle">run</text></g>
+        <g><circle class="fo" cx="250" cy="360" r="46"/><text x="250" y="366" text-anchor="middle">score</text></g>
+        <g><circle class="fo" cx="80" cy="220" r="46"/><text x="80" y="216" text-anchor="middle">keep</text><text x="80" y="234" text-anchor="middle">or drop</text></g>
+        <g class="b" style="stroke-width:2.6"><path d="M296 94 C350 110 386 140 404 172" marker-end="url(#ah)"/><path d="M404 268 C386 300 350 330 298 346" marker-end="url(#ah)"/><path d="M204 346 C150 330 114 300 96 268" marker-end="url(#ah)"/><path d="M96 172 C114 140 150 110 202 94" marker-end="url(#ah)"/></g>
+        <text class="m" x="176" y="214">all night,</text><text class="m" x="168" y="244">nobody watching</text>
+        <path class="i d" d="M60 270 C70 340 90 390 150 414" marker-end="url(#ai)" style="stroke:var(--no)"/>
+        <g opacity=".75"><use href="#pg" x="170" y="388" width="34" height="44" transform="rotate(-12 187 410)"/><use href="#pg" x="206" y="392" width="34" height="44" transform="rotate(8 223 414)"/></g>
+        <text class="m" x="256" y="430">the tries that failed</text>
+        <g><use href="#pg" x="520" y="170" width="70" height="92"/><path class="b" d="M470 220 H510" marker-end="url(#ah)"/><text class="s" x="555" y="286" text-anchor="middle">by morning:</text><text class="s" x="555" y="304" text-anchor="middle">a result, and a story</text></g>
+      </svg>
+      <div class="grid" style="gap:12px">
+        <div class="card"><h3>What it is</h3><p>Give an AI agent a goal and a way to score itself. It proposes a change, tests it, keeps what scores better, and goes round again. For hours, unattended.</p></div>
+        <div class="card"><h3>Why it is this chapter's problem</h3><p>Hundreds of tries are gone unless the loop was built to keep them. And the agent that proposes is often the one that tests.</p></div>
+        <div class="card"><h3>Four questions to put to any loop</h3><p>Who set the goal? Who holds the test? What happened to the failures? Who reads the record before anyone relies on it?</p></div>
+        <div class="card" style="border-color:var(--blue)"><div class="micro">Today you · one loop, by hand</div><p>Ask an AI to improve one of your five versions. Then ask it to improve its own answer. Three rounds. Keep every version, and mark the round where it stopped being your argument.</p></div>
+      </div>
+    </div>
+  </div>
+  <aside class="notes">"Autoresearch" is used here as a general name for loops in which an AI agent runs its own experiments. Loops like this are already used to tune models and to search for results, and the required reading came out of one: its papers were drafted by a pipeline of agents under three rules (every claim traces to a source, no agent approves its own proposal, a human reads the whole text last), and the gap those rules left is what the sealed record in this chapter answers. The position is not that such loops should not be run. It is that a loop's output is worth no more than the record of the loop. For a lawyer the fourth question is the live one: who is answerable for a finding that nobody watched being made? The hand-run loop shows something else as well. Each round is a compression of the last, so a copy of a copy drifts, and it drifts in the direction the model prefers.</aside>
 </section>
 
 <section class="scene night" data-part="6 Rules" data-sec="We wrote our rules">
